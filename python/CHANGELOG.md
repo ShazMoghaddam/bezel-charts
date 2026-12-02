@@ -1,5 +1,15 @@
 # Changelog (Python package)
 
+## 1.14.0 (2026-12-02)
+
+**Changes chart output:** no. Every existing chart draws exactly the same SVG as in 1.13.0.
+
+- **Matrix:** `bc.matrix()`, the eighteenth chart: a grid heatmap of rows by columns, matching `<bezel-matrix>` byte for byte. It takes a wide DataFrame as it is (the index names the rows, unless it's the default 0, 1, 2, and the columns name the columns), so `bc.matrix(df.corr(), min=-1, max=1, decimals=2, show_values=True)` works straight away. A long DataFrame takes `x=` for the columns, `y=` for the rows and `value=`, keeping the order they first appear in; a combination with no row is a missing cell. A list of rows works too.
+- **Repeated cells:** in a long table, rows that land on the same cell are added up, which suits counts and sales, with a warning that names the cells, since adding up is wrong for averages and rates.
+- **Levels:** `levels=["Not held", "Dropped", "Held"]` names the values. A cell can be a level's position or its name, and with levels a repeated cell raises an error, as names can't be added up.
+- **Docs:** a Matrices section in the README, with a new example chart.
+- Tests: 30 new parity cases against the JavaScript, and API tests for wide and long tables, repeated cells and levels.
+
 ## 1.13.0 (2026-12-02)
 
 **Changes chart output:** no. Every chart draws exactly the same SVG as in 1.12.1.

@@ -1,14 +1,36 @@
 # Changelog
 
-## Unreleased
+## 1.14.0 (2026-12-02)
 
-**Changes chart output:** no. The parity fixtures are unchanged.
+A matrix chart: a grid heatmap of rows by columns, for sales by region and month, a correlation matrix, or which sports were at which Games.
+
+**Changes chart output:** no. Every existing chart draws exactly the same SVG as in 1.13.0, and their parity fixtures are unchanged. The only new output is the new chart's.
+
+### New
+
+- **Matrix:** `<bezel-matrix>`, a grid of cells each shaded by its value. `values` holds one row after another, separated by `|`, `rows` names the rows and `labels` the columns. By default the scale runs from the lowest value (lightest) to the highest (strongest); `min="0"` starts it at zero. When values cross 0, negatives and positives get a colour each, strongest furthest from 0, and `min="-1" max="1"` keeps a correlation matrix's colours the same in every chart. `levels="Not held,Dropped,Held"` names the values instead, each level in its own colour with a legend. Missing cells and short rows are empty dashed outlines, `show-values` writes each value in white or near-black when it fits, and long column names lean over. Tooltips, the data table, the summary and screen readers give the row, column and value. Left and Right move a cell and Up and Down a row, and `bezel-click` gives the column as `index` and `label` and the row as `series` and `seriesName`. In the Studio, with a sample and file import, and on its own as `bezel-charts/matrix`. That makes eighteen charts. See [`<bezel-matrix>`](README.md#bezel-matrix).
+- **Python:** `bc.matrix()` draws the same SVG byte for byte. A wide DataFrame drops straight in, so `bc.matrix(df.corr(), min=-1, max=1)` works as it is; a long one takes `x=`, `y=` and `value=`. See the [Python changelog](python/CHANGELOG.md).
+
+### Docs
+
+- The calendar heatmap's note about a grid heatmap now points to the matrix.
+- A new README image, `docs/bezel-charts-18.png`, and social preview, both with the matrix. `bezel-charts-16.png` and `bezel-charts-17.png` stay, as the READMEs of earlier npm versions still point at them.
+- The size table is measured again.
 
 ### Tooling
 
 - esbuild 0.28.2, up from 0.24.2, which closes a Dependabot alert in the build tool (it was never part of the published package). The rebuilt `dist/` files differ in how they're bundled, not in what they draw.
 - Five size budgets go up by 1 kB (bars, combo and treemap to 14, 14 and 12 kB, boxplot to 12 kB, progress to 10 kB). Each had less than the 0.3 kB of room the budgets are meant to keep, hidden by the size report rounding to one decimal place. The charts themselves didn't grow.
 - CI and the Python tests can be started by hand from the Actions tab.
+
+### Tests
+
+- 30 new parity cases for the matrix, each checked in Python against the JavaScript SVG and data snapshot.
+- `test/matrix.test.js` checks what the README promises about the matrix, and the element tests cover its arrow keys and clicks. The Studio browser test covers its import and levels.
+
+### Size
+
+The full bundle is 34.6 kB gzipped, up from 32.8 kB, and its budget moves to 35 kB. The matrix on its own is 11.6 kB, with a 12 kB budget. Every other chart file grows by about 0.05 kB for the shared arrow-key and click code, which leaves the gauge under 0.3 kB of room, so its budget moves to 10 kB. The treemap file grows by 0.2 kB because its text-colour code now lives in a file it shares with the matrix. None of them draws anything differently.
 
 ## 1.13.0 (2026-12-02)
 
