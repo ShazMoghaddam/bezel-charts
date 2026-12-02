@@ -1,0 +1,89 @@
+[
+ {
+  "type": "bars",
+  "options": {
+   "show-values": "",
+   "show_values": true,
+   "values": [
+    33,
+    0.5,
+    0,
+    1e-7,
+    0.00001,
+    1e+21,
+    123456789012,
+    0.30000000000000004,
+    null,
+    null,
+    null
+   ]
+  },
+  "spec": "{\n  \"options\": {\n    \"showValues\": true,\n    \"values\": [\n      33,\n      0.5,\n      0,\n      1e-7,\n      0.00001,\n      1e+21,\n      123456789012,\n      0.30000000000000004,\n      null,\n      null,\n      null\n    ]\n  },\n  \"spec\": \"bezel-charts/1\",\n  \"type\": \"bars\"\n}\n"
+ },
+ {
+  "type": "line",
+  "options": {
+   "notes": {
+    "9": "Nine",
+    "10": "Ten",
+    "2020": "Shock",
+    "a": "Letter",
+    "01": "Padded"
+   },
+   "labels": [
+    "£",
+    "°C",
+    "Zürich",
+    "naïve",
+    "日本",
+    "emoji 🎉",
+    "tab\there",
+    "quote \"x\"",
+    "back\\slash"
+   ]
+  },
+  "spec": "{\n  \"options\": {\n    \"labels\": [\n      \"£\",\n      \"°C\",\n      \"Zürich\",\n      \"naïve\",\n      \"日本\",\n      \"emoji 🎉\",\n      \"tab\\there\",\n      \"quote \\\"x\\\"\",\n      \"back\\\\slash\"\n    ],\n    \"notes\": {\n      \"9\": \"Nine\",\n      \"10\": \"Ten\",\n      \"2020\": \"Shock\",\n      \"01\": \"Padded\",\n      \"a\": \"Letter\"\n    }\n  },\n  \"spec\": \"bezel-charts/1\",\n  \"type\": \"line\"\n}\n"
+ },
+ {
+  "type": "line",
+  "options": {
+   "bands": [
+    {
+     "name": "Good",
+     "low": [
+      1,
+      2
+     ],
+     "high": [
+      3,
+      4
+     ],
+     "mid": [
+      2,
+      3
+     ],
+     "color": "#00ff00"
+    }
+   ],
+   "band-series": ""
+  },
+  "spec": "{\n  \"options\": {\n    \"bandSeries\": \"\",\n    \"bands\": [\n      {\n        \"color\": \"#00ff00\",\n        \"high\": [\n          3,\n          4\n        ],\n        \"low\": [\n          1,\n          2\n        ],\n        \"mid\": [\n          2,\n          3\n        ],\n        \"name\": \"Good\"\n      }\n    ]\n  },\n  \"spec\": \"bezel-charts/1\",\n  \"type\": \"line\"\n}\n"
+ },
+ {
+  "type": "donut",
+  "options": {},
+  "spec": "{\n  \"options\": {},\n  \"spec\": \"bezel-charts/1\",\n  \"type\": \"donut\"\n}\n"
+ },
+ {
+  "type": "gauge",
+  "options": {
+   "value": 42,
+   "empty": [],
+   "nested": {
+    "b": [],
+    "a": {}
+   }
+  },
+  "spec": "{\n  \"options\": {\n    \"empty\": [],\n    \"nested\": {\n      \"a\": {},\n      \"b\": []\n    },\n    \"value\": 42\n  },\n  \"spec\": \"bezel-charts/1\",\n  \"type\": \"gauge\"\n}\n"
+ }
+]

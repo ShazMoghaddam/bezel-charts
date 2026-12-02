@@ -1,4 +1,4 @@
-/*! Bezel Charts v1.12.1 | MIT | github.com/ShazMoghaddam/bezel-charts */
+/*! Bezel Charts v1.13.0 | MIT | github.com/ShazMoghaddam/bezel-charts */
 
 // src/core/util.js
 var SANS = "ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
@@ -3287,14 +3287,40 @@ treemap.table = function(o) {
 register("treemap", treemap);
 define("treemap");
 
+// src/spec.js
+var FORMAT = "bezel-charts/1";
+var camel2 = (key) => key.replace(/[-_]([a-z])/g, (_, c) => c.toUpperCase());
+function plain(v, path) {
+  if (v === void 0 || v === null) return null;
+  if (typeof v === "number") return Number.isFinite(v) ? Object.is(v, -0) ? 0 : v : null;
+  if (typeof v === "string" || typeof v === "boolean") return v;
+  if (Array.isArray(v) || ArrayBuffer.isView(v)) return Array.from(v, (x, i) => plain(x, `${path}[${i}]`));
+  if (Object.getPrototypeOf(v) === Object.prototype || Object.getPrototypeOf(v) === null) {
+    const out = {};
+    for (const k of Object.keys(v).sort()) out[k] = plain(v[k], `${path}.${k}`);
+    return out;
+  }
+  throw new TypeError(`bezel-charts: toSpec() can't save ${path}, which isn't a number, string, true/false, list or plain object.`);
+}
+function toSpec(type, options = {}) {
+  const opts = {};
+  for (const [k, v] of Object.entries(options)) {
+    if (v !== void 0) opts[camel2(k)] = plain(v, camel2(k));
+  }
+  const sorted = {};
+  for (const k of Object.keys(opts).sort()) sorted[k] = opts[k];
+  return JSON.stringify({ options: sorted, spec: FORMAT, type }, null, 2) + "\n";
+}
+
 // src/index.js
-var version = "1.12.1";
+var version = "1.13.0";
 var types = NAMES.slice();
 export {
   BezelChart,
   render,
   THEMES as themes,
   toSVG,
+  toSpec,
   types,
   version
 };

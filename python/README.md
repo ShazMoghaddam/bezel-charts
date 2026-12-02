@@ -274,7 +274,7 @@ print(f"![{chart.alt}](docs/commits.svg)")
 
 ## Charts committed to a repository
 
-If your project commits its saved charts and CI checks they match the code, pin the exact version (`bezel-charts==1.12.1`) so a new release can't fail an unrelated pull request. Patch releases never change how a chart looks; minor releases may, and their changelog says so. A shared workflow can redraw your charts on Dependabot's pull requests and commit them for you. See [Keeping committed charts up to date](https://github.com/ShazMoghaddam/bezel-charts#keeping-committed-charts-up-to-date).
+If your project commits its saved charts and CI checks they match the code, pin the exact version (`bezel-charts==1.13.0`) so a new release can't fail an unrelated pull request. Patch releases never change how a chart looks; minor releases may, and their changelog says so. Save each chart with `chart.save("charts/revenue.svg", spec=True)` to write its data snapshot, `revenue.spec.json`, next to it: the chart's type and the exact data and options it was given. A shared workflow can then redraw your charts on Dependabot's pull requests and commit them for you, and it stops to ask if a snapshot changes, since that means the data behind a chart changed, not just its look. See [Keeping committed charts up to date](https://github.com/ShazMoghaddam/bezel-charts#keeping-committed-charts-up-to-date).
 
 ## Your data
 
@@ -345,6 +345,8 @@ The same data and options always give the same SVG, byte for byte, so charts sav
 ```python
 bc.to_svg("line", {"values": "1,2,3|3,2,1", "series": "A,B", "show-values": ""})
 ```
+
+`bc.to_spec(type, **options)` and `chart.spec` give the chart's data snapshot as JSON text, the same as `toSpec()` in JavaScript, byte for byte.
 
 ## How it stays in step with the JavaScript
 

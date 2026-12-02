@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.13.0 (2026-12-02)
+
+Data snapshots: save what each chart says next to how it looks, so CI can tell the two apart.
+
+**Changes chart output:** no. Every chart draws exactly the same SVG as in 1.12.1.
+
+### New
+
+- **Data snapshots:** `toSpec(type, options)` gives a chart's type and the exact options and data it was given, as JSON text to save next to its SVG (`revenue.spec.json` next to `revenue.svg`). Keys are sorted, `show-values`, `show_values` and `showValues` all become `showValues`, and missing values (`null`, `undefined`, `NaN`) become `null`. The Bezel Charts version is left out on purpose, so a new release never changes a snapshot. The Python package writes the same text for the same inputs, byte for byte, checked in CI across every test case. See [Keeping committed charts up to date](README.md#keeping-committed-charts-up-to-date).
+- **Redraw charts workflow:** stops without committing if a redraw changes any `.spec.json` file, as that means the data behind a chart changed, not just how it looks. Projects without snapshots aren't affected.
+
+### Docs
+
+- The guide now says when to expect Dependabot's pull request: Dependabot waits until a release is three days old before opening a version update, so a new Bezel Charts version doesn't show up straight away.
+- The grid heatmap moves to 1.14.0, so this release could ship on its own.
+
+### Tests
+
+- The Python parity tests now cover the treemap too. Its fixtures were always written, but the test list stopped at the heatmap; all ten cases already matched.
+
+### Size
+
+The full bundle is 32.8 kB gzipped, up from 32.4 kB for `toSpec()`. Its budget moves to 34 kB to keep at least 0.3 kB of room. The per-chart files don't include `toSpec()` and are unchanged.
+
 ## 1.12.1 (2026-12-02)
 
 A shared workflow that keeps committed charts up to date, and a promise about which releases change how charts look.

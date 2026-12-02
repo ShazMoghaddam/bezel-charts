@@ -12,12 +12,12 @@ from pathlib import Path
 
 import pytest
 
-from bezel_charts import render, to_svg
+from bezel_charts import render, to_spec, to_svg
 from bezel_charts._js import js_str
 from bezel_charts._util import Opts, fmt, nice_scale
 
 FIXTURES = Path(__file__).parent / "fixtures"
-CHART_TYPES = ["spark", "line", "area", "bars", "combo", "waterfall", "histogram", "boxplot", "scatter", "ring", "donut", "gauge", "progress", "bullet", "heatmap"]
+CHART_TYPES = ["spark", "line", "area", "bars", "combo", "waterfall", "histogram", "boxplot", "scatter", "ring", "donut", "gauge", "progress", "bullet", "heatmap", "treemap"]
 
 
 def load(name: str):
@@ -36,6 +36,16 @@ def test_chart_matches_javascript(type_, row):
     assert render(type_, **{**opts, "animate": False}) == row["render"]
     assert render(type_, **{**opts, "animate": True}) == row["animated"]
     assert to_svg(type_, **opts) == row["static"]
+
+
+@pytest.mark.parametrize(("type_", "row"), list(chart_cases()))
+def test_spec_matches_javascript(type_, row):
+    assert to_spec(type_, row["options"]) == row["spec"]
+
+
+@pytest.mark.parametrize("row", load("specs"), ids=lambda r: r["type"])
+def test_awkward_specs_match_javascript(row):
+    assert to_spec(row["type"], row["options"]) == row["spec"]
 
 
 NUMBERS = load("numbers")
