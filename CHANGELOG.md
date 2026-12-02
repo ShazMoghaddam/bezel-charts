@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.12.1 (2026-12-02)
+
+A shared workflow that keeps committed charts up to date, and a promise about which releases change how charts look.
+
+**Changes chart output:** no. Every chart draws exactly the same SVG as in 1.12.0.
+
+- **Redraw charts workflow:** projects that commit their charts and check them in CI can call `ShazMoghaddam/bezel-charts/.github/workflows/redraw-charts.yml@v1.12.1`. On Dependabot's pull requests it redraws the charts, commits them to the same pull request and runs the project's checks again. It stops without committing if anything other than the charts changes. The job that runs the project's code can only read the repository, and the job that commits runs none of it. It can also be run by hand on any branch except the default one. See [Keeping committed charts up to date](README.md#keeping-committed-charts-up-to-date).
+- **Which releases change output:** a patch release never changes how a chart looks, and is checked against the SVGs the charts draw for a wide set of inputs before it's released. A minor release may, and its changelog entry says so under **Changes chart output**.
+- **Docs:** a new README section on pinning the exact version, grouping Bezel Charts into its own Dependabot pull request and redrawing automatically.
+
 ## 1.12.0 (2026-11-27)
 
 Fan charts, a treemap, shaded spans, and missing values shown as gaps instead of 0.

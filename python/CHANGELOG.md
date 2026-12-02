@@ -1,5 +1,11 @@
 # Changelog (Python package)
 
+## 1.12.1 (2026-12-02)
+
+**Changes chart output:** no. Every chart draws exactly the same SVG as in 1.12.0.
+
+- **Committed charts:** if your project commits its saved charts and checks them in CI, a shared workflow can now redraw them on Dependabot's pull requests and commit them for you. A patch release never changes how a chart looks; a minor release may, and says so in its changelog. See [Keeping committed charts up to date](https://github.com/ShazMoghaddam/bezel-charts#keeping-committed-charts-up-to-date).
+
 ## 1.12.0 (2026-11-27)
 
 Fan charts, a treemap, shaded spans, and missing values shown as gaps instead of 0. Everything matches the web components byte for byte.

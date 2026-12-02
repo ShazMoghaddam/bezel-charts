@@ -272,6 +272,10 @@ print(f"![{chart.alt}](docs/commits.svg)")
 
 `dash`, `markers` and `patterns` help too: they tell series apart without relying on colour, and the legend shows each style.
 
+## Charts committed to a repository
+
+If your project commits its saved charts and CI checks they match the code, pin the exact version (`bezel-charts==1.12.1`) so a new release can't fail an unrelated pull request. Patch releases never change how a chart looks; minor releases may, and their changelog says so. A shared workflow can redraw your charts on Dependabot's pull requests and commit them for you. See [Keeping committed charts up to date](https://github.com/ShazMoghaddam/bezel-charts#keeping-committed-charts-up-to-date).
+
 ## Your data
 
 | You pass | You get |
