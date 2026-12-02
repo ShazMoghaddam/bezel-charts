@@ -64,7 +64,7 @@ The web components and the Python package are released separately, each from its
 
 **Web components (npm, jsDelivr and GitHub)**
 
-1. Bump `version` in `package.json` and `package-lock.json`, and move the changelog's "Unreleased" notes under the new version in `CHANGELOG.md`.
+1. Bump `version` in `package.json` and `package-lock.json` and `version` in `src/index.js`, and move the changelog's "Unreleased" notes under the new version in `CHANGELOG.md`. Start the entry with a **Changes chart output:** line, yes or no, and if yes, say which charts and how.
 2. Run `npm run check`, commit (including `dist/`), and merge the pull request.
 3. Tag the merge commit on `main` and push the tag: `git tag v1.2.0 && git push origin v1.2.0`.
 4. The **Publish npm package** workflow checks the tag matches `package.json`, runs the checks again and publishes to npm. jsDelivr picks up the tag on its own.
@@ -77,3 +77,11 @@ The web components and the Python package are released separately, each from its
 3. The **Publish Python package** workflow tests, builds and publishes to PyPI.
 
 Keep the two packages on matching versions when a release changes both.
+
+**Which releases may change how charts look**
+
+Projects commit charts drawn with Bezel Charts and check them byte for byte, so a change to the output fails their CI until they redraw. To keep that predictable:
+
+- A **patch** release must not change any chart's SVG. Before tagging one, run `npm run fixtures` and check `git diff v1.12.1 -- python/tests/fixtures` (with the last release's tag) shows nothing. The fixtures are the SVGs the real charts draw for a wide set of inputs, so any change to the output shows up there.
+- A **minor** release may change the output. Say which charts change and how under **Changes chart output** in both changelogs.
+- `.github/workflows/redraw-charts.yml` is used by other projects at a release tag. Treat a change to its inputs as a change to the API: add, don't rename or remove, within a major version.

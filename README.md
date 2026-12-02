@@ -37,6 +37,7 @@ A sibling of [Bezel](https://github.com/ShazMoghaddam/bezel), the clock, calenda
 - [Colours and dark mode](#colours-and-dark-mode)
 - [Accessibility](#accessibility)
 - [Charts in a README](#charts-in-a-readme)
+- [Keeping committed charts up to date](#keeping-committed-charts-up-to-date)
 - [JavaScript API](#javascript-api)
 - [Python](#python)
 - [Frameworks](#frameworks)
@@ -50,7 +51,7 @@ A sibling of [Bezel](https://github.com/ShazMoghaddam/bezel), the clock, calenda
 <bezel-bars heading="Commits this week" values="4,9,6,3,8,5,3" labels="M,T,W,T,F,S,S" stat="total"></bezel-bars>
 ```
 
-`@1` always loads the latest 1.x release, so you get fixes without changing anything. To pin an exact version, use `@v1.12.0` instead.
+`@1` always loads the latest 1.x release, so you get fixes without changing anything. To pin an exact version, use `@v1.12.1` instead.
 
 That's all. Charts fill the width of whatever they sit in and redraw when it changes, so they work in a sidebar, a card grid or a full-width section without extra CSS.
 
@@ -607,6 +608,72 @@ GitHub doesn't run scripts in a README, but it shows SVG images. So:
 Make the alt text say what the chart shows, since that's all a screen reader gets from an image.
 
 The SVG is self-contained: no scripts, no fonts to load, no tooltips. It uses the system font, so it looks at home on GitHub, in Notion and in slides.
+
+## Keeping committed charts up to date
+
+If your project commits its charts and CI checks they match the code, a new Bezel Charts version that draws a chart even slightly differently fails that check. Here's how to stay up to date without redrawing by hand.
+
+**What each release can change.** The same options draw the same SVG, byte for byte, every time.
+
+- A **patch** release (1.12.0 to 1.12.1) never changes how a chart looks. It's checked before every patch release, against the SVGs the charts draw for a wide set of inputs.
+- A **minor** release (1.12 to 1.13) may change how some charts look. Each changelog entry says so under **Changes chart output**.
+
+**Pin the exact version**, so a new release can't fail an unrelated pull request: `bezel-charts==1.12.1` in `requirements.txt`, or an exact version in `package.json` (or a lockfile with `npm ci`). Let Dependabot bring new versions as pull requests of their own:
+
+```yaml
+# .github/dependabot.yml
+version: 2
+updates:
+  - package-ecosystem: pip # or npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      bezel-charts:
+        patterns: ["bezel-charts"]
+      others:
+        patterns: ["*"]
+        exclude-patterns: ["bezel-charts"]
+```
+
+**Redraw on those pull requests automatically.** This repository has a shared workflow that redraws your charts on Dependabot's pull requests, commits them to the same pull request and runs your checks again, so the pull request is ready to review. If the redraw changes anything other than the charts, such as data or findings, it stops without committing, as that needs a person to look at it.
+
+```yaml
+# .github/workflows/redraw-charts.yml
+name: Redraw charts
+on:
+  pull_request:
+    paths: ["requirements*.txt"] # or ["package.json", "package-lock.json"]
+  workflow_dispatch:
+
+concurrency:
+  group: redraw-charts-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  redraw:
+    uses: ShazMoghaddam/bezel-charts/.github/workflows/redraw-charts.yml@v1.12.1
+    permissions:
+      contents: write # to commit the redrawn charts
+      actions: write # to run your checks on that commit
+    with:
+      build: python make_charts.py # the commands that redraw your charts, one per line
+```
+
+| Input | Default | What it's for |
+|---|---|---|
+| `build` | (required) | The commands that redraw your charts, one per line |
+| `chart-paths` | `charts` | Where the charts are, as git paths separated by spaces, such as `charts docs/charts` or `charts assets/*.svg` |
+| `language` | `python` | `python` or `node` |
+| `install` | `pip install -r requirements.txt` or `npm ci` | How to install your packages |
+| `python-version`, `node-version` | `3.13`, `22` | |
+| `checks-workflow` | `checks.yml` | The workflow file that checks your charts, run again on the new commit |
+
+Your checks workflow needs `workflow_dispatch` in its `on:` list. A commit made by a workflow doesn't start other workflows by itself, but a run by hand does, and that's how the checks run on the redrawn charts.
+
+To redraw on any other branch, open **Actions**, pick **Redraw charts**, press **Run workflow** and choose your branch under **Use workflow from**. It never commits to your default branch.
+
+It's safe to use: the job that runs your code and the new packages can only read the repository, and the job that commits runs none of them. It checks again that only the charts changed before committing. Keep `@v1.12.1` pinned to a release, and Dependabot's `github-actions` updates will move it forward with each release.
 
 ## JavaScript API
 

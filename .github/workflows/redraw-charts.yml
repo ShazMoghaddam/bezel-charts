@@ -1,0 +1,184 @@
+name: Redraw charts
+
+# A shared workflow for projects that commit charts drawn with Bezel Charts and check them in CI.
+#
+# A new Bezel Charts version can change how charts look, which fails a check that compares the committed charts
+# with freshly drawn ones. On Dependabot's pull requests this workflow redraws the charts, commits them to the
+# same pull request and runs the project's checks again on that commit, so the pull request is ready to review.
+#
+# Only the charts may change. If the redraw changes anything else, such as data or findings, it stops without
+# committing, as that's a real change that needs a person to look at it.
+#
+# It runs in two jobs. The first draws the charts with the new packages but can only read the repository. The
+# second can write, but runs none of the project's code or packages: it re-checks that only the charts changed,
+# then commits them. So a bad package can't use the write access.
+#
+# Call it from a workflow in your project. See "Keeping committed charts up to date" in the README.
+
+on:
+  workflow_call:
+    inputs:
+      build:
+        description: Commands that redraw the charts, one per line
+        type: string
+        required: true
+      chart-paths:
+        description: Where the charts are, as git paths separated by spaces, such as "charts docs/charts"
+        type: string
+        default: charts
+      language:
+        description: python or node
+        type: string
+        default: python
+      python-version:
+        type: string
+        default: "3.13"
+      node-version:
+        type: string
+        default: "22"
+      install:
+        description: Installs the packages. Defaults to "pip install -r requirements.txt" or "npm ci"
+        type: string
+        default: ""
+      checks-workflow:
+        description: The workflow file to run again on the new commit
+        type: string
+        default: checks.yml
+
+permissions:
+  contents: read
+
+jobs:
+  draw:
+    name: Draw the charts
+    # Dependabot's pull requests from this repository, or a run by hand
+    if: >-
+      (github.event_name == 'pull_request'
+        && github.event.pull_request.user.login == 'dependabot[bot]'
+        && github.event.pull_request.head.repo.full_name == github.repository)
+      || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.result.outputs.changed }}
+      version: ${{ steps.result.outputs.version }}
+    env:
+      BRANCH: ${{ github.head_ref || github.ref_name }}
+      CHART_PATHS: ${{ inputs.chart-paths }}
+    steps:
+      - name: Check the branch
+        if: github.event_name == 'workflow_dispatch' && github.ref_name == github.event.repository.default_branch
+        run: |
+          echo "::error::This never commits to ${{ github.ref_name }}. Run it again and pick your branch under \"Use workflow from\"."
+          exit 1
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.BRANCH }}
+          persist-credentials: false
+      - if: inputs.language == 'python'
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ inputs.python-version }}
+          cache: pip
+      - if: inputs.language == 'node'
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: npm
+      - name: Install
+        env:
+          INSTALL: ${{ inputs.install || (inputs.language == 'node' && 'npm ci') || 'pip install -r requirements.txt' }}
+        run: bash -e -c "$INSTALL"
+      - name: Redraw the charts
+        env:
+          BUILD: ${{ inputs.build }}
+        run: bash -e -c "$BUILD"
+      - name: Check only the charts changed
+        run: |
+          set -f
+          read -ra paths <<< "$CHART_PATHS"
+          other=$(git status --porcelain -- . "${paths[@]/#/:!}")
+          if [ -n "$other" ]; then
+            echo "::error::The redraw changed more than the charts, so it needs a look by hand."
+            echo "$other"
+            exit 1
+          fi
+      - name: Save the redrawn charts
+        id: result
+        env:
+          LANGUAGE: ${{ inputs.language }}
+        run: |
+          set -f
+          read -ra paths <<< "$CHART_PATHS"
+          git add -A -- "${paths[@]}"
+          git diff --cached --binary > charts.patch
+          if [ "$LANGUAGE" = node ]; then
+            version=$(node -p "require('./node_modules/bezel-charts/package.json').version")
+          else
+            version=$(python -c "from importlib.metadata import version; print(version('bezel-charts'))")
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ -s charts.patch ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "The charts are already up to date for Bezel Charts $version." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - if: steps.result.outputs.changed == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: redrawn-charts
+          path: charts.patch
+          retention-days: 1
+
+  commit:
+    name: Commit the charts
+    needs: draw
+    if: needs.draw.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # to commit the redrawn charts
+      actions: write # to run the checks on that commit
+    env:
+      BRANCH: ${{ github.head_ref || github.ref_name }}
+      CHART_PATHS: ${{ inputs.chart-paths }}
+      VERSION: ${{ needs.draw.outputs.version }}
+      CHECKS: ${{ inputs.checks-workflow }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.BRANCH }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: redrawn-charts
+          path: ${{ runner.temp }}
+      - name: Apply the charts and check again that only they changed
+        run: |
+          set -f
+          read -ra paths <<< "$CHART_PATHS"
+          git apply --index "$RUNNER_TEMP/charts.patch"
+          other=$(git diff --cached --name-only -- . "${paths[@]/#/:!}")
+          if [ -n "$other" ]; then
+            echo "::error::The patch touches files outside the charts:"
+            echo "$other"
+            exit 1
+          fi
+      - name: Commit and run the checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          changed=$(git diff --cached --name-only)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Redraw charts for bezel-charts $VERSION" -m "Only the charts changed. The data and findings are the same."
+          git push origin "HEAD:$BRANCH"
+          # A commit pushed by a workflow doesn't start other workflows, but a run by hand does.
+          gh workflow run "$CHECKS" --ref "$BRANCH"
+          {
+            echo "### Redrew $(echo "$changed" | wc -l | tr -d ' ') charts for Bezel Charts $VERSION"
+            echo
+            echo "$changed" | sed 's/^/- /'
+            echo
+            echo "Nothing else changed. The checks are running on the new commit."
+          } >> "$GITHUB_STEP_SUMMARY"
