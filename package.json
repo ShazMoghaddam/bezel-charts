@@ -23,6 +23,7 @@
     "./bullet": "./dist/charts/bullet.js",
     "./heatmap": "./dist/charts/heatmap.js",
     "./treemap": "./dist/charts/treemap.js",
+    "./matrix": "./dist/charts/matrix.js",
     "./src/*": "./src/*"
   },
   "files": [
