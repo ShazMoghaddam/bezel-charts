@@ -69,7 +69,7 @@
     "node": ">=20"
   },
   "devDependencies": {
-    "esbuild": "0.24.2",
+    "esbuild": "0.28.2",
     "linkedom": "0.18.15"
   }
 }

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+**Changes chart output:** no. The parity fixtures are unchanged.
+
+### Tooling
+
+- esbuild 0.28.2, up from 0.24.2, which closes a Dependabot alert in the build tool (it was never part of the published package). The rebuilt `dist/` files differ in how they're bundled, not in what they draw.
+- Five size budgets go up by 1 kB (bars, combo and treemap to 14, 14 and 12 kB, boxplot to 12 kB, progress to 10 kB). Each had less than the 0.3 kB of room the budgets are meant to keep, hidden by the size report rounding to one decimal place. The charts themselves didn't grow.
+- CI and the Python tests can be started by hand from the Actions tab.
+
 ## 1.13.0 (2026-12-02)
 
 Data snapshots: save what each chart says next to how it looks, so CI can tell the two apart.
