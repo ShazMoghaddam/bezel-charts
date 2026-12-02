@@ -76,3 +76,16 @@ holdings = pd.DataFrame({
 })
 bc.treemap(holdings, x="holding", y="weight", by="sector", heading="Portfolio by holding", suffix="%", decimals=1,
            width=560, theme="dark").save(here / "treemap.svg")
+
+# 1.14.0: a matrix of sales by region and month, from a long table with one row per region and month.
+months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+by_region = {
+    "North": [42, 38, 45, 51, 58, 61, 66, 64, 55, 49, 47, 70],
+    "South": [31, 29, 35, 40, 44, 52, 57, 55, 46, 39, 36, 58],
+    "East": [25, 27, 30, 33, 36, 40, 43, 41, 35, 30, 28, 45],
+    "West": [38, 35, 41, 47, 53, 57, 60, 59, 50, 45, 43, 64],
+    "Scotland": [18, 17, 20, 24, 27, 31, 34, 33, 27, 22, 21, 36],
+}
+sales = pd.DataFrame([{"region": r, "month": m, "revenue": v} for r, vs in by_region.items() for m, v in zip(months, vs)])
+bc.matrix(sales, x="month", y="region", value="revenue", heading="Sales by region · £k", prefix="£", show_values=True,
+          width=640, theme="dark").save(here / "matrix.svg")

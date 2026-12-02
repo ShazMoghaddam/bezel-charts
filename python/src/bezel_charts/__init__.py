@@ -359,7 +359,7 @@ def heatmap(data: Any = None, *, x: Any = None, y: Any = None, start: Any = None
     Days with no rows count as 0; a day whose values are all missing shows as an empty outline.
     On narrow tiles the most recent weeks are kept.
 
-    Every value is a day, so this isn't a heatmap of rows by columns, such as a correlation matrix.
+    Every value is a day, so this isn't a heatmap of rows by columns, such as a correlation matrix: use ``matrix()``.
     """
     if data is None:
         out = _options(options, None, None, None)

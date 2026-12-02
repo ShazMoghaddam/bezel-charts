@@ -59,7 +59,7 @@ Then in your README, with `chart.alt` as the alt text:
 ![Monthly revenue: latest £79k. £42k, £48k, £45k, £53k, £61k, £58k, £66k, £72k, £79k](docs/revenue.svg)
 ```
 
-## The seventeen charts
+## The eighteen charts
 
 | Function | What it draws |
 | --- | --- |
@@ -72,7 +72,8 @@ Then in your README, with `chart.alt` as the alt text:
 | `bc.histogram(data)` | How raw values spread out: counts per range, with round edges, mean and median lines and shares. |
 | `bc.boxplot(data)` | Box plots comparing spreads, with quartiles matching pandas, outliers and an optional mean. |
 | `bc.scatter(df, x=, y=)` | A scatter plot with optional groups and a least-squares trend line showing Pearson's r. |
-| `bc.heatmap(data)` | A calendar heatmap with one square per day, like a GitHub contributions chart. Days only, not a grid of rows by columns. |
+| `bc.heatmap(data)` | A calendar heatmap with one square per day, like a GitHub contributions chart. Days only: for a grid of rows by columns, use `bc.matrix()`. |
+| `bc.matrix(data)` | A grid heatmap of rows by columns, such as sales by region and month or a correlation matrix, with named levels for categories. |
 | `bc.ring(data)` | Progress rings, one per value, out of 100 unless you set `max`. |
 | `bc.donut(data)` | Parts of a whole, with the total in the middle and percentages alongside. |
 | `bc.treemap(data, by=)` | Parts of a whole as tiles sized by value, grouped into coloured blocks, for when there are too many parts for a donut. |
@@ -80,7 +81,7 @@ Then in your README, with `chart.alt` as the alt text:
 | `bc.progress(data)` | A progress bar, single or stacked with a legend. |
 | `bc.bullet(data, target=)` | Bullet charts: each measure's value against its target, with bands for poor, fair and good. |
 
-Grouped bars are `bc.bars()` with several series, which makes seventeen. They are the same seventeen as the web components, and `bc.types` lists them.
+Grouped bars are `bc.bars()` with several series, which makes eighteen. They are the same eighteen as the web components, and `bc.types` lists them.
 
 ### Dates
 
@@ -103,6 +104,29 @@ bc.treemap(spend.groupby("category")["amount"].sum(), prefix="£")         # a S
 `by=` is a column name or a list with one group per item. Without it, each tile has its own colour. Zero, negative and missing values are left out and counted in the summary.
 
 ![A treemap of a portfolio's holdings in coloured blocks by sector: Tech, Finance, Health and Consumer, with each tile's name, weight and share](https://raw.githubusercontent.com/ShazMoghaddam/bezel-charts/main/python/docs/treemap.svg)
+
+### Matrices
+
+A matrix takes a wide table, a long one, or a list of rows:
+
+```python
+bc.matrix(df.corr(), min=-1, max=1, decimals=2, show_values=True)       # wide: the index names the rows, the columns name the columns
+bc.matrix(sales, x="month", y="region", value="revenue", prefix="£")    # long: one row per region and month
+bc.matrix([[42, 38, 45], [31, 29, None]], rows=["North", "South"], labels=["Jan", "Feb", "Mar"])
+```
+
+- **Wide tables** are drawn as they are. The index names the rows, unless it's pandas' default 0, 1, 2, which says nothing about the data, so the rows are left unnamed. Pass `rows=` to name them yourself.
+- **Long tables** need all three of `x=` (the columns), `y=` (the rows) and `value=`. Rows and columns keep the order they first appear in, and a combination with no row is a missing cell, not 0.
+- **Repeated cells are added up.** When two rows land on the same cell, such as two sales for North in January, their values are added together, which suits counts and sales. You get a warning naming the cells, because adding up is wrong for averages or rates: work those out first, for example with `df.groupby(["region", "month"])["rate"].mean().reset_index()`.
+- **The scale** runs from the lowest value to the highest. Pass `min=0` to start at zero. When values cross 0, negatives and positives get a colour each.
+- **Levels** name categories instead of amounts. Cells can be a level's position (0, 1, 2) or the level's name itself, and anything else is missing. With levels, repeated cells raise an error instead of being added up, since names can't be added.
+
+```python
+programme = pd.DataFrame({"sport": ["Golf", "Golf", "Polo"], "year": [1900, 1908, 1900], "status": ["Still held", "Not held", "Dropped since"]})
+bc.matrix(programme, x="year", y="sport", value="status", levels=["Not held", "Dropped since", "Still held"])
+```
+
+![A matrix of sales by region and month, each cell shaded by its value with the value written in it](https://raw.githubusercontent.com/ShazMoghaddam/bezel-charts/main/python/docs/matrix.svg)
 
 ### Fan charts
 

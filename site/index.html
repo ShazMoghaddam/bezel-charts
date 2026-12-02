@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bezel Charts</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Seventeen polished chart tiles as zero-dependency web components, with static SVG export for READMEs, Notion and slides.">
+<meta name="description" content="Eighteen polished chart tiles as zero-dependency web components, with static SVG export for READMEs, Notion and slides.">
 <link rel="canonical" href="https://shazmoghaddam.github.io/bezel-charts/site/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bezel Charts">
 <meta property="og:title" content="Bezel Charts: charts that look finished the moment you add them">
-<meta property="og:description" content="Seventeen polished chart tiles as free, open-source web components. Build one in the Studio, copy one line of HTML, or save it as an SVG for your README.">
+<meta property="og:description" content="Eighteen polished chart tiles as free, open-source web components. Build one in the Studio, copy one line of HTML, or save it as an SVG for your README.">
 <meta property="og:url" content="https://shazmoghaddam.github.io/bezel-charts/site/">
 <meta property="og:image" content="https://shazmoghaddam.github.io/bezel-charts/docs/social-preview.png">
 <meta property="og:image:width" content="2560">
@@ -47,12 +47,12 @@
 <main id="top">
   <section class="hero in">
     <h1>Charts that look <em>finished</em> the moment you add them.</h1>
-    <p class="lede">Seventeen polished chart tiles as web components. Write one HTML tag, pass your numbers, done. Every chart also exports as a static SVG for READMEs, Notion and slides, where JavaScript can't run.</p>
+    <p class="lede">Eighteen polished chart tiles as web components. Write one HTML tag, pass your numbers, done. Every chart also exports as a static SVG for READMEs, Notion and slides, where JavaScript can't run.</p>
   </section>
 
   <section class="in" id="charts" aria-labelledby="charts-h">
     <div class="toolbar">
-      <h2 id="charts-h">Seventeen chart types · sample data</h2>
+      <h2 id="charts-h">Eighteen chart types · sample data</h2>
       <div class="seg" role="group" aria-label="Tile theme">
         <button type="button" data-theme-set="auto" aria-pressed="true">Auto</button>
         <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
@@ -145,6 +145,11 @@
         <bezel-heatmap id="heat" heading="Contributions" suffix=" commits"></bezel-heatmap>
         <div class="meta"><div><b>Calendar heatmap</b><span>Activity by day, GitHub style. Perfect for a README.</span></div><div class="acts"><button type="button" data-edit>Customise</button><button type="button" data-copy="svg">Copy SVG</button></div></div>
       </article>
+
+      <article class="card full" data-card="matrix">
+        <bezel-matrix heading="Sales by region · £k" prefix="£" show-values rows="North,South,East,West,Scotland" labels="Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec" values="42,38,45,51,58,61,66,64,55,49,47,70|31,29,35,40,44,52,57,55,46,39,36,58|25,27,30,33,36,40,43,41,35,30,28,45|38,35,41,47,53,57,60,59,50,45,43,64|18,17,20,24,27,31,34,33,27,22,21,36"></bezel-matrix>
+        <div class="meta"><div><b>Matrix</b><span>A grid heatmap of rows by columns, from sales by region to a correlation matrix.</span></div><div class="acts"><button type="button" data-edit>Customise</button><button type="button" data-copy="svg">Copy SVG</button></div></div>
+      </article>
     </div>
   </section>
 
@@ -222,7 +227,7 @@
           Bezel Charts
         </a>
         <p class="foot__eyebrow">Open-source web components · v1.10</p>
-        <p class="foot__lede">Seventeen chart tiles drawn in pure SVG, so they stay sharp on a phone, a 4K screen or a printed report. Add one tag to any page, or save any chart as an image for a README, Notion page or slide.</p>
+        <p class="foot__lede">Eighteen chart tiles drawn in pure SVG, so they stay sharp on a phone, a 4K screen or a printed report. Add one tag to any page, or save any chart as an image for a README, Notion page or slide.</p>
       </div>
 
       <dl class="foot__specs">

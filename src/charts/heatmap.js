@@ -3,7 +3,7 @@ import { tile, dims } from '../core/tile.js';
 
 /**
  * Calendar heatmap: one square per day, in weeks left to right with Monday at the top, like a GitHub contributions
- * chart. Every value is a day, so it isn't a grid of rows by columns; a grid heatmap is planned as its own chart.
+ * chart. Every value is a day, so it isn't a grid of rows by columns; that's the matrix chart.
  */
 var FULL = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' };
 
