@@ -6,8 +6,10 @@ name: Redraw charts
 # with freshly drawn ones. On Dependabot's pull requests this workflow redraws the charts, commits them to the
 # same pull request and runs the project's checks again on that commit, so the pull request is ready to review.
 #
-# Only the charts may change. If the redraw changes anything else, such as data or findings, it stops without
-# committing, as that's a real change that needs a person to look at it.
+# Only how the charts look may change. If the redraw changes anything else, such as data or findings, it stops
+# without committing, as that's a real change that needs a person to look at it. That includes data snapshots
+# (.spec.json files saved next to the charts with `save(..., spec=True)` or `toSpec()`): they record what each chart
+# says, so if one changes, the data behind the chart changed, not just how Bezel Charts draws it.
 #
 # It runs in two jobs. The first draws the charts with the new packages but can only read the repository. The
 # second can write, but runs none of the project's code or packages: it re-checks that only the charts changed,
@@ -104,6 +106,12 @@ jobs:
             echo "$other"
             exit 1
           fi
+          specs=$(git status --porcelain -- "${paths[@]}" | grep '\.spec\.json$' || true)
+          if [ -n "$specs" ]; then
+            echo "::error::The data behind these charts changed, not just how they look, so it needs a look by hand."
+            echo "$specs"
+            exit 1
+          fi
       - name: Save the redrawn charts
         id: result
         env:
@@ -158,9 +166,9 @@ jobs:
           set -f
           read -ra paths <<< "$CHART_PATHS"
           git apply --index "$RUNNER_TEMP/charts.patch"
-          other=$(git diff --cached --name-only -- . "${paths[@]/#/:!}")
+          other=$(git diff --cached --name-only -- . "${paths[@]/#/:!}"; git diff --cached --name-only | grep '\.spec\.json$' || true)
           if [ -n "$other" ]; then
-            echo "::error::The patch touches files outside the charts:"
+            echo "::error::The patch touches files outside the charts, or their data snapshots:"
             echo "$other"
             exit 1
           fi
@@ -180,5 +188,5 @@ jobs:
             echo
             echo "$changed" | sed 's/^/- /'
             echo
-            echo "Nothing else changed. The checks are running on the new commit."
+            echo "Nothing else changed, data snapshots included. The checks are running on the new commit."
           } >> "$GITHUB_STEP_SUMMARY"

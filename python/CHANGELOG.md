@@ -1,5 +1,12 @@
 # Changelog (Python package)
 
+## 1.13.0 (2026-12-02)
+
+**Changes chart output:** no. Every chart draws exactly the same SVG as in 1.12.1.
+
+- **Data snapshots:** `chart.save("charts/revenue.svg", spec=True)` also writes `revenue.spec.json`: the chart's type and the exact data and options it was given, so CI can tell a change to the data apart from a change in how Bezel Charts draws. `chart.spec` and `bc.to_spec(type, **options)` give the same JSON text. It matches `toSpec()` in JavaScript byte for byte, numbers included (`33`, not `33.0`). `None`, `NaN`, `pd.NA` and infinities become `null`, NumPy arrays and tuples become lists, and the Bezel Charts version is left out, so a new release never changes a snapshot.
+- **Tests:** the parity tests now cover the treemap, and every chart's snapshot is checked against JavaScript.
+
 ## 1.12.1 (2026-12-02)
 
 **Changes chart output:** no. Every chart draws exactly the same SVG as in 1.12.0.

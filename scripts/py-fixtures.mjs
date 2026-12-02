@@ -2,7 +2,7 @@
 // wide set of inputs. The Python tests then check they draw exactly the same SVG, ids included.
 // Run with `npm run fixtures` after changing a chart, and commit python/tests/fixtures.
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { render, toSVG } from '../src/index.js';
+import { render, toSVG, toSpec } from '../src/index.js';
 import { fmt } from '../src/core/util.js';
 import { niceScale } from '../src/core/series.js';
 
@@ -425,9 +425,21 @@ for (const [type, cases] of Object.entries(CASES)) {
     render: render(type, { ...options, animate: false }),
     animated: render(type, { ...options, animate: true }),
     static: toSVG(type, options),
+    spec: toSpec(type, options),
   }));
   writeFileSync(new URL(`${type}.json`, out), JSON.stringify(rows, null, 1) + '\n');
 }
+
+// Data snapshots (1.13.0) on their own: the awkward cases for matching JSON across languages.
+const specCases = [
+  ['bars', { 'show-values': '', show_values: true, values: [33, 0.5, -0, 1e-7, 0.00001, 1e21, 123456789012, 0.1 + 0.2, null, NaN, Infinity] }],
+  ['line', { notes: { 2020: 'Shock', 10: 'Ten', 9: 'Nine', a: 'Letter', '01': 'Padded' }, labels: ['£', '°C', 'Zürich', 'naïve', '日本', 'emoji 🎉', 'tab\there', 'quote "x"', 'back\\slash'] }],
+  ['line', { bands: [{ name: 'Good', low: [1, 2], high: [3, 4], mid: [2, 3], color: '#00ff00' }], 'band-series': '' }],
+  ['donut', {}],
+  ['gauge', { value: 42, empty: [], nested: { b: [], a: {} } }],
+];
+const specs = specCases.map(([type, options]) => ({ type, options, spec: toSpec(type, options) }));
+writeFileSync(new URL('specs.json', out), JSON.stringify(specs, null, 1) + '\n');
 
 // Number formatting and scales on their own, so a mismatch points straight at the cause.
 const values = [0, 1, -1, 0.5, 1.005, 2.675, 0.125, 9.995, 12.345, 99.95, 100.5, 1234.5, 9999, 10000, 15500,

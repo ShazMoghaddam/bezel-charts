@@ -23,6 +23,7 @@ from typing import Any
 
 from . import _data
 from ._render import _camel
+from ._spec import to_spec as _to_spec
 from ._render import render as _render
 from ._render import to_svg as _to_svg
 from ._tile import THEMES as themes
@@ -31,10 +32,10 @@ from ._util import fmtv as _fmtv
 from .charts import TYPES
 from .charts.waterfall import walk as _walk
 
-__version__ = "1.12.1"
+__version__ = "1.13.0"
 __all__ = [
     "Chart", "area", "bars", "boxplot", "bullet", "combo", "histogram", "donut", "gauge", "heatmap", "line", "progress", "render", "ring", "scatter", "spark", "themes", "treemap",
-    "to_svg", "types", "waterfall", "__version__",
+    "to_spec", "to_svg", "types", "waterfall", "__version__",
 ]
 
 #: Every chart type, the same as in the JavaScript package.
@@ -53,6 +54,12 @@ def render(type: str, options: dict | None = None, **kwargs: Any) -> str:
 def to_svg(type: str, options: dict | None = None, **kwargs: Any) -> str:
     """Renders a clean static SVG, the same as toSVG() in JavaScript."""
     return _to_svg(type, {**(options or {}), **kwargs})
+
+
+def to_spec(type: str, options: dict | None = None, **kwargs: Any) -> str:
+    """The chart's data snapshot as JSON text, the same as toSpec() in JavaScript: its type and the options and data
+    it was given, so CI can tell a change to the data apart from a change in how Bezel Charts draws."""
+    return _to_spec(type, {**(options or {}), **kwargs})
 
 
 class Chart:
@@ -108,12 +115,24 @@ class Chart:
                 out += ". " + ", ".join(parts[:12]) + (f" and {more} more" if more > 0 else "")
         return out
 
-    def save(self, path: str | PathLike) -> Path:
-        """Writes the chart as an .svg file and returns its path."""
+    @property
+    def spec(self) -> str:
+        """The chart's data snapshot as JSON text: its type and the options and data it was given. The same inputs
+        always give the same text, whatever the Bezel Charts version, and it matches toSpec() in JavaScript."""
+        return _to_spec(self.type, self.options)
+
+    def save(self, path: str | PathLike, *, spec: bool = False) -> Path:
+        """Writes the chart as an .svg file and returns its path.
+
+        With ``spec=True`` it also writes the data snapshot next to it, ``revenue.svg`` and ``revenue.spec.json``,
+        so a check in CI can tell a change to the data apart from a change in how Bezel Charts draws.
+        """
         p = Path(path)
         if p.suffix.lower() != ".svg":
             p = p.with_suffix(".svg") if p.suffix else p.with_name(p.name + ".svg")
         p.write_text(self.svg, encoding="utf-8")
+        if spec:
+            p.with_name(p.stem + ".spec.json").write_text(self.spec, encoding="utf-8")
         return p
 
 

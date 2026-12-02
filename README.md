@@ -51,7 +51,7 @@ A sibling of [Bezel](https://github.com/ShazMoghaddam/bezel), the clock, calenda
 <bezel-bars heading="Commits this week" values="4,9,6,3,8,5,3" labels="M,T,W,T,F,S,S" stat="total"></bezel-bars>
 ```
 
-`@1` always loads the latest 1.x release, so you get fixes without changing anything. To pin an exact version, use `@v1.12.1` instead.
+`@1` always loads the latest 1.x release, so you get fixes without changing anything. To pin an exact version, use `@v1.13.0` instead.
 
 That's all. Charts fill the width of whatever they sit in and redraw when it changes, so they work in a sidebar, a card grid or a full-width section without extra CSS.
 
@@ -488,7 +488,7 @@ A calendar heatmap: one square per day, in weeks running left to right with Mond
 
 Squares deepen in four steps up to the largest value. A day of 0 is a plain grey square, and a missing day is an empty dashed outline, so the two can't be confused. Month names run along the top, and the total and the Less to More key along the bottom. On narrow screens the heatmap shows the most recent weeks that fit rather than shrinking the squares.
 
-**Days, not grids.** Every value is one day in a calendar, so this isn't a heatmap of rows by columns, such as a correlation matrix or sales by region and month. A grid heatmap is planned as its own chart for 1.13.0.
+**Days, not grids.** Every value is one day in a calendar, so this isn't a heatmap of rows by columns, such as a correlation matrix or sales by region and month. A grid heatmap is planned as its own chart for 1.14.0.
 
 ### `<bezel-chart>`
 
@@ -618,7 +618,7 @@ If your project commits its charts and CI checks they match the code, a new Beze
 - A **patch** release (1.12.0 to 1.12.1) never changes how a chart looks. It's checked before every patch release, against the SVGs the charts draw for a wide set of inputs.
 - A **minor** release (1.12 to 1.13) may change how some charts look. Each changelog entry says so under **Changes chart output**.
 
-**Pin the exact version**, so a new release can't fail an unrelated pull request: `bezel-charts==1.12.1` in `requirements.txt`, or an exact version in `package.json` (or a lockfile with `npm ci`). Let Dependabot bring new versions as pull requests of their own:
+**Pin the exact version**, so a new release can't fail an unrelated pull request: `bezel-charts==1.13.0` in `requirements.txt`, or an exact version in `package.json` (or a lockfile with `npm ci`). Let Dependabot bring new versions as pull requests of their own:
 
 ```yaml
 # .github/dependabot.yml
@@ -652,7 +652,7 @@ concurrency:
 
 jobs:
   redraw:
-    uses: ShazMoghaddam/bezel-charts/.github/workflows/redraw-charts.yml@v1.12.1
+    uses: ShazMoghaddam/bezel-charts/.github/workflows/redraw-charts.yml@v1.13.0
     permissions:
       contents: write # to commit the redrawn charts
       actions: write # to run your checks on that commit
@@ -673,7 +673,21 @@ Your checks workflow needs `workflow_dispatch` in its `on:` list. A commit made 
 
 To redraw on any other branch, open **Actions**, pick **Redraw charts**, press **Run workflow** and choose your branch under **Use workflow from**. It never commits to your default branch.
 
-It's safe to use: the job that runs your code and the new packages can only read the repository, and the job that commits runs none of them. It checks again that only the charts changed before committing. Keep `@v1.12.1` pinned to a release, and Dependabot's `github-actions` updates will move it forward with each release.
+**Data snapshots.** Save each chart's data next to it, and a redraw can tell a change in how a chart looks apart from a change in what it says:
+
+```python
+chart.save("charts/revenue.svg", spec=True)  # also writes charts/revenue.spec.json
+```
+
+```js
+writeFileSync('charts/revenue.spec.json', toSpec('bars', options));
+```
+
+The `.spec.json` file holds the chart's type and the exact options and data it was given, with keys sorted and missing values as `null`. It never includes the Bezel Charts version, so a new release never changes it. If a redraw changes a spec, the data behind that chart changed (for example, a release reads blank values differently), so the workflow stops and asks for a look instead of committing. Python and JavaScript write the same text for the same inputs, checked in CI.
+
+**When to expect the pull request.** Dependabot waits until a release is three days old before it opens a version update, to give time for a bad release to be caught. So a new Bezel Charts version shows up on your next scheduled check at least three days after it's published, not straight away. To check sooner once those three days have passed, open **Insights**, then **Dependency graph**, then **Dependabot**, and press **Check for updates**.
+
+It's safe to use: the job that runs your code and the new packages can only read the repository, and the job that commits runs none of them. It checks again that only the charts changed, and no data snapshot, before committing. Keep `@v1.13.0` pinned to a release, and Dependabot's `github-actions` updates will move it forward with each release.
 
 ## JavaScript API
 
@@ -728,6 +742,8 @@ import { writeFileSync } from 'node:fs';
 
 writeFileSync('downloads.svg', toSVG('bars', { heading: 'Downloads', values: [120, 340, 410], labels: 'Jan,Feb,Mar', width: 480 }));
 ```
+
+`toSpec(type, options)` gives the chart's [data snapshot](#keeping-committed-charts-up-to-date): its type and the options and data it was given, as JSON text to save next to the SVG.
 
 The same options always give the same SVG, byte for byte, so a CI job can rebuild your charts and fail if a committed file is out of date. Gradients, patterns and clip paths get ids worked out from the chart itself, so different charts on one page never clash. To choose the ids yourself, pass `id`: `toSVG('bars', { id: 'downloads', ... })` names them `downloads-g1`, `downloads-c1` and so on.
 
