@@ -220,7 +220,7 @@ def matrix(o, th) -> str:
                     t = fmt(v, o, True)
                     if tw(t, 10, True) <= cw - 4:
                         s += text(x + cw / 2, y + ch / 2 + 3.5, t,
-                                  'text-anchor="middle" fill="' + ink_on(k["c"], k["op"], th) + '" font-family="' + MONO + '" font-size="10"')
+                                  'text-anchor="middle" fill="' + ink_on(k["c"], k["op"], th) + '" font-family="' + MONO + '" font-size="10"' + anim(o, "bzc-a", jmin(0.6, (r + c) * 0.02)))
         return s + _key(o, g, sc, pal, th, x0, gy + g.R * py + 8, w)
 
     return tile(o, th, lay["h"], draw, {"stat": st, "summary": sc.summary(o, g)})

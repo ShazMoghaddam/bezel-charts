@@ -3322,7 +3322,7 @@ function matrix(o, th) {
         if (showV && k) {
           var t = fmt(v, o, true);
           if (tw(t, 10, true) <= cw - 4) {
-            s += text(x + cw / 2, y + ch / 2 + 3.5, t, 'text-anchor="middle" fill="' + inkOn(k.c, k.op, th) + '" font-family="' + MONO + '" font-size="10"');
+            s += text(x + cw / 2, y + ch / 2 + 3.5, t, 'text-anchor="middle" fill="' + inkOn(k.c, k.op, th) + '" font-family="' + MONO + '" font-size="10"' + anim(o, "bzc-a", Math.min(0.6, (r + c) * 0.02)));
           }
         }
       }
