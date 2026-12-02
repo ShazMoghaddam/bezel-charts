@@ -34,7 +34,7 @@ from .charts.waterfall import walk as _walk
 
 __version__ = "1.13.0"
 __all__ = [
-    "Chart", "area", "bars", "boxplot", "bullet", "combo", "histogram", "donut", "gauge", "heatmap", "line", "progress", "render", "ring", "scatter", "spark", "themes", "treemap",
+    "Chart", "area", "bars", "boxplot", "bullet", "combo", "histogram", "donut", "gauge", "heatmap", "line", "matrix", "progress", "render", "ring", "scatter", "spark", "themes", "treemap",
     "to_spec", "to_svg", "types", "waterfall", "__version__",
 ]
 
@@ -426,6 +426,30 @@ def treemap(data: Any = None, *, x: Any = None, y: Any = None, by: Any = None, x
             by = data[by]
         options = {**options, "groups": [_data.label(g) for g in _data._to_list(by)]}
     return _parts_chart("treemap", data, x, y, x_format, options)
+
+
+def matrix(
+    data: Any = None, *, x: Any = None, y: Any = None, value: Any = None, x_format: str | None = None, **options: Any
+) -> Chart:
+    """A matrix (grid heatmap): rows by columns of cells shaded by value, such as sales by region and month or a
+    correlation matrix.
+
+    Pass a wide DataFrame, whose index names the rows and whose columns name the columns, so a correlation matrix
+    drops straight in; a long DataFrame with ``x=`` for the columns, ``y=`` for the rows and ``value=`` for the
+    values, where rows that land on the same cell are added up; or a list of rows::
+
+        bc.matrix(df.corr(), min=-1, max=1, decimals=2, show_values=True)
+        bc.matrix(sales, x="month", y="region", value="revenue", prefix="£")
+
+    Values shade one colour from the lowest to the highest; when they cross 0, negatives and positives get a colour
+    each. ``min=0`` starts the scale at zero. ``levels=["Not held", "Dropped", "Held"]`` makes the cells names
+    instead: 0 is the first level, or a cell can be the level's name itself. Missing cells are dashed outlines.
+    """
+    rows, row_names, col_names = _data.grid(data, x, y, value, x_format, options.get("levels"))
+    out = _options(options, rows, None, col_names)
+    if row_names and "rows" not in out:
+        out["rows"] = row_names
+    return Chart("matrix", out)
 
 
 def gauge(value: Any = None, *, label: Any = None, **options: Any) -> Chart:

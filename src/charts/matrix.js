@@ -14,14 +14,14 @@ var ANGLE = 40, MAX_CHARS = 24;
  * values names instead: 0 is the first level, 1 the second, each in its own colour, with a legend.
  */
 export default function matrix(o, th) {
-  var g = gridOf(o), sc = scaleOf(o, g, palette(o, th), th), d0 = dims(o);
+  var g = gridOf(o), pal = palette(o, th), sc = scaleOf(o, g, pal, th), d0 = dims(o);
   if (!g.R || !g.C || !sc.any) return tile(o, th, 120, function (x0, y0, w, h) { return emptyState(th, x0, y0, w, h); }, { summary: 'no data' });
-  var lay = layout(o, g, sc, th, d0.w), st = statOf(g.flat, o, '');
+  var lay = layout(o, g, sc, pal, th, d0.w), st = statOf(g.flat, o, '');
 
   return tile(o, th, lay.h, function (x0, y0, w) {
     var s = '', gx = x0 + lay.left, gy = y0 + lay.top, px = lay.px, py = lay.py, rad = ANGLE * Math.PI / 180;
     g.cols.forEach(function (l, c) {
-      if (!l || c % lay.cEvery) return;
+      if (!l || c >= g.C || c % lay.cEvery) return;
       var cx = gx + (c + 0.5) * px;
       s += lay.angled
         ? text(cx, gy - 6, trunc(l, MAX_CHARS), small(th, 10, 'transform="rotate(-' + ANGLE + ' ' + r2(cx) + ' ' + r2(gy - 6) + ')"'))
@@ -48,7 +48,7 @@ export default function matrix(o, th) {
         }
       }
     }
-    return s + key(o, g, sc, th, x0, gy + g.R * py + 8, w);
+    return s + key(o, g, sc, pal, th, x0, gy + g.R * py + 8, w);
   }, { stat: st, summary: sc.summary(o, g) });
 }
 
@@ -120,7 +120,7 @@ function missingNote(n) { return n ? ', ' + n + ' missing' : ''; }
  * Column names sit above the grid, side by side when they fit and leaning over when they don't, with room on the right
  * for the last ones. Row names sit on the left, up to a third of the width.
  */
-function layout(o, g, sc, th, W) {
+function layout(o, g, sc, pal, th, W) {
   var rowW = 0, rad = ANGLE * Math.PI / 180;
   g.rows.forEach(function (l, r) { if (r < g.R) rowW = Math.max(rowW, tw(l, 10, true)); });
   var left = rowW ? Math.min(Math.ceil(rowW) + 10, Math.round(W * 0.3)) : 0;
@@ -133,7 +133,7 @@ function layout(o, g, sc, th, W) {
   }
   var px = (W - left - tail) / g.C;
   var top = !labMax ? 0 : angled ? Math.ceil(Math.sin(rad) * Math.min(labMax, tw('x'.repeat(MAX_CHARS), 10, true))) + 12 : 18;
-  var keyH = sc.levels ? legend(sc.levels, [], th, 0, 0, W, null, 15).height : 22;
+  var keyH = sc.levels ? legend(sc.levels, pal, th, 0, 0, W, null, 15).height : 22;
   var py = has(o.height) ? Math.max(4, (num(o.height, 0) - top - keyH - 8) / g.R) : clamp(px, 16, 40);
   return {
     left: left, px: px, py: py, top: top, angled: angled, h: top + g.R * py + 8 + keyH,
@@ -147,9 +147,8 @@ function square(pal) {
 }
 
 /** The legend: named swatches for levels, or low to high for a scale, with how many cells are missing. */
-function key(o, g, sc, th, x0, y, w) {
+function key(o, g, sc, pal, th, x0, y, w) {
   if (sc.levels) {
-    var pal = palette(o, th);
     return legend(sc.levels, pal, th, x0, y, w, square(pal), 15).svg;
   }
   var miss = g.flat.length - real(g.flat).length, s = miss ? text(x0, y + 8, miss + ' missing', small(th, 10)) : '';

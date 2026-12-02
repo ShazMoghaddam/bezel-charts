@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-import re
-
 from .._js import js_round, to_string
+from .._ink import ink_on
 from .._tile import dims, tile
 from .._util import MONO, SANS, R, anim, empty_state, esc, fmt, has, legend, lst, num, nums, ok, palette, ref, stat_of, text, total, tw
 
@@ -85,33 +84,6 @@ def squarify(vals, x, y, w, h) -> list:
     return out
 
 
-_HEX = re.compile(r"^#([0-9a-f]{3}|[0-9a-f]{6})$", re.I)
-
-
-def _rgb(c):
-    m = _HEX.match(to_string(c).strip())
-    if not m:
-        return None
-    hx = m.group(1)
-    if len(hx) == 3:
-        hx = "".join(ch * 2 for ch in hx)
-    return [int(hx[k:k + 2], 16) / 255 for k in (0, 2, 4)]
-
-
-def _lin(x):
-    return x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
-
-
-def _ink_on(c, op, th):
-    """White or near-black text, whichever stands out more against the tile as it shows."""
-    a, b = _rgb(c), _rgb(th["tile"])
-    if not a or not b:
-        return th["fg"]
-    mix = [x * op + b[k] * (1 - op) for k, x in enumerate(a)]
-    L = 0.2126 * _lin(mix[0]) + 0.7152 * _lin(mix[1]) + 0.0722 * _lin(mix[2])
-    return "#ffffff" if 1.05 / (L + 0.05) >= (L + 0.05) / 0.058 else "#14131a"
-
-
 def _label_in(name, value, share, x, y, w, h, ink) -> str:
     """A tile's name and its value and share, top left, when they fit."""
     if w < 36 or h < 20:
@@ -160,7 +132,7 @@ def treemap(o, th) -> str:
                 it = b["items"][j]
                 base = pal[b["g"] % len(pal)] if grouped else pal[it["i"] % len(pal)]
                 op = 1 - min(j, 4) * 0.08 if grouped else 1
-                ink = _ink_on(base, op, th)
+                ink = ink_on(base, op, th)
                 x, y = r[0] + 1, r[1] + 1
                 w0, h0 = max(0, r[2] - 2), max(0, r[3] - 2)
                 share = _share(it["v"], lay["total"])
