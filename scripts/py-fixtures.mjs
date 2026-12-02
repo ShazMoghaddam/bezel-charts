@@ -418,6 +418,46 @@ CASES.line.push(
   { values: '3,4', 'band-low': '1,2,3,4,5', 'band-high': '5,6,7,8,9', 'band-color': '#ff6600', min: 2, max: 8, goal: 6 },
 );
 
+// Matrix (1.14.0): a scale, a colour each side of 0, levels, and the awkward layouts.
+const months = 'Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec';
+const sales = { rows: 'North,South,East,West,Scotland', labels: months, prefix: '£', suffix: 'k',
+  values: '42,38,45,51,58,61,66,64,55,49,47,70|31,29,35,40,44,52,57,55,46,39,36,58|25,27,,33,36,40,43,41,35,30,28,45|38,35,41,47,53,57,60,59,50,45,43,64|18,17,20,24,27,31,34,33,27,22,21,36' };
+const corr = { rows: 'Price,Size,Age,Rooms,Distance', labels: 'Price,Size,Age,Rooms,Distance', min: -1, max: 1, decimals: 2,
+  values: '1,0.82,-0.35,0.71,-0.58|0.82,1,-0.22,0.88,-0.31|-0.35,-0.22,1,-0.12,0.18|0.71,0.88,-0.12,1,-0.27|-0.58,-0.31,0.18,-0.27,1' };
+const games = '1896,1900,1904,1908,1912,1920,1924,1928,1932,1936,1948,1952,1956,1960,1964,1968,1972,1976,1980,1984,1988,1992,1996,2000,2004,2008,2012,2016,2020,2024'.split(',');
+const programme = ['Athletics', 'Tennis', 'Polo', 'Golf', 'Breaking'].map((s, r) => games.map((y, c) => [2, (c < 7 || c > 19) ? 2 : 0, (c > 0 && c < 10) ? 1 : 0, (c > 0 && c < 3) || c > 26 ? 2 : 0, c === 29 ? 2 : 0][r]));
+CASES.matrix = [
+  {},
+  { values: '' },
+  { values: '5' },
+  { heading: 'Sales by region', 'show-values': '', width: 640, ...sales },
+  { ...sales, theme: 'light', animate: true },
+  { ...sales, width: 240, 'show-values': '' },
+  { heading: 'Correlation', 'show-values': '', width: 420, ...corr },
+  { ...corr, theme: 'light', color: '#2F8FE0,#EE6431', 'show-values': '' },
+  { values: '-3,1,4|2,-8,0', rows: 'a,b', labels: 'x,y,z', 'show-values': '' },
+  { values: programme, rows: 'Athletics,Tennis,Polo,Golf,Breaking', labels: games, levels: 'Not held,Dropped since,At Paris 2024', color: '#eceaf2,#a9a7b8,#16a884', width: 762, theme: 'light', heading: 'Every sport at every Summer Games' },
+  { values: '0,1,2,3,-1,1.5,null', levels: 'Low,High', rows: 'Only', 'show-values': '' },
+  { values: [[0, 0], [0, 0]], levels: 'One level only' },
+  { values: '1,2,3|4', rows: 'Full,Short', labels: 'a,b,c' },
+  { values: '1,2|3,4', rows: 'r1,r2,r3,r4', labels: 'c1,c2,c3,c4' },
+  { values: '7,7|7,7', 'show-values': '' },
+  { values: '0,0|0,0' },
+  { values: '1,2,3|4,5,6', height: 300, 'show-values': '' },
+  { values: '1,2,3|4,5,6', height: 40 },
+  { values: '1,9|5,3', rows: 'A remarkably long row name that will be shortened,B', labels: 'An even longer column name that has to be cut short,Y', width: 360 },
+  { values: '1200000,4500000|98000,15500000', rows: 'UK,US', labels: 'Q1,Q2', compact: '', 'show-values': '', lang: 'en-US' },
+  { values: '1,2|3,4', frame: 'none', background: '#101014', id: 'my matrix', stat: 'max', 'show-values': '' },
+  { values: '1,2|3,4', color: 'teal,rgb(1,2,3)', 'show-values': '', theme: 'light' },
+  { values: [[1, null, 3], [NaN, 5, undefined]], rows: ['α', '😀 Happy'], labels: ['x', 'y', 'z'] },
+  { values: Array.from({ length: 3 }, (_, r) => Array.from({ length: 60 }, (_, c) => (r * 7 + c * 3) % 11)), labels: Array.from({ length: 60 }, (_, c) => `Week ${c + 1}`), rows: 'A,B,C', width: 520 },
+  { values: Array.from({ length: 40 }, (_, r) => Array.from({ length: 4 }, (_, c) => r + c)), rows: Array.from({ length: 40 }, (_, r) => `Row ${r + 1}`), height: 260 },
+  { values: '1,2|3,4', min: 10, max: 0 },
+  { values: '1,2|3,4', min: 0 },
+  { values: '-1,-2|-3,-4', 'show-values': '', suffix: '°C' },
+  { values: '1,2|3,4', labels: ',b', rows: ',second' },
+  { values: 'null,null|null' },
+];
 
 for (const [type, cases] of Object.entries(CASES)) {
   const rows = cases.map((options) => ({

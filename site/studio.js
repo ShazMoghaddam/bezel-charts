@@ -31,9 +31,10 @@ const CHARTS = [
   { id: 'progress', tag: 'progress', name: 'Progress', icon: 'M4 10h16v4H4zM4 10h9v4H4z' },
   { id: 'bullet', tag: 'bullet', name: 'Bullet', icon: 'M3 7h18v4H3zM3 8.5h11v1H3zM16 6v6M3 15h18v4H3zM3 16.5h8v1H3zM13 14v6' },
   { id: 'heatmap', tag: 'heatmap', name: 'Calendar heatmap', icon: 'M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM16 10h4v4h-4zM10 16h4v4h-4zM4 16h4v4H4z' },
+  { id: 'matrix', tag: 'matrix', name: 'Matrix', icon: 'M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18' },
 ];
 const byId = Object.fromEntries(CHARTS.map((c) => [c.id, c]));
-const WIDE = new Set(['line', 'area', 'combo', 'waterfall', 'grouped', 'histogram', 'boxplot', 'scatter', 'heatmap', 'treemap']);
+const WIDE = new Set(['line', 'area', 'combo', 'waterfall', 'grouped', 'histogram', 'boxplot', 'scatter', 'heatmap', 'treemap', 'matrix']);
 
 const PRESETS = {
   spark: { heading: 'London · 7 day high', values: '17,16,15,15,13,12,14', labels: 'Mon,Tue,Wed,Thu,Fri,Sat,Sun', suffix: '°C', 'delta-label': 'since Monday' },
@@ -53,11 +54,13 @@ const PRESETS = {
   gauge: { heading: 'Server load', values: '63', labels: 'CPU', zones: '60,85' },
   progress: { heading: 'Sprint 14', values: '18,6,3', labels: 'Done,In review,Blocked', max: '34' },
   heatmap: { heading: 'Contributions', suffix: ' commits' },
+  matrix: { heading: 'Sales by region · £k', values: '42,38,45,51,58,61,66,64,55,49,47,70|31,29,35,40,44,52,57,55,46,39,36,58|25,27,30,33,36,40,43,41,35,30,28,45|38,35,41,47,53,57,60,59,50,45,43,64|18,17,20,24,27,31,34,33,27,22,21,36',
+    rows: 'North,South,East,West,Scotland', labels: 'Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec', prefix: '£', 'show-values': '' },
 };
 const HEIGHTS = { spark: [40, 160, 64], line: [120, 360, 170], area: [120, 360, 170], histogram: [120, 360, 190], combo: [120, 360, 200], waterfall: [140, 400, 200], boxplot: [120, 360, 200], bars: [90, 320, 140], grouped: [90, 320, 140], scatter: [150, 400, 210], ring: [100, 260, 140], donut: [110, 260, 150], gauge: [90, 220, 130], treemap: [160, 480, 260] };
 // Look settings survive a change of chart type; data does not.
 const KEEP = ['theme', 'frame', 'corners', 'background', 'lang', 'static', 'no-tooltips'];
-const ORDER = ['heading', 'values', 'series', 'x', 'y', 'x-label', 'y-label', 'labels', 'groups', 'start', 'min', 'max', 'prefix', 'suffix', 'decimals', 'compact', 'lang', 'stat', 'delta',
+const ORDER = ['heading', 'values', 'series', 'x', 'y', 'x-label', 'y-label', 'labels', 'rows', 'levels', 'groups', 'start', 'min', 'max', 'prefix', 'suffix', 'decimals', 'compact', 'lang', 'stat', 'delta',
   'delta-label', 'goal', 'goal-label', 'notes', 'show-values', 'straight', 'fill', 'zero', 'horizontal', 'stacked', 'angle-labels', 'highlight', 'trend', 'bins', 'bin-width', 'mark', 'percent', 'whiskers', 'line', 'line-series', 'line-prefix', 'line-suffix', 'line-decimals', 'line-label', 'line-zero', 'dates', 'log', 'band-low', 'band-high', 'band-mid', 'band-series', 'dash', 'markers', 'patterns', 'zones', 'zone-labels', 'targets', 'totals',
   'center-label', 'theme', 'frame', 'corners', 'height', 'color', 'background', 'no-tooltips', 'static'];
 
@@ -71,7 +74,7 @@ const effectiveStat = (ui, a) => a.stat || statDefault(ui);
 const FIELDS = [
   { tab: 'data', kind: 'import', only: all },
   { tab: 'data', key: 'heading', kind: 'text', label: 'Title', placeholder: 'e.g. Monthly sales', only: all },
-  { tab: 'data', kind: 'series', only: only('line', 'area', 'bars', 'grouped', 'histogram', 'boxplot', 'combo') },
+  { tab: 'data', kind: 'series', only: only('line', 'area', 'bars', 'grouped', 'histogram', 'boxplot', 'combo', 'matrix') },
   { tab: 'data', key: 'dates', kind: 'text', label: 'Dates', placeholder: 'e.g. 2026-01-01, 2026-01-08, 2026-03-01', only: only('line', 'area'),
     hint: 'One per point, as YYYY-MM-DD. Points then sit where they fall in time, and the axis picks its own steps.' },
   { tab: 'data', key: 'line', kind: 'text', label: 'Line values', placeholder: 'e.g. 3.1, 3.4, 3.6', only: only('combo'),
@@ -97,6 +100,9 @@ const FIELDS = [
   { tab: 'data', key: 'max', kind: 'number', label: 'Out of', placeholder: 'Total', hint: 'The full length of the bar. Leave empty to use the total.', only: only('progress') },
   { tab: 'data', kind: 'pair', only: only('scatter'), fields: [{ key: 'x-label', kind: 'text', label: 'Across (x) title', placeholder: 'e.g. Hours' }, { key: 'y-label', kind: 'text', label: 'Up (y) title', placeholder: 'e.g. Score' }] },
   { tab: 'data', key: 'start', kind: 'date', label: 'First day', only: only('heatmap') },
+  { tab: 'data', key: 'labels', kind: 'list', label: 'Column names', placeholder: 'e.g. Jan, Feb, Mar', only: only('matrix'), hint: 'One per column, along the top. They lean over when they don’t fit side by side.' },
+  { tab: 'data', key: 'levels', kind: 'list', label: 'Levels (optional)', placeholder: 'e.g. Low, Medium, High', only: only('matrix'),
+    hint: 'Names instead of numbers: 0 is the first level, 1 the second and so on, each in its own colour with a legend. Other values show as missing.' },
 
   { tab: 'style', key: 'theme', kind: 'seg', label: 'Theme', options: [['', 'Auto'], ['dark', 'Dark'], ['light', 'Light']], only: all, hint: 'Auto follows the light or dark setting of whoever is looking.' },
   { tab: 'style', key: 'frame', kind: 'seg', label: 'Frame', options: [['', 'Bezel'], ['none', 'None']], only: all },
@@ -128,6 +134,7 @@ const FIELDS = [
   { tab: 'extras', key: 'center-label', kind: 'text', label: 'Centre wording', placeholder: 'Total', only: only('donut') },
   { tab: 'data', key: 'groups', kind: 'list', label: 'Groups', placeholder: 'e.g. Tech, Tech, Finance', only: only('treemap'), hint: 'One per tile. Each group is a block in its own colour; leave empty for a colour per tile.' },
   { tab: 'extras', key: 'show-values', kind: 'toggle', label: 'Show values on the chart', only: only('spark', 'line', 'area', 'bars', 'grouped') },
+  { tab: 'extras', key: 'show-values', kind: 'toggle', label: 'Write each value in its cell', only: only('matrix'), when: (a) => !a.levels },
   { tab: 'extras', key: 'horizontal', kind: 'toggle', label: 'Horizontal bars', only: only('bars', 'grouped') },
   { tab: 'extras', key: 'horizontal', kind: 'toggle', label: 'Lay the boxes on their side', only: only('boxplot') },
   { tab: 'extras', key: 'stacked', kind: 'toggle', label: 'Stack the series in one bar', only: only('grouped') },
@@ -143,6 +150,9 @@ const FIELDS = [
   { tab: 'extras', key: 'fill', kind: 'toggle', invert: 'none', label: 'Shading under the line', only: only('spark') },
   { tab: 'extras', key: 'zero', kind: 'toggle', label: 'Start the axis at zero', only: only('line', 'scatter') },
   { tab: 'extras', kind: 'pair', only: only('line', 'area'), fields: [{ key: 'min', kind: 'number', label: 'Axis from', placeholder: 'Auto' }, { key: 'max', kind: 'number', label: 'Axis to', placeholder: 'Auto' }] },
+  { tab: 'extras', kind: 'pair', only: only('matrix'), when: (a) => !a.levels,
+    fields: [{ key: 'min', kind: 'number', label: 'Lightest at', placeholder: 'Lowest value' }, { key: 'max', kind: 'number', label: 'Strongest at', placeholder: 'Highest value' }],
+    hint: 'Leave empty to run from the lowest value to the highest. Use 0 to start at zero, or -1 and 1 for correlations. Values either side of 0 get a colour each.' },
   { tab: 'extras', key: 'log', kind: 'toggle', label: 'Log scale, for values that grow fast', only: only('line') },
   // Fan charts: shaded bands with a middle line, such as forecast scenarios carrying on from the line.
   { tab: 'extras', key: 'band-low', kind: 'text', label: 'Band lows', placeholder: 'e.g. , , , 52, 48, 45', only: only('line'),
@@ -328,7 +338,7 @@ export function createStudio(root) {
         return `<label class="toggle" for="${id}"><input id="${id}" type="checkbox" data-toggle="${f.key}"${on ? ' checked' : ''}><span class="toggle__ui" aria-hidden="true"></span><span>${esc(label)}</span></label>`;
       }
       case 'pair':
-        return `<div class="pair">${f.fields.map((sub) => control({ ...sub, tab: f.tab })).join('')}</div>`;
+        return `<div class="pair">${f.fields.map((sub) => control({ ...sub, tab: f.tab })).join('')}</div>${hintHtml}`;
       case 'series':
         return `<div class="block" data-block="series"></div>`;
       case 'groups':
@@ -358,7 +368,7 @@ export function createStudio(root) {
   /** Fills the current chart from a table read by table.js. Returns a sentence describing what was used. */
   function applyTable(t) {
     // Start from a clean sheet: words and units from the sample data don't belong to the user's file.
-    for (const k of ['values', 'labels', 'series', 'x', 'y', 'x-label', 'y-label', 'notes', 'start', 'goal', 'goal-label', 'zones', 'max', 'min',
+    for (const k of ['values', 'labels', 'series', 'rows', 'levels', 'x', 'y', 'x-label', 'y-label', 'notes', 'start', 'goal', 'goal-label', 'zones', 'max', 'min',
       'color', 'prefix', 'suffix', 'delta-label', 'center-label'])
       delete attrs[k];
     const unitFrom = (c) => {
@@ -425,6 +435,15 @@ export function createStudio(root) {
         }
         attrs.x = joinNums(col(cx)); attrs.y = joinNums(col(cy));
         return `${rows}.${from} across from ${name(cx)}, up from ${name(cy)}.`;
+      }
+      case 'matrix': {
+        // Each row of the file is a row of cells, named by the label column; each number column is a column.
+        const use = B.slice(0, 50), cols = N.slice(0, 40);
+        attrs.values = use.map((r) => joinNums(cols.map((c) => toNum(t.cell(r, c))))).join('|');
+        attrs.labels = cols.map((c, i) => (c.name || `Column ${i + 1}`).replace(/,/g, ' ')).join(',');
+        if (L) attrs.rows = labels.slice(0, 50).join(','); else delete attrs.rows;
+        const cut = [B.length > 50 ? 'the first 50 rows' : '', N.length > 40 ? 'the first 40 number columns' : ''].filter(Boolean);
+        return `${rows}.${L ? ` Rows named from ${L.name || 'the first column'};` : ''} columns from ${listNames(cols.map(name))}.${cut.length ? ` Showing ${cut.join(' and ')}.` : ''}`;
       }
       case 'heatmap': {
         delete attrs.labels;
@@ -534,31 +553,37 @@ export function createStudio(root) {
   }
 
   /* series editor (line and bars) */
+  // On the matrix, each "series" is a row of cells, named in rows= instead of series=.
+  const nameKey = () => (ui === 'matrix' ? 'rows' : 'series');
+  const rowWord = () => (ui === 'matrix' ? 'Row' : 'Series');
+  const maxRows = () => (ui === 'matrix' ? 50 : 6);
   function seriesRows() {
     const values = (attrs.values || '').split('|');
-    const names = listOf(attrs.series);
+    const names = listOf(attrs[nameKey()]);
     return values.map((v, i) => ({ name: names[i] || '', values: v }));
   }
   function writeSeries(rows) {
     set('values', rows.map((r) => numbersFrom(r.values)).join('|'));
     const named = rows.length > 1 || rows.some((r) => r.name);
-    set('series', named ? rows.map((r, i) => (r.name || `Series ${i + 1}`).replace(/,/g, ' ')).join(',') : '');
+    set(nameKey(), named ? rows.map((r, i) => (r.name || `${rowWord()} ${i + 1}`).replace(/,/g, ' ')).join(',') : '');
   }
   function renderSeries() {
     const box = root.querySelector('[data-block="series"]');
     if (!box) return;
-    const rows = seriesRows();
-    const many = rows.length > 1;
-    box.innerHTML = `<div class="block__head"><span>${many ? 'Series' : 'Values'}</span></div>` +
+    const rows = seriesRows(), W = rowWord(), w = W.toLowerCase(), grid = ui === 'matrix';
+    const many = rows.length > 1, named = many || grid;
+    box.innerHTML = `<div class="block__head"><span>${grid ? 'Rows' : many ? 'Series' : 'Values'}</span></div>` +
       rows.map((r, i) => `
       <div class="srow" data-row="${i}">
-        ${many ? `<input type="text" class="srow__name" data-sname value="${esc(r.name)}" placeholder="Series ${i + 1} name" aria-label="Series ${i + 1} name">` : ''}
-        <textarea rows="2" data-svalues spellcheck="false" aria-label="${many ? `Series ${i + 1} values` : 'Values'}">${esc(r.values.replace(/,/g, ', '))}</textarea>
+        ${named ? `<input type="text" class="srow__name" data-sname value="${esc(r.name)}" placeholder="${W} ${i + 1} name" aria-label="${W} ${i + 1} name">` : ''}
+        <textarea rows="2" data-svalues spellcheck="false" aria-label="${named ? `${W} ${i + 1} values` : 'Values'}">${esc(r.values.replace(/,/g, ', '))}</textarea>
         <p class="warn" hidden></p>
-        ${many ? `<button type="button" class="link link--danger" data-sremove>Remove ${esc(r.name || `series ${i + 1}`)}</button>` : ''}
+        ${many ? `<button type="button" class="link link--danger" data-sremove>Remove ${esc(r.name || `${w} ${i + 1}`)}</button>` : ''}
       </div>`).join('') +
-      `<p class="hint">Separate values with commas, spaces or new lines. Paste a table from a spreadsheet to fill every series and the labels at once.</p>` +
-      (rows.length < 6 ? `<button type="button" class="btn" data-sadd>Add a series</button>` : '');
+      `<p class="hint">${grid
+        ? 'One value per column, separated by commas, spaces or new lines. Leave a blank between commas for a missing cell. Paste a table from a spreadsheet to fill every row and the column names at once.'
+        : 'Separate values with commas, spaces or new lines. Paste a table from a spreadsheet to fill every series and the labels at once.'}</p>` +
+      (rows.length < maxRows() ? `<button type="button" class="btn" data-sadd>Add a ${w}</button>` : '');
   }
 
   /* scatter groups */
@@ -643,6 +668,13 @@ export function createStudio(root) {
       case 'scatter': {
         const rows = groupRows();
         return rows.length > 1 ? rows.map((r, i) => r.name || `Group ${i + 1}`) : ['Points'];
+      }
+      case 'matrix': {
+        const levels = listOf(attrs.levels).filter(Boolean);
+        if (levels.length) return levels;
+        const v = String(attrs.values || '').split(/[|,\s]+/).map(Number).filter(Number.isFinite);
+        const lo = attrs.min !== undefined && attrs.min !== '' ? +attrs.min : Math.min(...v), hi = attrs.max !== undefined && attrs.max !== '' ? +attrs.max : Math.max(...v);
+        return lo < 0 && hi > 0 ? ['Above 0', 'Below 0'] : ['Colour'];
       }
       case 'treemap': {
         // With groups, one colour per group in the order they first appear; without, one per tile.
@@ -811,15 +843,15 @@ export function createStudio(root) {
     if (t.matches('[data-sadd]')) {
       const rows = seriesRows();
       const n = tokens(rows[0]?.values).length || 4;
-      if (rows.length === 1 && !rows[0].name) rows[0].name = 'Series 1';
-      rows.push({ name: `Series ${rows.length + 1}`, values: Array.from({ length: n }, (_, i) => Math.round(10 + ((i * 7 + rows.length * 5) % 13))).join(',') });
+      if (rows.length === 1 && !rows[0].name) rows[0].name = `${rowWord()} 1`;
+      rows.push({ name: `${rowWord()} ${rows.length + 1}`, values: Array.from({ length: n }, (_, i) => Math.round(10 + ((i * 7 + rows.length * 5) % 13))).join(',') });
       writeSeries(rows);
     } else if (t.matches('[data-sremove]')) {
       const rows = seriesRows();
       rows.splice(+t.closest('[data-row]').dataset.row, 1);
-      if (rows.length === 1 && /^Series \d+$/.test(rows[0].name)) rows[0].name = '';
+      if (rows.length === 1 && /^(Series|Row) \d+$/.test(rows[0].name)) rows[0].name = '';
       writeSeries(rows);
-      if ('color' in attrs) set('color', listOf(attrs.color).slice(0, Math.max(1, rows.length)).join(','));
+      if ('color' in attrs && ui !== 'matrix') set('color', listOf(attrs.color).slice(0, Math.max(1, rows.length)).join(','));
     } else if (t.matches('[data-gadd]')) {
       const rows = groupRows();
       if (rows.length === 1 && !rows[0].name) rows[0].name = 'Group 1';

@@ -28,7 +28,7 @@ with sync_playwright() as p:
     code = lambda: pg.locator('#code').inner_text()
     svg_ok = lambda: pg.evaluate("(() => { const el = document.querySelector('#frame').firstElementChild; const s = el && el.shadowRoot && el.shadowRoot.querySelector('svg'); return !!s && !/NaN|undefined/.test(el.shadowRoot.innerHTML) })()")
 
-    ids = ['spark','line','bars','grouped','waterfall','scatter','ring','donut','treemap','gauge','progress','bullet','heatmap']
+    ids = ['spark','line','bars','grouped','waterfall','scatter','ring','donut','treemap','gauge','progress','bullet','heatmap','matrix']
     for cid in ids:
         pg.click(f'[data-ui="{cid}"]'); pg.wait_for_timeout(250)
         check(svg_ok(), f'{cid}: preview renders')
@@ -173,6 +173,17 @@ with sync_playwright() as p:
     c = code()
     check(pg.locator('[data-ui="grouped"]').get_attribute('aria-checked') == 'true' and 'series="Sales,Costs,Profit"' in c and 'prefix="£"' in c and 'compact' in c, 'sales sample opens in Grouped bars with £: ' + c[:300])
     check('Download the file' in note(), 'sample note offers the file')
+    # The same table as a matrix: a row per month, a column per number column.
+    pg.click('[data-ui="matrix"]'); pg.wait_for_timeout(400)
+    c = code()
+    check('<bezel-matrix' in c and 'rows="Jan,Feb,' in c and 'labels="Sales,Costs,Profit"' in c and 'values="12400,8100,4300|' in c, 'sales sample as a matrix: ' + c[:300])
+    check('columns from Sales, Costs and Profit' in note() and svg_ok(), 'matrix import note: ' + note())
+    # Levels name the values, and hide the options that only make sense for numbers.
+    pg.click('#tab-data'); pg.fill('#f-levels-data', 'Low, High'); pg.wait_for_timeout(200)
+    check('levels="Low,High"' in code() and svg_ok(), 'levels typed in: ' + code()[:200])
+    pg.click('#tab-extras'); pg.wait_for_timeout(100)
+    check(not pg.locator('#pane-extras [data-toggle="show-values"]').is_visible(), 'show-values hides with levels')
+    pg.click('#tab-data'); pg.fill('#f-levels-data', ''); pg.wait_for_timeout(200)
     pg.click('[data-sample="study-hours-vs-scores.csv"]'); pg.wait_for_timeout(700)
     c = code()
     check(pg.locator('[data-ui="scatter"]').get_attribute('aria-checked') == 'true' and 'series="Class A,Class B"' in c and 'trend' in c, 'study sample opens as a grouped scatter with trend lines')

@@ -9,18 +9,18 @@
 [![Python](https://github.com/ShazMoghaddam/bezel-charts/actions/workflows/python.yml/badge.svg)](https://github.com/ShazMoghaddam/bezel-charts/actions/workflows/python.yml)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-D99A0E)](LICENSE)
 
-Bezel Charts is a set of free, open-source web components: seventeen chart tiles drawn in pure SVG, so they stay sharp on a phone, a 4K screen or a printed report. Build one in the Studio, paste one line of HTML into any site, or save any chart as a static SVG for a README, Notion page or slide, where JavaScript can't run.
+Bezel Charts is a set of free, open-source web components: eighteen chart tiles drawn in pure SVG, so they stay sharp on a phone, a 4K screen or a printed report. Build one in the Studio, paste one line of HTML into any site, or save any chart as a static SVG for a README, Notion page or slide, where JavaScript can't run.
 
-![All seventeen Bezel Charts in light and dark tiles: a sparkline, a progress bar, rings, a gauge and a donut; a line chart with a launch day note and a bars-and-line chart on two axes; a fan chart forecasting revenue under bad, middling and good scenarios with a shaded span for rate rises, and a treemap of a portfolio grouped by sector; a waterfall from revenue to profit, a bullet scorecard and bars with a target; stacked areas and a histogram with its median; a scatter plot with a trend line, box plots and grouped bars; and an activity heatmap](https://raw.githubusercontent.com/ShazMoghaddam/bezel-charts/main/docs/bezel-charts-17.png)
+![All eighteen Bezel Charts in light and dark tiles: a sparkline, a progress bar, rings, a gauge and a donut; a line chart with a launch day note and a bars-and-line chart on two axes; a fan chart forecasting revenue under bad, middling and good scenarios with a shaded span for rate rises, and a treemap of a portfolio grouped by sector; a waterfall from revenue to profit, a bullet scorecard and bars with a target; stacked areas and a histogram with its median; a scatter plot with a trend line, box plots and grouped bars; a correlation matrix in two colours either side of 0 and a matrix of which sports were held at each Olympic Games; and an activity heatmap](https://raw.githubusercontent.com/ShazMoghaddam/bezel-charts/main/docs/bezel-charts-18.png)
 
 **[Open the Studio](https://shazmoghaddam.github.io/bezel-charts/site/#studio)** to build a chart and copy its code.
 
 - **One tag per chart.** `<bezel-bars values="4,9,6">` is a finished, labelled, animated chart.
 - **Yours to style.** Any colour, light and dark themes that follow the viewer's setting, rounder or squarer corners, with or without the bezel frame.
 - **Made for READMEs.** Every chart exports as a clean static SVG, so a GitHub README can show a real chart.
-- **Data science friendly.** Scatter plots with a least-squares trend line and Pearson's r, fan charts for forecasts and percentile ranges, histograms, box plots, waterfalls, treemaps, bullet charts, grouped series, goal lines, notes and shaded spans, and missing values shown as gaps, never as 0.
+- **Data science friendly.** Scatter plots with a least-squares trend line and Pearson's r, fan charts for forecasts and percentile ranges, histograms, box plots, waterfalls, treemaps, matrix heatmaps such as correlation matrices, bullet charts, grouped series, goal lines, notes and shaded spans, and missing values shown as gaps, never as 0.
 - **Speaks your language.** Numbers and dates follow any locale, including Persian.
-- **Light.** About 32 kB gzipped for all seventeen charts, or 9 to 15 kB for a page that loads just one. No dependencies and no build step.
+- **Light.** About 35 kB gzipped for all eighteen charts, or 9 to 15 kB for a page that loads just one. No dependencies and no build step.
 - **Accessible.** Tab to any chart and step through its values with the arrow keys. Screen readers hear each value and get a hidden table of the data. Dashes, shapes and patterns tell series apart without relying on colour, and animation respects reduced-motion settings.
 - **Python too.** `pip install bezel-charts` draws the same charts straight from a pandas DataFrame, for notebooks, reports and READMEs.
 
@@ -51,7 +51,7 @@ A sibling of [Bezel](https://github.com/ShazMoghaddam/bezel), the clock, calenda
 <bezel-bars heading="Commits this week" values="4,9,6,3,8,5,3" labels="M,T,W,T,F,S,S" stat="total"></bezel-bars>
 ```
 
-`@1` always loads the latest 1.x release, so you get fixes without changing anything. To pin an exact version, use `@v1.13.0` instead.
+`@1` always loads the latest 1.x release, so you get fixes without changing anything. To pin an exact version, use `@v1.14.0` instead.
 
 That's all. Charts fill the width of whatever they sit in and redraw when it changes, so they work in a sidebar, a card grid or a full-width section without extra CSS.
 
@@ -85,12 +85,12 @@ import { toSVG } from 'bezel-charts/line'; // render and toSVG work for every ch
 
 | Page | Gzipped |
 | --- | --- |
-| One sparkline, ring, donut, gauge, progress bar or heatmap | 8.5 to 9.4 kB |
-| One bullet, box plot, treemap, scatter, histogram or waterfall | 10.3 to 11.3 kB |
-| One bar or bars-and-line chart | 12.7 kB |
-| One line or area chart | 14.6 to 15.3 kB |
-| A line and a bar chart | 18.7 kB |
-| Every chart: the full bundle | 32.4 kB |
+| One sparkline, ring, donut, gauge, progress bar or calendar heatmap | 8.6 to 9.5 kB |
+| One bullet, box plot, treemap, scatter, histogram, waterfall or matrix | 10.4 to 11.6 kB |
+| One bar or bars-and-line chart | 12.8 kB |
+| One line or area chart | 14.6 to 15.4 kB |
+| A line and a bar chart | 18.8 kB |
+| Every chart: the full bundle | 34.6 kB |
 
 Once a page needs four or five different charts, load the full bundle instead. `<bezel-chart type="…">` works with whichever charts are loaded, and tells you which file to add if its type isn't one of them. The classic `iife.js` script always has every chart, because a classic script can't load the shared file.
 
@@ -111,6 +111,7 @@ The Studio reads the first sheet of an Excel file, CSV (comma or semicolon separ
 - A text column becomes the labels, and number columns become the values. Line and bar charts take up to six number columns as series; Bars switches to Grouped bars when there's more than one.
 - A scatter plot uses the first two number columns for across and up. A text column with a few repeated values, like a team name, splits the points into groups.
 - A heatmap uses a date column (2026-03-01, 01/03/2026 or Excel dates) and adds up the values for each day.
+- A matrix makes a row of cells from each row of the file, named from its text column, and a column from each number column, up to 50 rows and 40 columns. For data in long form (one row per region and month), shape it into one row per region first, or use `bc.matrix(df, x=, y=, value=)` in Python, which does it for you.
 - Currency signs and thousands separators are understood, so `£1,200` reads as 1200.
 
 Units are picked up too: a column called `Distance (km)` gets " km" after its numbers, and cells like `£1,200` or `45%` set the £ or %. Dates used as labels are shortened to "1 Jan".
@@ -488,7 +489,50 @@ A calendar heatmap: one square per day, in weeks running left to right with Mond
 
 Squares deepen in four steps up to the largest value. A day of 0 is a plain grey square, and a missing day is an empty dashed outline, so the two can't be confused. Month names run along the top, and the total and the Less to More key along the bottom. On narrow screens the heatmap shows the most recent weeks that fit rather than shrinking the squares.
 
-**Days, not grids.** Every value is one day in a calendar, so this isn't a heatmap of rows by columns, such as a correlation matrix or sales by region and month. A grid heatmap is planned as its own chart for 1.14.0.
+**Days, not grids.** Every value is one day in a calendar, so this isn't a heatmap of rows by columns. For a correlation matrix or sales by region and month, use [`<bezel-matrix>`](#bezel-matrix).
+
+### `<bezel-matrix>`
+
+A grid heatmap: rows by columns of cells, each shaded by its value. Use it for anything with two categories and a number, such as sales by region and month, a correlation matrix, or which sports were at which Olympics.
+
+```html
+<bezel-matrix heading="Sales by region · £k" prefix="£" show-values
+  rows="North,South,East" labels="Jan,Feb,Mar,Apr"
+  values="42,38,45,51|31,29,35,40|25,27,,33"></bezel-matrix>
+```
+
+| Attribute     | Values                                                          | Default |
+| ------------- | --------------------------------------------------------------- | ------- |
+| `values`      | one row of numbers after another, separated by `\|`. A blank between commas is a missing cell |  |
+| `rows`        | one name per row, down the left                                 | unnamed |
+| `labels`      | one name per column, along the top                              | unnamed |
+| `min`, `max`  | the values the lightest and strongest colours stand for         | the lowest and highest values |
+| `levels`      | names for the values instead of numbers: `0` is the first level, `1` the second | numbers |
+| `color`       | one colour, a second for values below 0, or one per level       | theme   |
+| `show-values` | write each value in its cell, when it fits                      | off     |
+| `height`      | chart height in px, which sets how tall the cells are           | from the width |
+
+**How the colours work.** By default the lightest colour is the lowest value in the data and the strongest is the highest, so small differences are easy to see. That also means the lightest cell isn't 0: set `min="0"` to start the scale at zero instead. When the values cross 0, negatives and positives get a colour each (the second and first in `color`), strongest furthest from 0, and the legend runs from minus to plus the furthest value. For a correlation matrix, set `min="-1" max="1"` so the colours mean the same in every chart:
+
+```html
+<bezel-matrix heading="Correlation" min="-1" max="1" decimals="2" show-values
+  rows="Price,Size,Age" labels="Price,Size,Age"
+  values="1,0.82,-0.35|0.82,1,-0.22|-0.35,-0.22,1"></bezel-matrix>
+```
+
+If every cell holds the same value, they all show at full strength. `min` and `max` the wrong way round are swapped.
+
+**Levels.** For categories rather than amounts, name them in `levels`. Each value then picks a level by its position, starting from 0, and each level gets its own colour and a place in the legend. A value that isn't a level (a fraction, a negative, or a number past the last level) shows as missing. `show-values`, `min` and `max` don't apply to levels.
+
+```html
+<bezel-matrix heading="Every sport at every Games" levels="Not held,Dropped since,Still held"
+  color="#eceaf2,#a9a7b8,#16a884" rows="Athletics,Polo,Golf" labels="1900,1904,1908,1912"
+  values="2,2,2,2|1,0,1,0|2,2,0,0"></bezel-matrix>
+```
+
+**Layout.** Cells fill the width and are as tall as they are wide, from 16 to 40px, unless `height` is set. Column names sit side by side when they fit. When they don't, they lean over and are shortened to 24 characters, and on very crowded grids only every second or third name shows, though every cell is still drawn. Row names take up to 30% of the width and are shortened to fit. A row shorter than the others is filled out with missing cells, which are empty dashed outlines, so a gap can't be mistaken for a low value. With `show-values`, each value is written in white or near-black, whichever stands out more against its cell, big numbers are shortened (1.2M), and a cell too small for its number is left blank.
+
+**Keys and clicks.** Left and Right move one cell and Up and Down move a row. Tooltips and screen readers give the row, column and value ("North · Mar: £45"). In [`bezel-click`](#clicks), `index` and `label` are the cell's column, and `series` and `seriesName` its row.
 
 ### `<bezel-chart>`
 
@@ -547,7 +591,8 @@ Each chart shows a gap in the way that suits it, and the tooltip says "No data":
 | Ring, progress, bullet | That item shows "No data" and draws nothing. A bullet row keeps its target and bands. |
 | Donut | The slice is left out, and the data table lists it. |
 | Gauge | "No data yet", as with no value at all. |
-| Heatmap | An empty dashed outline, so it can't be mistaken for a day of 0. |
+| Calendar heatmap | An empty dashed outline, so it can't be mistaken for a day of 0. |
+| Matrix | An empty dashed outline, so it can't be mistaken for a low value. A row shorter than the others is filled out the same way. With `levels`, so is any value that isn't a level. |
 
 The summary screen readers hear counts the gaps ("1 series over 6 points, 2 missing"), the data table shows "–" for each one, and `bezel-click` gives `null` as its value. The Studio keeps blank cells from a file as gaps too.
 
@@ -576,7 +621,7 @@ Every chart works without a mouse and without seeing it.
 | Enter, Space | Selects the value, firing `bezel-click` |
 | Escape | Hides the tooltip |
 
-The value you're on is outlined, with its tooltip showing. On a heatmap, Left and Right move a week and Up and Down move a day, following the grid. A chart keeps its place when it redraws, for example when the window resizes.
+The value you're on is outlined, with its tooltip showing. On a calendar heatmap, Left and Right move a week and Up and Down move a day, following the grid. On a matrix, Left and Right move a cell and Up and Down move a row. A chart keeps its place when it redraws, for example when the window resizes.
 
 **Screen readers** hear the chart's name and summary, a hint about the arrow keys, and each value as you move, such as "Tue: 9. 2 of 7". Each chart also carries a hidden table of its data, with every value, including the small donut slices grouped as "Other" and the early weeks a narrow heatmap leaves out.
 
@@ -618,7 +663,7 @@ If your project commits its charts and CI checks they match the code, a new Beze
 - A **patch** release (1.12.0 to 1.12.1) never changes how a chart looks. It's checked before every patch release, against the SVGs the charts draw for a wide set of inputs.
 - A **minor** release (1.12 to 1.13) may change how some charts look. Each changelog entry says so under **Changes chart output**.
 
-**Pin the exact version**, so a new release can't fail an unrelated pull request: `bezel-charts==1.13.0` in `requirements.txt`, or an exact version in `package.json` (or a lockfile with `npm ci`). Let Dependabot bring new versions as pull requests of their own:
+**Pin the exact version**, so a new release can't fail an unrelated pull request: `bezel-charts==1.14.0` in `requirements.txt`, or an exact version in `package.json` (or a lockfile with `npm ci`). Let Dependabot bring new versions as pull requests of their own:
 
 ```yaml
 # .github/dependabot.yml
@@ -652,7 +697,7 @@ concurrency:
 
 jobs:
   redraw:
-    uses: ShazMoghaddam/bezel-charts/.github/workflows/redraw-charts.yml@v1.13.0
+    uses: ShazMoghaddam/bezel-charts/.github/workflows/redraw-charts.yml@v1.14.0
     permissions:
       contents: write # to commit the redrawn charts
       actions: write # to run your checks on that commit
@@ -687,7 +732,7 @@ The `.spec.json` file holds the chart's type and the exact options and data it w
 
 **When to expect the pull request.** Dependabot waits until a release is three days old before it opens a version update, to give time for a bad release to be caught. So a new Bezel Charts version shows up on your next scheduled check at least three days after it's published, not straight away. To check sooner once those three days have passed, open **Insights**, then **Dependency graph**, then **Dependabot**, and press **Check for updates**.
 
-It's safe to use: the job that runs your code and the new packages can only read the repository, and the job that commits runs none of them. It checks again that only the charts changed, and no data snapshot, before committing. Keep `@v1.13.0` pinned to a release, and Dependabot's `github-actions` updates will move it forward with each release.
+It's safe to use: the job that runs your code and the new packages can only read the repository, and the job that commits runs none of them. It checks again that only the charts changed, and no data snapshot, before committing. Keep `@v1.14.0` pinned to a release, and Dependabot's `github-actions` updates will move it forward with each release.
 
 ## JavaScript API
 
@@ -714,7 +759,7 @@ Several series are nested arrays. Anything in `data` wins over the matching attr
 
 ### Clicks
 
-Clicking a bar, point, slice, row or day fires `bezel-click`. So does pressing Enter or Space on the value the arrow keys are on, so keyboard users can do the same as mouse users.
+Clicking a bar, point, slice, row, day or cell fires `bezel-click`. So does pressing Enter or Space on the value the arrow keys are on, so keyboard users can do the same as mouse users.
 
 ```js
 chart.addEventListener('bezel-click', (e) => {
@@ -726,8 +771,8 @@ chart.addEventListener('bezel-click', (e) => {
 | `e.detail` | Holds |
 | --- | --- |
 | `type` | the chart type, such as `bars` |
-| `index` | the item's position, counting from 0: the column, bar, slice, row or day. On a scatter, the point's position across all groups, the same as `labels` and `notes` use |
-| `series`, `seriesName` | the series index and name when the item belongs to one series (scatter points, box plots), otherwise `null` |
+| `index` | the item's position, counting from 0: the column, bar, slice, row or day. On a scatter, the point's position across all groups, the same as `labels` and `notes` use. On a matrix, the cell's column, and `label` that column's name |
+| `series`, `seriesName` | the series index and name when the item belongs to one series (scatter points, box plots), otherwise `null`. On a matrix, the cell's row: its position and its name from `rows` |
 | `label` | the item's label, if it has one |
 | `value` | the number. Where an item covers several series, such as a column on a line chart, one per series, with `null` for a series that's shorter. A scatter point gives `[x, y]`, a box plot its median, a histogram its count per series, a waterfall the change, and bars and a line the bars then the lines |
 | `text` | the tooltip text, with everything the chart shows for that item |
@@ -762,7 +807,7 @@ bc.line(df, x="month", y=["sales", "costs"], heading="Sales", prefix="£")
 bc.spark(df["signups"], heading="Signups").save("docs/signups.svg")
 ```
 
-All seventeen charts are available, and the Python output matches the JavaScript byte for byte, checked in CI. `chart.alt` gives ready-made alt text for the saved image. See the [Python README](python/README.md).
+All eighteen charts are available, and the Python output matches the JavaScript byte for byte, checked in CI. `chart.alt` gives ready-made alt text for the saved image. See the [Python README](python/README.md).
 
 ## Frameworks
 

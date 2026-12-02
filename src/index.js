@@ -20,11 +20,12 @@ import './entries/progress.js';
 import './entries/bullet.js';
 import './entries/heatmap.js';
 import './entries/treemap.js';
+import './entries/matrix.js';
 import { NAMES, render, toSVG } from './render.js';
 import { THEMES } from './core/themes.js';
 import { BezelChart } from './element.js';
 import { toSpec } from './spec.js';
 
-export const version = '1.13.0';
+export const version = '1.14.0';
 export const types = NAMES.slice();
 export { render, toSVG, toSpec, BezelChart, THEMES as themes };

@@ -1,6 +1,7 @@
 import { esc, r2, num, has, nums, list, sum, tw, fmt, ok, text, anim, palette, emptyState, ref, statOf, SANS, MONO } from '../core/util.js';
 import { legend } from '../core/series.js';
 import { tile, dims } from '../core/tile.js';
+import { inkOn } from '../core/ink.js';
 
 /**
  * Treemaps: parts of a whole as tiles sized by value, for when there are too many parts for a donut.
@@ -104,26 +105,6 @@ export function squarify(vals, x, y, w, h) {
   }
   return out;
 }
-
-/**
- * White or near-black text, whichever stands out more against a tile's colour as it shows on the tile behind it.
- * A colour that isn't a hex code gets the theme's own text colour.
- */
-function inkOn(c, op, th) {
-  var a = rgb(c), b = rgb(th.tile);
-  if (!a || !b) return th.fg;
-  var mix = a.map(function (x, k) { return x * op + b[k] * (1 - op); });
-  var L = 0.2126 * lin(mix[0]) + 0.7152 * lin(mix[1]) + 0.0722 * lin(mix[2]);
-  // Contrast with white is 1.05 / (L + 0.05), with near-black (L 0.008) it's (L + 0.05) / 0.058.
-  return 1.05 / (L + 0.05) >= (L + 0.05) / 0.058 ? '#ffffff' : '#14131a';
-}
-function rgb(c) {
-  var m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(c).trim());
-  if (!m) return null;
-  var hx = m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1];
-  return [0, 2, 4].map(function (k) { return parseInt(hx.slice(k, k + 2), 16) / 255; });
-}
-function lin(x) { return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }
 
 /**
  * A tile's name and its value and share, top left, when they fit. The name is shortened to fit; the second line is

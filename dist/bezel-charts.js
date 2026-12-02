@@ -1,4 +1,4 @@
-/*! Bezel Charts v1.13.0 | MIT | github.com/ShazMoghaddam/bezel-charts */
+/*! Bezel Charts v1.14.0 | MIT | github.com/ShazMoghaddam/bezel-charts */
 
 // src/core/util.js
 var SANS = "ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
@@ -188,17 +188,17 @@ function emptyState(th, x, y, w, h) {
 function parseNotes(o, labels) {
   if (!has(o.notes)) return [];
   var names = labels.map(String);
-  var find = function(key) {
-    var i = names.indexOf(key);
-    return i < 0 && String(parseInt(key, 10)) === key ? parseInt(key, 10) : i;
+  var find = function(key2) {
+    var i = names.indexOf(key2);
+    return i < 0 && String(parseInt(key2, 10)) === key2 ? parseInt(key2, 10) : i;
   };
   return String(o.notes).split(";").map(function(part) {
     var k = part.indexOf(":");
     if (k < 0) return null;
-    var key = part.slice(0, k).trim(), t = part.slice(k + 1).trim(), i = find(key), dots = key.indexOf("..");
+    var key2 = part.slice(0, k).trim(), t = part.slice(k + 1).trim(), i = find(key2), dots = key2.indexOf("..");
     if (!t) return null;
     if (i < 0 && dots > 0) {
-      var a = find(key.slice(0, dots).trim()), b = find(key.slice(dots + 2).trim());
+      var a = find(key2.slice(0, dots).trim()), b = find(key2.slice(dots + 2).trim());
       return a >= 0 && b >= 0 ? { i: Math.min(a, b), j: Math.max(a, b), text: t } : null;
     }
     return i >= 0 ? { i, text: t } : null;
@@ -408,7 +408,7 @@ var THEMES = {
 };
 
 // src/render.js
-var NAMES = ["spark", "line", "area", "bars", "combo", "waterfall", "histogram", "boxplot", "scatter", "ring", "donut", "gauge", "progress", "bullet", "heatmap", "treemap"];
+var NAMES = ["spark", "line", "area", "bars", "combo", "waterfall", "histogram", "boxplot", "scatter", "ring", "donut", "gauge", "progress", "bullet", "heatmap", "treemap", "matrix"];
 var TYPES = {};
 function register(type, fn) {
   TYPES[type] = fn;
@@ -512,7 +512,9 @@ var ATTRIBUTES = [
   "band-high",
   "band-mid",
   "band-series",
-  "band-color"
+  "band-color",
+  "rows",
+  "levels"
 ];
 var HOST_CSS = `:host{display:block;position:relative;max-width:100%}:host([hidden]){display:none}svg{display:block;max-width:100%;height:auto;overflow:visible}.tip{position:absolute;left:0;top:0;pointer-events:none;background:#0b0b10;color:#f2f1f7;font:600 12px/1.5 ${MONO};padding:7px 10px;border-radius:10px;white-space:pre;opacity:0;transform:translate(-50%,calc(-100% - 12px));transition:opacity .12s;z-index:3;border:1px solid #2a2935;box-shadow:0 8px 24px rgba(0,0,0,.35)}.tip.on{opacity:1}.c{outline:none}:host([clickable]) .bzc-hit{cursor:pointer}.c:focus-visible{outline:2px solid #fff;outline-offset:3px;box-shadow:0 0 0 7px #000}.k{stroke:currentColor;stroke-width:2;stroke-opacity:1}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}@media (forced-colors:active){.c:focus-visible{outline-color:Highlight}}`;
 var STEPS = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
@@ -715,6 +717,7 @@ var BezelChart = class extends Base {
     let i = this.#at, step = STEPS[e.key];
     if (step) {
       if (this.chartType === "heatmap" && /Left|Right/.test(e.key)) step *= 7;
+      if (this.chartType === "matrix" && /Up|Down/.test(e.key)) step *= marks.filter((m) => m.getAttribute("data-s") === "0").length;
       i = i < 0 ? step > 0 ? 0 : n - 1 : clamp(i + step, 0, n - 1);
     } else if (e.key === "Home" || e.key === "End") {
       i = e.key === "Home" ? 0 : n - 1;
@@ -744,7 +747,8 @@ var BezelChart = class extends Base {
   /**
    * Fires bezel-click for a clicked bar, point, slice or row. detail has the chart type, the item's index, its series
    * index and name when it has just one, its label, its value (a number, or one per series where the item covers
-   * several, and [x, y] on a scatter) and the tooltip text.
+   * several, and [x, y] on a scatter) and the tooltip text. On a matrix, index and label are the cell's column, and
+   * series and seriesName its row.
    */
   #select(mark) {
     if (!mark?.hasAttribute?.("data-i")) return;
@@ -757,7 +761,7 @@ var BezelChart = class extends Base {
         type: this.chartType,
         index,
         series: s,
-        seriesName: s == null ? null : list(o.series)[s] ?? null,
+        seriesName: s == null ? null : list(this.chartType === "matrix" ? o.rows : o.series)[s] ?? null,
         label: list(o.labels)[index] ?? null,
         value: v.length === 1 ? v[0] : v,
         text: mark.getAttribute("data-tip")
@@ -810,7 +814,7 @@ function niceScale(min, max, count) {
   for (var t = lo; t <= hi + step / 2; t += step) ticks.push(+t.toFixed(10));
   return { lo, hi, ticks };
 }
-function legend(names, pal, th, x0, y0, w, key, kw) {
+function legend(names, pal, th, x0, y0, w, key2, kw) {
   var x = x0, y = y0, s = "", off = kw || 13;
   names.forEach(function(nm, k) {
     var wd = off + tw(nm, 12) + 16;
@@ -818,7 +822,7 @@ function legend(names, pal, th, x0, y0, w, key, kw) {
       x = x0;
       y += 20;
     }
-    s += (key ? key(k, x, y) : '<circle cx="' + r2(x + 4) + '" cy="' + r2(y + 6) + '" r="4" fill="' + pal[k % pal.length] + '"/>') + text(x + off, y + 10, nm, 'fill="' + th.fg + '" font-family="' + SANS + '" font-size="12"');
+    s += (key2 ? key2(k, x, y) : '<circle cx="' + r2(x + 4) + '" cy="' + r2(y + 6) + '" r="4" fill="' + pal[k % pal.length] + '"/>') + text(x + off, y + 10, nm, 'fill="' + th.fg + '" font-family="' + SANS + '" font-size="12"');
     x += wd;
   });
   return { svg: s, height: y - y0 + 24 };
@@ -1226,12 +1230,12 @@ function line(o, th) {
   var st = statOf(S[0] || [], o, "");
   var dashOf = styleOf(o.dash, Object.keys(DASHES), "solid"), markOf = styleOf(o.markers, SHAPES, "none");
   var bg = o.background || th.tile;
-  var key = (dashOf || markOf || B.length) && lineKey(pal, dashOf, markOf, bg);
-  if (B.length) key = /* @__PURE__ */ (function(lk) {
+  var key2 = (dashOf || markOf || B.length) && lineKey(pal, dashOf, markOf, bg);
+  if (B.length) key2 = /* @__PURE__ */ (function(lk) {
     return function(k, x, y) {
       return k < S.length ? lk(k, x, y) : bandKey(B[k - S.length], x, y);
     };
-  })(key);
+  })(key2);
   var nameOf = function(k) {
     return names[k] || "Series " + (k + 1);
   };
@@ -1251,8 +1255,8 @@ function line(o, th) {
         return b.name;
       })) : null,
       pal,
-      key,
-      kw: key && 24,
+      key: key2,
+      kw: key2 && 24,
       lo: Math.min.apply(null, all),
       hi: Math.max.apply(null, all),
       zero: bool(o.zero),
@@ -1389,7 +1393,7 @@ function area(o, th) {
     defs += pattern(pid, patOf(q), pal[q % pal.length], bg);
     fills[q] = "url(#" + pid + ")";
   }
-  var key = patOf ? function(j2, x, y) {
+  var key2 = patOf ? function(j2, x, y) {
     return '<rect x="' + r2(x) + '" y="' + r2(y + 1) + '" width="10" height="10" rx="2" fill="' + (fills[j2] || pal[j2 % pal.length]) + '"/>';
   } : (dashOf || markOf) && lineKey(pal, dashOf, markOf, bg);
   var T = parseDates(o, n), timed = T && hasTimes(T), lang = o.lang || "en-GB";
@@ -1404,8 +1408,8 @@ function area(o, th) {
         return nameOf(j2);
       }) : null,
       pal,
-      key,
-      kw: key && (patOf ? 15 : 24),
+      key: key2,
+      kw: key2 && (patOf ? 15 : 24),
       lo: Math.min.apply(null, edges),
       hi: Math.max.apply(null, edges),
       zero: true,
@@ -1530,7 +1534,7 @@ function bars(o, th) {
   var colourOf = function(j, i) {
     return grouped ? fills[j] || pal[j % pal.length] : many ? pal[i % pal.length] : pal[0];
   };
-  var key = patOf && function(j, x, y) {
+  var key2 = patOf && function(j, x, y) {
     return '<rect x="' + r2(x) + '" y="' + r2(y + 1) + '" width="10" height="10" rx="2" fill="' + colourOf(j) + '"/>';
   };
   var opac = function(val) {
@@ -1548,7 +1552,7 @@ function bars(o, th) {
   var d0 = dims(o);
   var legendH = grouped || names.length ? legend(S.map(function(_, j) {
     return nameOf(j);
-  }), pal, th, 0, 0, d0.w, key, key && 15).height : 0;
+  }), pal, th, 0, 0, d0.w, key2, key2 && 15).height : 0;
   var rows = stacked ? 1 : k, thin = grouped && !stacked;
   var subH = thin ? 10 : 14, subGap = 3;
   var rowH = horiz ? rows * subH + (rows - 1) * subGap + (thin ? 14 : 16) : 0;
@@ -1561,7 +1565,7 @@ function bars(o, th) {
     if (legendH) {
       s += legend(S.map(function(_, j) {
         return nameOf(j);
-      }), pal, th, x0, y0, w, key, key && 15).svg;
+      }), pal, th, x0, y0, w, key2, key2 && 15).svg;
       top0 += legendH;
     }
     top0 += goalH;
@@ -1782,7 +1786,7 @@ function combo(o, th) {
     defs += pattern(pid, patOf(q), barCol(q), bg);
     fills[q] = "url(#" + pid + ")";
   }
-  var key = function(e, x, y) {
+  var key2 = function(e, x, y) {
     if (e < k) return '<rect x="' + r2(x) + '" y="' + r2(y + 1) + '" width="10" height="10" rx="2" fill="' + (fills[e] || barCol(e)) + '"/>';
     var j = e - k, c = lineCol(j), dk = dashOf ? DASHES[dashOf(j)] : "", mk = markOf ? markOf(j) : "none";
     return '<line x1="' + r2(x) + '" x2="' + r2(x + 18) + '" y1="' + r2(y + 6) + '" y2="' + r2(y + 6) + '" stroke="' + c + '" stroke-width="2.5" stroke-linecap="round"' + (dk ? ' stroke-dasharray="' + dk + '"' : "") + "/>" + (mk !== "none" ? marker(mk, x + 9, y + 6, 3.5, ' fill="' + c + '" stroke="' + bg + '" stroke-width="1.5"') : "");
@@ -1811,7 +1815,7 @@ function combo(o, th) {
       return barName(j);
     }).concat(L.map(function(_, j) {
       return lineName(j);
-    })), pal, th, x0, top, w, key, 24);
+    })), pal, th, x0, top, w, key2, 24);
     s += lg.svg;
     top += lg.height;
     var titled = has(o.yLabel) || has(o.lineLabel);
@@ -2007,17 +2011,17 @@ function waterfall(o, th) {
   var keyPal = kinds.map(function(k) {
     return cols[k] || th.muted;
   });
-  var key = function(j, x, y) {
+  var key2 = function(j, x, y) {
     return kinds[j] === "gap" ? '<rect x="' + r2(x + 0.75) + '" y="' + r2(y + 1.75) + '" width="8.5" height="8.5" rx="2" fill="none" stroke="' + th.muted + '" stroke-width="1.5" stroke-dasharray="2 2"/>' : '<rect x="' + r2(x) + '" y="' + r2(y + 1) + '" width="10" height="10" rx="2" fill="' + keyPal[j] + '"/>';
   };
-  var legendH = n ? legend(keyNames, keyPal, th, 0, 0, dims(o).w, key, 15).height : 0;
+  var legendH = n ? legend(keyNames, keyPal, th, 0, 0, dims(o).w, key2, 15).height : 0;
   var h = num(o.height, 200) + legendH;
   var end = n ? steps[n - 1].to : 0, missing = steps.filter(function(st) {
     return st.kind === "gap";
   }).length;
   return tile(o, th, h, function(x0, y0, w, h2) {
     if (!n) return emptyState(th, x0, y0, w, h2);
-    var s = legend(keyNames, keyPal, th, x0, y0, w, key, 15).svg, top0 = y0 + legendH;
+    var s = legend(keyNames, keyPal, th, x0, y0, w, key2, 15).svg, top0 = y0 + legendH;
     var levels = [0];
     steps.forEach(function(st) {
       levels.push(st.from, st.to);
@@ -2148,7 +2152,7 @@ function histogram(o, th) {
     defs += pattern(pid, patOf(q), pal[q % pal.length], o.background || th.tile);
     fills[q] = "url(#" + pid + ")";
   }
-  var key = patOf && function(j, x, y) {
+  var key2 = patOf && function(j, x, y) {
     return '<rect x="' + r2(x) + '" y="' + r2(y + 1) + '" width="10" height="10" rx="2" fill="' + (fills[j] || pal[j % pal.length]) + '"/>';
   };
   var peak = 0, n = 0;
@@ -2164,7 +2168,7 @@ function histogram(o, th) {
     if (multi) {
       var lg = legend(S.map(function(_, j) {
         return nameOf(j);
-      }), pal, th, x0, top, w, key, key && 15);
+      }), pal, th, x0, top, w, key2, key2 && 15);
       s += lg.svg;
       top += lg.height;
     }
@@ -2525,7 +2529,7 @@ function scatter(o, th) {
     var m2 = markOf ? markOf(j) : "circle";
     return m2 === "none" ? "circle" : m2;
   };
-  var key = markOf && function(j, x, y) {
+  var key2 = markOf && function(j, x, y) {
     return marker(shapeOf(j), x + 4, y + 6, 4, ' fill="' + pal[j % pal.length] + '"');
   };
   return tile(o, th, h, function(x0, y0, w, h2) {
@@ -2534,7 +2538,7 @@ function scatter(o, th) {
     if (multi) {
       var lg = legend(groups.map(function(_, j) {
         return nameOf(j);
-      }), pal, th, x0, top, w, key);
+      }), pal, th, x0, top, w, key2);
       s += lg.svg;
       top += lg.height;
     }
@@ -2872,7 +2876,7 @@ function progress(o, th) {
   var show = function(n) {
     return ok(n) ? fmt(n, o) + (auto ? "%" : "") : "No data";
   };
-  var d0 = dims(o), w0 = d0.w, rows = 0, layout2 = [];
+  var d0 = dims(o), w0 = d0.w, rows = 0, layout3 = [];
   if (!single && v.length) {
     var x = 0;
     rows = 1;
@@ -2882,7 +2886,7 @@ function progress(o, th) {
         x = 0;
         rows++;
       }
-      layout2.push({ x, row: rows - 1, l });
+      layout3.push({ x, row: rows - 1, l });
       x += wd;
     });
   }
@@ -2916,7 +2920,7 @@ function progress(o, th) {
       if (len > 0) s += hit(x0 + acc / max * w, by - 4, len, 22, (labels[i] || (single ? "Progress" : "#" + (i + 1))) + ": " + show(n) + (single ? "" : " (" + Math.round(n / max * 100) + "%)"), i, n);
       acc += n;
     });
-    layout2.forEach(function(it, i) {
+    layout3.forEach(function(it, i) {
       var lx = x0 + it.x, ly = by + 14 + 12 + it.row * 20 + 8;
       s += '<circle cx="' + r2(lx + 4) + '" cy="' + r2(ly) + '" r="4" fill="' + pal[i % pal.length] + '"/><text x="' + r2(lx + 14) + '" y="' + r2(ly + 4) + '" fill="' + th.fg + '" font-family="' + SANS + '" font-size="12">' + esc(it.l) + '<tspan dx="6" fill="' + th.muted + '" font-family="' + MONO + '" font-size="11">' + esc(ok(v[i]) ? fmt(v[i], o) : "No data") + "</tspan></text>";
     });
@@ -2962,11 +2966,11 @@ function bullet(o, th) {
     return labels[i] || "Measure " + (i + 1);
   };
   var keyNames = [names[0] || "Value", names[1] || "Target"];
-  var key = function(j, x, y) {
+  var key2 = function(j, x, y) {
     return j ? '<line x1="' + r2(x + 5) + '" x2="' + r2(x + 5) + '" y1="' + r2(y) + '" y2="' + r2(y + 12) + '" stroke="' + th.fg + '" stroke-width="2.5"/>' : '<rect x="' + r2(x) + '" y="' + r2(y + 3) + '" width="10" height="6" rx="1.5" fill="' + pal[0] + '"/>';
   };
   var d0 = dims(o), rowH = 32;
-  var legendH = anyT && n ? legend(keyNames, pal, th, 0, 0, d0.w, key, 15).height : 0;
+  var legendH = anyT && n ? legend(keyNames, pal, th, 0, 0, d0.w, key2, 15).height : 0;
   var h = legendH + Math.max(1, n) * rowH - 8;
   var met = v.filter(function(x, i) {
     return hasT(i) && x >= targetOf(i);
@@ -2975,7 +2979,7 @@ function bullet(o, th) {
     if (!n) return emptyState(th, x0, y0, w, h2);
     var s = "", top0 = y0;
     if (legendH) {
-      s += legend(keyNames, pal, th, x0, y0, w, key, 15).svg;
+      s += legend(keyNames, pal, th, x0, y0, w, key2, 15).svg;
       top0 += legendH;
     }
     var labW = labels.length ? Math.min(w * 0.4, Math.max.apply(null, labels.map(function(l) {
@@ -3118,6 +3122,28 @@ heatmap.table = function(o) {
 register("heatmap", heatmap);
 define("heatmap");
 
+// src/core/ink.js
+function inkOn(c, op, th) {
+  var a = rgb(c), b = rgb(th.tile);
+  if (!a || !b) return th.fg;
+  var mix = a.map(function(x, k) {
+    return x * op + b[k] * (1 - op);
+  });
+  var L = 0.2126 * lin(mix[0]) + 0.7152 * lin(mix[1]) + 0.0722 * lin(mix[2]);
+  return 1.05 / (L + 0.05) >= (L + 0.05) / 0.058 ? "#ffffff" : "#14131a";
+}
+function rgb(c) {
+  var m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(c).trim());
+  if (!m) return null;
+  var hx = m[1].length === 3 ? m[1].replace(/./g, "$&$&") : m[1];
+  return [0, 2, 4].map(function(k) {
+    return parseInt(hx.slice(k, k + 2), 16) / 255;
+  });
+}
+function lin(x) {
+  return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+}
+
 // src/charts/treemap.js
 function treemap(o, th) {
   var v = nums(o.values), labels = list(o.labels), groups = list(o.groups), pal = palette(o, th);
@@ -3234,26 +3260,6 @@ function squarify(vals, x, y, w, h) {
   }
   return out;
 }
-function inkOn(c, op, th) {
-  var a = rgb(c), b = rgb(th.tile);
-  if (!a || !b) return th.fg;
-  var mix = a.map(function(x, k) {
-    return x * op + b[k] * (1 - op);
-  });
-  var L = 0.2126 * lin(mix[0]) + 0.7152 * lin(mix[1]) + 0.0722 * lin(mix[2]);
-  return 1.05 / (L + 0.05) >= (L + 0.05) / 0.058 ? "#ffffff" : "#14131a";
-}
-function rgb(c) {
-  var m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(c).trim());
-  if (!m) return null;
-  var hx = m[1].length === 3 ? m[1].replace(/./g, "$&$&") : m[1];
-  return [0, 2, 4].map(function(k) {
-    return parseInt(hx.slice(k, k + 2), 16) / 255;
-  });
-}
-function lin(x) {
-  return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
-}
 function labelIn(name, value, share, x, y, w, h, ink) {
   if (w < 36 || h < 20) return "";
   var room = w - 12, nm = String(name);
@@ -3287,9 +3293,204 @@ treemap.table = function(o) {
 register("treemap", treemap);
 define("treemap");
 
+// src/charts/matrix.js
+var ANGLE2 = 40;
+var MAX_CHARS = 24;
+function matrix(o, th) {
+  var g = gridOf(o), pal = palette(o, th), sc = scaleOf(o, g, pal, th), d0 = dims(o);
+  if (!g.R || !g.C || !sc.any) return tile(o, th, 120, function(x0, y0, w, h) {
+    return emptyState(th, x0, y0, w, h);
+  }, { summary: "no data" });
+  var lay = layout2(o, g, sc, pal, th, d0.w), st = statOf(g.flat, o, "");
+  return tile(o, th, lay.h, function(x0, y0, w) {
+    var s = "", gx = x0 + lay.left, gy = y0 + lay.top, px = lay.px, py = lay.py, rad = ANGLE2 * Math.PI / 180;
+    g.cols.forEach(function(l, c2) {
+      if (!l || c2 >= g.C || c2 % lay.cEvery) return;
+      var cx = gx + (c2 + 0.5) * px;
+      s += lay.angled ? text(cx, gy - 6, trunc(l, MAX_CHARS), small(th, 10, 'transform="rotate(-' + ANGLE2 + " " + r2(cx) + " " + r2(gy - 6) + ')"')) : text(cx, y0 + 11, l, small(th, 10, 'text-anchor="middle"'));
+    });
+    g.rows.forEach(function(l, r3) {
+      if (l && r3 < g.R && r3 % lay.rEvery === 0) s += text(gx - 8, gy + (r3 + 0.5) * py + 3.5, trunc(l, lay.rowChars), small(th, 10, 'text-anchor="end"'));
+    });
+    var gap = Math.min(px, py) < 10 ? 1 : 2, cw = px - gap, ch = py - gap, rx = r2(Math.min(4, cw * 0.2, ch * 0.2));
+    var showV = bool(o.showValues) && !sc.levels && ch >= 14;
+    for (var r = 0; r < g.R; r++) {
+      for (var c = 0; c < g.C; c++) {
+        var i = r * g.C + c, v = g.flat[i], k = sc.at(v), x = gx + c * px + gap / 2, y = gy + r * py + gap / 2;
+        var look = k ? '" fill="' + k.c + '"' + (k.op < 1 ? ' fill-opacity="' + r2(k.op) + '"' : "") : '" fill="none" stroke="' + th.muted + '" stroke-opacity=".6" stroke-width="1" stroke-dasharray="2 2"';
+        s += '<rect x="' + r2(x) + '" y="' + r2(y) + '" width="' + r2(cw) + '" height="' + r2(ch) + '" rx="' + rx + look + anim(o, "bzc-a", Math.min(0.6, (r + c) * 0.02)) + ' data-tip="' + esc(g.name(i) + ": " + sc.say(v, o)) + '"' + ref(c, v, r) + "/>";
+        if (showV && k) {
+          var t = fmt(v, o, true);
+          if (tw(t, 10, true) <= cw - 4) {
+            s += text(x + cw / 2, y + ch / 2 + 3.5, t, 'text-anchor="middle" fill="' + inkOn(k.c, k.op, th) + '" font-family="' + MONO + '" font-size="10"' + anim(o, "bzc-a", Math.min(0.6, (r + c) * 0.02)));
+          }
+        }
+      }
+    }
+    return s + key(o, g, sc, pal, th, x0, gy + g.R * py + 8, w);
+  }, { stat: st, summary: sc.summary(o, g) });
+}
+function gridOf(o) {
+  var S = series(o.values), C = Math.max.apply(null, [0].concat(S.map(function(s) {
+    return s.length;
+  }))), flat = [];
+  var cols = list(o.labels), rows = list(o.rows);
+  S.forEach(function(s) {
+    for (var c = 0; c < C; c++) flat.push(c < s.length ? s[c] : NaN);
+  });
+  return {
+    R: S.length,
+    C,
+    flat,
+    cols,
+    rows,
+    // "North · Mar": a cell's row and column names, or its position when they aren't given.
+    name: function(i) {
+      var r = Math.floor(i / C), c = i % C;
+      return (rows[r] || "#" + (r + 1)) + " \xB7 " + (cols[c] || "#" + (c + 1));
+    }
+  };
+}
+function scaleOf(o, g, pal, th) {
+  var levels = list(o.levels);
+  if (levels.length) {
+    var isLevel = function(v) {
+      return ok(v) && v % 1 === 0 && v >= 0 && v < levels.length;
+    };
+    return {
+      levels,
+      any: g.flat.some(isLevel),
+      at: function(v) {
+        return isLevel(v) ? { c: pal[v % pal.length], op: 1 } : null;
+      },
+      say: function(v) {
+        return isLevel(v) ? levels[v] : "No data";
+      },
+      summary: function(o2, g2) {
+        return g2.R + " rows by " + g2.C + " columns: " + levels.map(function(l, k) {
+          return l + " " + g2.flat.filter(function(v) {
+            return v === k;
+          }).length;
+        }).join(", ") + missingNote(g2.flat.filter(function(v) {
+          return !isLevel(v);
+        }).length);
+      }
+    };
+  }
+  var vals = real(g.flat), lo = has(o.min) ? num(o.min, 0) : Math.min.apply(null, vals), hi = has(o.max) ? num(o.max, 0) : Math.max.apply(null, vals);
+  if (lo > hi) {
+    var t = lo;
+    lo = hi;
+    hi = t;
+  }
+  var both = lo < 0 && hi > 0, m = Math.max(-lo, hi);
+  var shade = function(t2) {
+    return 0.12 + 0.88 * clamp(t2, 0, 1);
+  };
+  return {
+    levels: null,
+    any: vals.length > 0,
+    lo,
+    hi,
+    both,
+    m,
+    at: function(v) {
+      if (!ok(v)) return null;
+      if (both) return { c: v < 0 ? pal[1 % pal.length] : pal[0], op: shade(Math.abs(v) / m) };
+      return { c: pal[0], op: hi > lo ? shade((v - lo) / (hi - lo)) : 1 };
+    },
+    say: fmtv,
+    // A swatch along the legend, at t from 0 (lowest) to 1 (highest).
+    swatch: function(t2) {
+      if (!both) return { c: pal[0], op: shade(t2) };
+      var x = t2 * 2 - 1;
+      return x ? { c: x < 0 ? pal[1 % pal.length] : pal[0], op: shade(Math.abs(x)) } : { c: th.grid, op: 0.7 };
+    },
+    summary: function(o2, g2) {
+      var vs = g2.flat.map(function(v) {
+        return ok(v) ? v : NaN;
+      }), lo2 = vs.indexOf(Math.min.apply(null, vals)), hi2 = vs.indexOf(Math.max.apply(null, vals));
+      return g2.R + " rows by " + g2.C + " columns, from " + fmt(vs[lo2], o2) + " (" + g2.name(lo2) + ") to " + fmt(vs[hi2], o2) + " (" + g2.name(hi2) + ")" + missingNote(g2.flat.length - vals.length);
+    }
+  };
+}
+function missingNote(n) {
+  return n ? ", " + n + " missing" : "";
+}
+function layout2(o, g, sc, pal, th, W) {
+  var rowW = 0, rad = ANGLE2 * Math.PI / 180;
+  g.rows.forEach(function(l, r) {
+    if (r < g.R) rowW = Math.max(rowW, tw(l, 10, true));
+  });
+  var left = rowW ? Math.min(Math.ceil(rowW) + 10, Math.round(W * 0.3)) : 0;
+  var slot0 = (W - left) / g.C, labMax = 0, tail = 0;
+  g.cols.forEach(function(l, c) {
+    if (c < g.C) labMax = Math.max(labMax, tw(l, 10, true));
+  });
+  var angled = labMax > 0 && labMax + 6 > slot0;
+  if (angled) {
+    g.cols.forEach(function(l, c) {
+      if (c < g.C) tail = Math.max(tail, Math.cos(rad) * tw(trunc(l, MAX_CHARS), 10, true) + 4 - (g.C - c - 0.5) * slot0);
+    });
+    tail = Math.min(tail, W * 0.25);
+  }
+  var px = (W - left - tail) / g.C;
+  var top = !labMax ? 0 : angled ? Math.ceil(Math.sin(rad) * Math.min(labMax, tw("x".repeat(MAX_CHARS), 10, true))) + 12 : 18;
+  var keyH = sc.levels ? legend(sc.levels, pal, th, 0, 0, W, null, 15).height : 22;
+  var py = has(o.height) ? Math.max(4, (num(o.height, 0) - top - keyH - 8) / g.R) : clamp(px, 16, 40);
+  return {
+    left,
+    px,
+    py,
+    top,
+    angled,
+    h: top + g.R * py + 8 + keyH,
+    rowChars: Math.max(1, Math.floor((left - 10) / 6)),
+    cEvery: angled ? Math.max(1, Math.ceil(11 / px)) : 1,
+    rEvery: Math.max(1, Math.ceil(12 / py))
+  };
+}
+function square(pal) {
+  return function(k, x, y) {
+    return '<rect x="' + r2(x) + '" y="' + r2(y + 1) + '" width="10" height="10" rx="2.5" fill="' + pal[k % pal.length] + '"/>';
+  };
+}
+function key(o, g, sc, pal, th, x0, y, w) {
+  if (sc.levels) {
+    return legend(sc.levels, pal, th, x0, y, w, square(pal), 15).svg;
+  }
+  var miss = g.flat.length - real(g.flat).length, s = miss ? text(x0, y + 8, miss + " missing", small(th, 10)) : "";
+  var loT = fmt(sc.both ? -sc.m : sc.lo, o, true), hiT = fmt(sc.both ? sc.m : sc.hi, o, true);
+  var lc = 10, hx = x0 + w - tw(hiT, 9, true), lx = hx - 6 - 5 * (lc + 3);
+  s += text(lx - 6, y + 8, loT, small(th, 9, 'text-anchor="end"'));
+  for (var j = 0; j < 5; j++) {
+    var k = sc.swatch(j / 4);
+    s += '<rect x="' + r2(lx + j * (lc + 3)) + '" y="' + r2(y) + '" width="' + lc + '" height="' + lc + '" rx="2.5" fill="' + k.c + '"' + (k.op < 1 ? ' fill-opacity="' + r2(k.op) + '"' : "") + "/>";
+  }
+  return s + text(hx, y + 8, hiT, small(th, 9));
+}
+matrix.table = function(o) {
+  var g = gridOf(o), levels = list(o.levels), rows = [];
+  for (var r = 0; r < g.R; r++) {
+    var row = [g.rows[r] || "#" + (r + 1)];
+    for (var c = 0; c < g.C; c++) {
+      var v = g.flat[r * g.C + c];
+      row.push(levels.length ? ok(v) && v % 1 === 0 && v >= 0 && v < levels.length ? levels[v] : "\u2013" : fmt(v, o));
+    }
+    rows.push(row);
+  }
+  var head = [""];
+  for (var k = 0; k < g.C; k++) head.push(g.cols[k] || "#" + (k + 1));
+  return { head, rows };
+};
+
+// src/entries/matrix.js
+register("matrix", matrix);
+define("matrix");
+
 // src/spec.js
 var FORMAT = "bezel-charts/1";
-var camel2 = (key) => key.replace(/[-_]([a-z])/g, (_, c) => c.toUpperCase());
+var camel2 = (key2) => key2.replace(/[-_]([a-z])/g, (_, c) => c.toUpperCase());
 function plain(v, path) {
   if (v === void 0 || v === null) return null;
   if (typeof v === "number") return Number.isFinite(v) ? Object.is(v, -0) ? 0 : v : null;
@@ -3313,7 +3514,7 @@ function toSpec(type, options = {}) {
 }
 
 // src/index.js
-var version = "1.13.0";
+var version = "1.14.0";
 var types = NAMES.slice();
 export {
   BezelChart,

@@ -326,3 +326,77 @@ def parts(data, x=None, y=None, x_format=None):
         return numbers(list(data.values())), [label(k) for k in data]
     values, _, lbls = prepare(data, x, y, x_format, single=True)
     return values[0], lbls
+
+
+# The matrix takes rows of cells, from a wide table, a long one or a list of rows ------------
+
+def _cell(v, levels) -> float:
+    """A cell as a number. With levels, a cell can also be a level's name, which becomes its position."""
+    if levels and isinstance(v, str):
+        return float(levels.index(v)) if v in levels else math.nan
+    return _number(v)
+
+
+def grid(data, x=None, y=None, value=None, x_format=None, levels=None):
+    """Returns (rows of cells, row names or None, column names or None) for the matrix.
+
+    A wide DataFrame is used as it is: its index names the rows and its columns name the columns. A long one needs
+    x= (the column names), y= (the row names) and value=; rows that land on the same cell are added up, and a cell
+    no row lands on is missing.
+    """
+    if isinstance(levels, str):
+        levels = [lv.strip() for lv in levels.split(",")]
+    levels = [to_string(lv) for lv in levels] if levels else None
+    picked = [k for k in (x, y, value) if k is not None]
+    if data is None:
+        if picked:
+            raise TypeError("bezel_charts: x=, y= and value= pick DataFrame columns, so pass a DataFrame as data.")
+        return None, None, None
+    if _is_frame(data):
+        if picked and len(picked) < 3:
+            raise TypeError("bezel_charts: for a long table pass x=, y= and value= together; for a wide one pass none.")
+        if picked:
+            return _pivot(data, x, y, value, x_format, levels)
+        rows = data.to_numpy().tolist() if hasattr(data, "to_numpy") else [list(r) for r in data.values]
+        names = None if _is_default_index(data.index) else labels(data.index, x_format)
+        return [[_cell(v, levels) for v in r] for r in rows], names, labels(data.columns, x_format)
+    if picked:
+        raise TypeError("bezel_charts: x=, y= and value= pick DataFrame columns.")
+    if isinstance(data, Mapping):
+        raise TypeError("bezel_charts: pass the matrix as a DataFrame or a list of rows, not a dict.")
+    rows = _to_list(data)
+    if rows and not all(isinstance(r, (list, tuple)) or hasattr(r, "tolist") for r in rows):
+        rows = [rows]
+    return [[_cell(v, levels) for v in _to_list(r)] for r in rows], None, None
+
+
+def _pivot(data, x, y, value, x_format, levels):
+    xs, ys, vs = _column(data, x), _column(data, y), _column(data, value)
+    cols, rows, cells, repeated = [], [], {}, []
+    for cx, ry, v in zip(xs, ys, vs):
+        c, r = label(cx, x_format), label(ry)
+        if c not in cols:
+            cols.append(c)
+        if r not in rows:
+            rows.append(r)
+        n = _cell(v, levels)
+        if (r, c) in cells:
+            if levels:
+                raise ValueError(f"bezel_charts: {r!r} and {c!r} appear more than once, and levels can't be added up.")
+            if (r, c) not in repeated:
+                repeated.append((r, c))
+            if n == n:
+                old = cells[(r, c)]
+                cells[(r, c)] = n if old != old else old + n
+        else:
+            cells[(r, c)] = n
+    if repeated:
+        # Adding up suits counts and sales, not averages or rates, so say which cells it happened to.
+        shown = ", ".join(f"{r} · {c}" for r, c in repeated[:3]) + (f" and {len(repeated) - 3} more" if len(repeated) > 3 else "")
+        warnings.warn(
+            f"bezel_charts: {len(repeated)} cell{'s' if len(repeated) != 1 else ''} had more than one row and "
+            f"{'were' if len(repeated) != 1 else 'was'} added up ({shown}). If the values are averages or rates, "
+            "work out one value per cell first, such as with df.groupby([y, x]).mean().",
+            stacklevel=4,
+        )
+    return [[cells.get((r, c), math.nan) for c in cols] for r in rows], rows, cols

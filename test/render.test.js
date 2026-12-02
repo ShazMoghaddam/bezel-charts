@@ -46,6 +46,9 @@ const CASES = {
     { values: '0,1,2,3,4', start: '2026-07-01', lang: 'fr-FR' }],
   treemap: [{}, { values: '31,22,18,9,7', labels: 'Apple,Microsoft,Nvidia,JPMorgan,Visa', groups: 'Tech,Tech,Tech,Finance,Finance' },
     { values: '5,3,1' }, { values: '4,0,-1', theme: 'light', animate: true }],
+  matrix: [{}, { values: '5' }, { values: '4,9,6|3,7,8', rows: 'North,South', labels: 'Jan,Feb,Mar', 'show-values': '' },
+    { values: '1,-0.4,0.8|-0.4,1,-0.1|0.8,-0.1,1', rows: 'a,b,c', labels: 'a,b,c', min: -1, max: 1, theme: 'light' },
+    { values: '2,1,0|0,2,2', levels: 'Not held,Dropped,Still held', color: '#e5e7eb,#9ca3af,#16a884' }, { values: '7,7|7,7', animate: true }],
 };
 
 // A light structural check: every opened tag is closed in order.

@@ -44,6 +44,7 @@ const GAPS = {
   bullet: [{ values: '182,,7.4', targets: '200,60,', zones: '150,180|40,,55|6,7' }, { values: 'null', targets: '5' }],
   heatmap: [{ values: '1,,3,0', start: '2026-01-01' }, { values: 'null,null', start: '2026-01-01' }],
   treemap: [{ values: '5,,3', labels: 'a,b,c', groups: 'X,Y,X' }, { values: 'null,null' }],
+  matrix: [{ values: '1,,3|4,5', rows: 'A,B', labels: 'x,y,z' }, { values: 'null,null|null' }, { values: '0,3,1|,2,0', levels: 'Low,Mid,High' }],
 };
 
 test('every chart type has gap cases', () => {

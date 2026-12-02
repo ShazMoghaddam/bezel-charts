@@ -196,6 +196,50 @@ def test_treemap_leaves_out_what_it_cant_draw():
     assert "total 8 across 2 items, largest a (63%), 3 not shown" in svg
 
 
+def test_matrix_from_a_wide_table():
+    df = pd.DataFrame({"a": [1, 2, 3, 4], "b": [2, 1, 4, 3], "c": [4, 3, 2, 1]})
+    chart = bc.matrix(df.corr(), min=-1, max=1, decimals=2)
+    assert chart.options["rows"] == ["a", "b", "c"] and chart.options["labels"] == ["a", "b", "c"]
+    assert chart.svg == bc.to_svg("matrix", values="1,0.6,-1|0.6,1,-0.6|-1,-0.6,1", rows="a,b,c", labels="a,b,c", min=-1, max=1, decimals=2)
+    # A default index has no names worth showing, so the rows aren't named.
+    assert "rows" not in bc.matrix(pd.DataFrame({"Jan": [1, 2], "Feb": [3, 4]})).options
+    assert bc.matrix(np.array([[1, 2], [3, 4]])).options["values"] == [[1.0, 2.0], [3.0, 4.0]]
+    assert bc.matrix([1, 2, 3]).options["values"] == [[1.0, 2.0, 3.0]]
+
+
+def test_matrix_from_a_long_table_adds_up_cells():
+    sales = pd.DataFrame({
+        "month": ["Jan", "Feb", "Jan", "Jan"],
+        "region": ["North", "North", "South", "North"],
+        "revenue": [1, 2, 3, 4.5],
+    })
+    with pytest.warns(UserWarning, match=r"1 cell had more than one row and was added up \(North · Jan\)"):
+        chart = bc.matrix(sales, x="month", y="region", value="revenue", prefix="£")
+    assert chart.options["rows"] == ["North", "South"] and chart.options["labels"] == ["Jan", "Feb"]
+    v = chart.options["values"]
+    assert v[0] == [5.5, 2.0] and v[1][0] == 3.0 and v[1][1] != v[1][1]
+    assert "1 missing" in chart.svg and "South · Feb: No data" in bc.render("matrix", chart.options)
+    many = pd.DataFrame({"x": list("abcdabcd"), "y": ["r"] * 8, "v": range(8)})
+    with pytest.warns(UserWarning, match=r"4 cells .* were added up \(r · a, r · b, r · c and 1 more\)"):
+        bc.matrix(many, x="x", y="y", value="v")
+    with pytest.raises(TypeError, match="together"):
+        bc.matrix(sales, x="month", y="region")
+    with pytest.raises(TypeError, match="DataFrame"):
+        bc.matrix(x="month")
+    with pytest.raises(KeyError, match="nope"):
+        bc.matrix(sales, x="month", y="region", value="nope")
+
+
+def test_matrix_levels_by_name_or_position():
+    by_name = bc.matrix([["At Paris", "Not held"], ["Dropped", "nonsense"]], levels=["Not held", "Dropped", "At Paris"])
+    assert by_name.options["values"][0] == [2.0, 0.0] and by_name.options["values"][1][0] == 1.0
+    assert "Not held 1, Dropped 1, At Paris 1, 1 missing" in by_name.svg
+    assert bc.matrix([[1, 0]], levels="No,Yes").options["values"] == [[1.0, 0.0]]
+    long = pd.DataFrame({"year": [2020, 2020], "sport": ["Golf", "Golf"], "status": ["Held", "Held"]})
+    with pytest.raises(ValueError, match="more than once"):
+        bc.matrix(long, x="year", y="sport", value="status", levels=["Held"])
+
+
 def test_alt_text_says_no_data():
     assert bc.bars([4, None, 6], labels=["a", "b", "c"]).alt.endswith("a 4, b No data, c 6")
     assert "b no data" in bc.waterfall([4, None, 6], labels=["a", "b", "c"]).alt

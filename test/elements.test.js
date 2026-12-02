@@ -140,6 +140,20 @@ test('heatmaps move a week with left and right, and a day with up and down', asy
   assert.match(current(el), /11 Jan 2026: 7$/);
 });
 
+test('matrices move a cell with left and right, and a row with up and down', async () => {
+  const el = mount('<bezel-matrix values="1,2,3|4,5,6|7,8,9" rows="North,South,East" labels="Jan,Feb,Mar"></bezel-matrix>');
+  await flush();
+  key(el, 'ArrowRight');
+  assert.equal(current(el), 'North · Jan: 1');
+  key(el, 'ArrowDown');
+  assert.equal(current(el), 'South · Jan: 4');
+  key(el, 'ArrowRight');
+  key(el, 'ArrowDown');
+  assert.equal(said(el), 'East · Feb: 8. 8 of 9');
+  key(el, 'ArrowUp');
+  assert.equal(current(el), 'South · Feb: 5');
+});
+
 test('donuts visit each slice once', async () => {
   const el = mount('<bezel-donut values="1,2,3" labels="a,b,c"></bezel-donut>');
   await flush();
@@ -244,6 +258,16 @@ test('clicking a bar fires bezel-click with its index, label, value and text', a
   const got = clicks(el);
   click(el, 1);
   assert.deepEqual(got, [{ type: 'bars', index: 1, series: null, seriesName: null, label: 'Tue', value: 9, text: 'Tue: 9' }]);
+});
+
+test('clicking a matrix cell gives its column as the index and label, and its row as the series', async () => {
+  const el = mount('<bezel-matrix values="1,2|3,,5" rows="North,South" labels="Jan,Feb,Mar"></bezel-matrix>');
+  await flush();
+  const got = clicks(el);
+  click(el, 4);
+  click(el, 5);
+  assert.deepEqual(got[0], { type: 'matrix', index: 1, series: 1, seriesName: 'South', label: 'Feb', value: null, text: 'South · Feb: No data' });
+  assert.deepEqual([got[1].index, got[1].seriesName, got[1].value], [2, 'South', 5]);
 });
 
 test('a column over several series gives one value per series, and a scatter point gives x and y', async () => {
