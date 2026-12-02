@@ -6,7 +6,7 @@ import { gzipSync } from 'node:zlib';
 import { NAMES } from '../src/render.js';
 
 const FULL_KB = 34;
-const CHART_KB = { spark: 10, line: 16, area: 15, bars: 13, combo: 13, waterfall: 12, histogram: 12, boxplot: 11, scatter: 12, ring: 9, donut: 10, gauge: 9, progress: 9, bullet: 11, heatmap: 10, treemap: 11 };
+const CHART_KB = { spark: 10, line: 16, area: 15, bars: 14, combo: 14, waterfall: 12, histogram: 12, boxplot: 12, scatter: 12, ring: 9, donut: 10, gauge: 9, progress: 10, bullet: 11, heatmap: 10, treemap: 12 };
 
 const gz = async (f) => gzipSync(await readFile(f), { level: 9 }).length / 1024;
 

@@ -1227,11 +1227,11 @@ function line(o, th) {
   var dashOf = styleOf(o.dash, Object.keys(DASHES), "solid"), markOf = styleOf(o.markers, SHAPES, "none");
   var bg = o.background || th.tile;
   var key = (dashOf || markOf || B.length) && lineKey(pal, dashOf, markOf, bg);
-  if (B.length) key = /* @__PURE__ */ function(lk) {
+  if (B.length) key = /* @__PURE__ */ (function(lk) {
     return function(k, x, y) {
       return k < S.length ? lk(k, x, y) : bandKey(B[k - S.length], x, y);
     };
-  }(key);
+  })(key);
   var nameOf = function(k) {
     return names[k] || "Series " + (k + 1);
   };

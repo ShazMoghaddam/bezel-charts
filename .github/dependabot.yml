@@ -15,6 +15,8 @@ updates:
       # esbuild is pinned because CI checks that dist/ matches a fresh build.
       # Its 0.x minor releases can change the output, so upgrade it by hand:
       # bump the version, run npm run check and commit the rebuilt dist/.
+      # Security fixes still come through: Dependabot security updates aren't
+      # affected by this ignore rule.
       - dependency-name: esbuild
         update-types: [version-update:semver-major, version-update:semver-minor]
 
