@@ -372,7 +372,7 @@ def grid(data, x=None, y=None, value=None, x_format=None, levels=None):
 
 def _pivot(data, x, y, value, x_format, levels):
     xs, ys, vs = _column(data, x), _column(data, y), _column(data, value)
-    cols, rows, cells = [], [], {}
+    cols, rows, cells, repeated = [], [], {}, []
     for cx, ry, v in zip(xs, ys, vs):
         c, r = label(cx, x_format), label(ry)
         if c not in cols:
@@ -383,9 +383,20 @@ def _pivot(data, x, y, value, x_format, levels):
         if (r, c) in cells:
             if levels:
                 raise ValueError(f"bezel_charts: {r!r} and {c!r} appear more than once, and levels can't be added up.")
+            if (r, c) not in repeated:
+                repeated.append((r, c))
             if n == n:
                 old = cells[(r, c)]
                 cells[(r, c)] = n if old != old else old + n
         else:
             cells[(r, c)] = n
+    if repeated:
+        # Adding up suits counts and sales, not averages or rates, so say which cells it happened to.
+        shown = ", ".join(f"{r} · {c}" for r, c in repeated[:3]) + (f" and {len(repeated) - 3} more" if len(repeated) > 3 else "")
+        warnings.warn(
+            f"bezel_charts: {len(repeated)} cell{'s' if len(repeated) != 1 else ''} had more than one row and "
+            f"{'were' if len(repeated) != 1 else 'was'} added up ({shown}). If the values are averages or rates, "
+            "work out one value per cell first, such as with df.groupby([y, x]).mean().",
+            stacklevel=4,
+        )
     return [[cells.get((r, c), math.nan) for c in cols] for r in rows], rows, cols

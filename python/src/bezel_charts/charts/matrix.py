@@ -214,7 +214,7 @@ def matrix(o, th) -> str:
                 )
                 s += (
                     '<rect x="' + R(x) + '" y="' + R(y) + '" width="' + R(cw) + '" height="' + R(ch) + '" rx="' + rx + look
-                    + anim(o, "bzc-a", jmin(0.6, (r + c) * 0.02)) + ' data-tip="' + esc(g.name(i) + ": " + sc.say(v, o)) + '"' + ref(i, v) + "/>"
+                    + anim(o, "bzc-a", jmin(0.6, (r + c) * 0.02)) + ' data-tip="' + esc(g.name(i) + ": " + sc.say(v, o)) + '"' + ref(c, v, r) + "/>"
                 )
                 if show_v and k:
                     t = fmt(v, o, True)

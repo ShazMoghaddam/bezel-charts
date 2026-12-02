@@ -717,6 +717,7 @@ var BezelChart = class extends Base {
     let i = this.#at, step = STEPS[e.key];
     if (step) {
       if (this.chartType === "heatmap" && /Left|Right/.test(e.key)) step *= 7;
+      if (this.chartType === "matrix" && /Up|Down/.test(e.key)) step *= marks.filter((m) => m.getAttribute("data-s") === "0").length;
       i = i < 0 ? step > 0 ? 0 : n - 1 : clamp(i + step, 0, n - 1);
     } else if (e.key === "Home" || e.key === "End") {
       i = e.key === "Home" ? 0 : n - 1;
@@ -746,7 +747,8 @@ var BezelChart = class extends Base {
   /**
    * Fires bezel-click for a clicked bar, point, slice or row. detail has the chart type, the item's index, its series
    * index and name when it has just one, its label, its value (a number, or one per series where the item covers
-   * several, and [x, y] on a scatter) and the tooltip text.
+   * several, and [x, y] on a scatter) and the tooltip text. On a matrix, index and label are the cell's column, and
+   * series and seriesName its row.
    */
   #select(mark) {
     if (!mark?.hasAttribute?.("data-i")) return;
@@ -759,7 +761,7 @@ var BezelChart = class extends Base {
         type: this.chartType,
         index,
         series: s,
-        seriesName: s == null ? null : list(o.series)[s] ?? null,
+        seriesName: s == null ? null : list(this.chartType === "matrix" ? o.rows : o.series)[s] ?? null,
         label: list(o.labels)[index] ?? null,
         value: v.length === 1 ? v[0] : v,
         text: mark.getAttribute("data-tip")
@@ -3316,7 +3318,7 @@ function matrix(o, th) {
       for (var c = 0; c < g.C; c++) {
         var i = r * g.C + c, v = g.flat[i], k = sc.at(v), x = gx + c * px + gap / 2, y = gy + r * py + gap / 2;
         var look = k ? '" fill="' + k.c + '"' + (k.op < 1 ? ' fill-opacity="' + r2(k.op) + '"' : "") : '" fill="none" stroke="' + th.muted + '" stroke-opacity=".6" stroke-width="1" stroke-dasharray="2 2"';
-        s += '<rect x="' + r2(x) + '" y="' + r2(y) + '" width="' + r2(cw) + '" height="' + r2(ch) + '" rx="' + rx + look + anim(o, "bzc-a", Math.min(0.6, (r + c) * 0.02)) + ' data-tip="' + esc(g.name(i) + ": " + sc.say(v, o)) + '"' + ref(i, v) + "/>";
+        s += '<rect x="' + r2(x) + '" y="' + r2(y) + '" width="' + r2(cw) + '" height="' + r2(ch) + '" rx="' + rx + look + anim(o, "bzc-a", Math.min(0.6, (r + c) * 0.02)) + ' data-tip="' + esc(g.name(i) + ": " + sc.say(v, o)) + '"' + ref(c, v, r) + "/>";
         if (showV && k) {
           var t = fmt(v, o, true);
           if (tw(t, 10, true) <= cw - 4) {

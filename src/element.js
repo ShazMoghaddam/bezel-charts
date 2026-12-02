@@ -22,7 +22,8 @@ const HOST_CSS =
   '.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}' +
   '@media (forced-colors:active){.c:focus-visible{outline-color:Highlight}}';
 
-// Arrow keys move one value along; on a heatmap, left and right move a week (one column) and up and down a day.
+// Arrow keys move one value along; on a heatmap, left and right move a week (one column) and up and down a day, and on a
+// matrix, up and down move a row.
 const STEPS = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
 
 const darkQuery = () => (typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null);
@@ -255,6 +256,8 @@ export class BezelChart extends Base {
     let i = this.#at, step = STEPS[e.key];
     if (step) {
       if (this.chartType === 'heatmap' && /Left|Right/.test(e.key)) step *= 7;
+      // A matrix row is as long as the number of cells in the first row, which all say data-s="0".
+      if (this.chartType === 'matrix' && /Up|Down/.test(e.key)) step *= marks.filter((m) => m.getAttribute('data-s') === '0').length;
       i = i < 0 ? (step > 0 ? 0 : n - 1) : clamp(i + step, 0, n - 1);
     } else if (e.key === 'Home' || e.key === 'End') {
       i = e.key === 'Home' ? 0 : n - 1;
@@ -287,7 +290,8 @@ export class BezelChart extends Base {
   /**
    * Fires bezel-click for a clicked bar, point, slice or row. detail has the chart type, the item's index, its series
    * index and name when it has just one, its label, its value (a number, or one per series where the item covers
-   * several, and [x, y] on a scatter) and the tooltip text.
+   * several, and [x, y] on a scatter) and the tooltip text. On a matrix, index and label are the cell's column, and
+   * series and seriesName its row.
    */
   #select(mark) {
     if (!mark?.hasAttribute?.('data-i')) return;
@@ -300,7 +304,7 @@ export class BezelChart extends Base {
         type: this.chartType,
         index,
         series: s,
-        seriesName: s == null ? null : list(o.series)[s] ?? null,
+        seriesName: s == null ? null : list(this.chartType === 'matrix' ? o.rows : o.series)[s] ?? null,
         label: list(o.labels)[index] ?? null,
         value: v.length === 1 ? v[0] : v,
         text: mark.getAttribute('data-tip'),

@@ -39,7 +39,7 @@ export default function matrix(o, th) {
         var look = k ? '" fill="' + k.c + '"' + (k.op < 1 ? ' fill-opacity="' + r2(k.op) + '"' : '')
           : '" fill="none" stroke="' + th.muted + '" stroke-opacity=".6" stroke-width="1" stroke-dasharray="2 2"';
         s += '<rect x="' + r2(x) + '" y="' + r2(y) + '" width="' + r2(cw) + '" height="' + r2(ch) + '" rx="' + rx + look +
-          anim(o, 'bzc-a', Math.min(0.6, (r + c) * 0.02)) + ' data-tip="' + esc(g.name(i) + ': ' + sc.say(v, o)) + '"' + ref(i, v) + '/>';
+          anim(o, 'bzc-a', Math.min(0.6, (r + c) * 0.02)) + ' data-tip="' + esc(g.name(i) + ': ' + sc.say(v, o)) + '"' + ref(c, v, r) + '/>';
         if (showV && k) {
           var t = fmt(v, o, true);
           if (tw(t, 10, true) <= cw - 4) {

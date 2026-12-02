@@ -213,11 +213,15 @@ def test_matrix_from_a_long_table_adds_up_cells():
         "region": ["North", "North", "South", "North"],
         "revenue": [1, 2, 3, 4.5],
     })
-    chart = bc.matrix(sales, x="month", y="region", value="revenue", prefix="£")
+    with pytest.warns(UserWarning, match=r"1 cell had more than one row and was added up \(North · Jan\)"):
+        chart = bc.matrix(sales, x="month", y="region", value="revenue", prefix="£")
     assert chart.options["rows"] == ["North", "South"] and chart.options["labels"] == ["Jan", "Feb"]
     v = chart.options["values"]
     assert v[0] == [5.5, 2.0] and v[1][0] == 3.0 and v[1][1] != v[1][1]
     assert "1 missing" in chart.svg and "South · Feb: No data" in bc.render("matrix", chart.options)
+    many = pd.DataFrame({"x": list("abcdabcd"), "y": ["r"] * 8, "v": range(8)})
+    with pytest.warns(UserWarning, match=r"4 cells .* were added up \(r · a, r · b, r · c and 1 more\)"):
+        bc.matrix(many, x="x", y="y", value="v")
     with pytest.raises(TypeError, match="together"):
         bc.matrix(sales, x="month", y="region")
     with pytest.raises(TypeError, match="DataFrame"):
