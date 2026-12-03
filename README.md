@@ -51,7 +51,7 @@ A sibling of [Bezel](https://github.com/ShazMoghaddam/bezel), the clock, calenda
 <bezel-bars heading="Commits this week" values="4,9,6,3,8,5,3" labels="M,T,W,T,F,S,S" stat="total"></bezel-bars>
 ```
 
-`@1` always loads the latest 1.x release, so you get fixes without changing anything. To pin an exact version, use `@v1.14.0` instead.
+`@1` always loads the latest 1.x release, so you get fixes without changing anything. To pin an exact version, use `@v1.15.0` instead.
 
 That's all. Charts fill the width of whatever they sit in and redraw when it changes, so they work in a sidebar, a card grid or a full-width section without extra CSS.
 
@@ -414,8 +414,9 @@ Parts of a whole as tiles sized by value, for when there are too many parts for 
 | `groups`  | one per tile. Each group is a block in its own colour, in the order they first appear, with a legend | a colour per tile |
 | `color`   | one colour per group, or per tile without groups              | theme   |
 | `height`  | chart height in px                                            | `260`   |
+| `share`   | boolean, writes each tile's share of the whole after its value. Left out, it's shown unless the values already are shares: a `%` suffix and a total of 100. `share="false"` hides it | automatic |
 
-Tiles are laid out squarified, so they stay close to square and easy to compare, biggest first. Within a group, smaller tiles step down a little in strength, so neighbours stay easy to tell apart. Each tile shows its name and its value and share when they fit, shortened if needed, in white or near-black, whichever stands out more against that tile. Zero, negative and missing values can't be drawn as an area, so they're left out, and the summary and data table say so. The arrow keys move from the biggest tile to the smallest.
+Tiles are laid out squarified, so they stay close to square and easy to compare, biggest first. Within a group, smaller tiles step down a little in strength, so neighbours stay easy to tell apart. Each tile shows its name and its value and share when they fit (just the value when the values already are shares, so `57%` is never followed by `· 57%`), shortened if needed, in white or near-black, whichever stands out more against that tile. Zero, negative and missing values can't be drawn as an area, so they're left out, and the summary and data table say so. The arrow keys move from the biggest tile to the smallest.
 
 ### `<bezel-gauge>`
 
@@ -567,6 +568,8 @@ Any of the above, picked with `type`: `<bezel-chart type="donut" values="3,2,1">
 
 Not every option suits every chart: `notes` works on spark, line, area, bars (upright), combo, waterfall and scatter, and spans on all of those but scatter; `show-values` on spark, line, area and bars; `goal-label` on spark, line, area, bars and scatter; `stat` on everything except the gauge and scatter. The Studio only shows what applies.
 
+**Numbers on axes.** Axis numbers are written short from 10,000 up (`25k`, `3.4M`), so they stay narrow. When an axis reaches 10,000, its thousands are written short too, so one axis reads `0, 5k, 10k, 15k` and never mixes `5,000` with `10k`. An axis that stays below 10,000 keeps its commas: `2,500`, `5,000`, `7,500`. Tooltips and the data table always show the full number.
+
 **Notes and spans.** Mark events on any chart with an x-axis: `notes="2020:2020 shock;2022..2023:Rate rises"` draws a dashed marker at 2020 and shades 2022 to 2023, each labelled along the top. Labels that would overlap move down a row, up to three, and long ones stay inside the chart. On bars, combo charts and waterfalls a span covers whole columns, and the labels get their own strip above the bars so they never sit on one. A span's end that doesn't match a label is a position, so one past the end runs to the last point.
 
 ## Missing values
@@ -663,7 +666,7 @@ If your project commits its charts and CI checks they match the code, a new Beze
 - A **patch** release (1.12.0 to 1.12.1) never changes how a chart looks. It's checked before every patch release, against the SVGs the charts draw for a wide set of inputs.
 - A **minor** release (1.12 to 1.13) may change how some charts look. Each changelog entry says so under **Changes chart output**.
 
-**Pin the exact version**, so a new release can't fail an unrelated pull request: `bezel-charts==1.14.0` in `requirements.txt`, or an exact version in `package.json` (or a lockfile with `npm ci`). Let Dependabot bring new versions as pull requests of their own:
+**Pin the exact version**, so a new release can't fail an unrelated pull request: `bezel-charts==1.15.0` in `requirements.txt`, or an exact version in `package.json` (or a lockfile with `npm ci`). Let Dependabot bring new versions as pull requests of their own:
 
 ```yaml
 # .github/dependabot.yml
@@ -697,7 +700,7 @@ concurrency:
 
 jobs:
   redraw:
-    uses: ShazMoghaddam/bezel-charts/.github/workflows/redraw-charts.yml@v1.14.0
+    uses: ShazMoghaddam/bezel-charts/.github/workflows/redraw-charts.yml@v1.15.0
     permissions:
       contents: write # to commit the redrawn charts
       actions: write # to run your checks on that commit
@@ -732,7 +735,7 @@ The `.spec.json` file holds the chart's type and the exact options and data it w
 
 **When to expect the pull request.** Dependabot waits until a release is three days old before it opens a version update, to give time for a bad release to be caught. So a new Bezel Charts version shows up on your next scheduled check at least three days after it's published, not straight away. To check sooner once those three days have passed, open **Insights**, then **Dependency graph**, then **Dependabot**, and press **Check for updates**.
 
-It's safe to use: the job that runs your code and the new packages can only read the repository, and the job that commits runs none of them. It checks again that only the charts changed, and no data snapshot, before committing. Keep `@v1.14.0` pinned to a release, and Dependabot's `github-actions` updates will move it forward with each release.
+It's safe to use: the job that runs your code and the new packages can only read the repository, and the job that commits runs none of them. It checks again that only the charts changed, and no data snapshot, before committing. Keep `@v1.15.0` pinned to a release, and Dependabot's `github-actions` updates will move it forward with each release.
 
 ## JavaScript API
 

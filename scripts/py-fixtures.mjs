@@ -403,6 +403,15 @@ CASES.treemap = [
   { values: '' },
 ];
 CASES.treemap.push({ values: '5,,3', labels: 'a,b,c' }, { values: 'null,null' });
+// 1.15.0: values that already are shares (a % suffix and a total of 100) don't repeat them; share overrides either way.
+CASES.treemap.push(
+  { values: '57.2,6.4,4.8,3.1,1.5,1.2,1.1,24.7', labels: 'WordPress,Shopify,Wix,Squarespace,Joomla,Webflow,Duda,Others', suffix: '%', decimals: 1, width: 720 },
+  { values: '57.2,6.4,4.8,31.6', labels: 'A,B,C,D', suffix: '%', share: '' },
+  { values: '420,310,260', labels: 'North,South,East', share: 'false' },
+);
+// 1.15.0: an axis that reaches 10,000 shortens its thousands too, so it never mixes 5,000 with 10k.
+CASES.area.push({ values: '4528,5948,7966,11334', labels: '2022,2023,2024,2025' });
+CASES.line.push({ values: '800,4200,9100,26000', labels: 'Q1,Q2,Q3,Q4' }, { values: '800,4200,9100', labels: 'Q1,Q2,Q3' });
 
 // Bands (1.12.0): fan charts, from attributes and from a bands array.
 const hist = '24,26,25,31,29,37,34,41,47,52', ahead = ',,,,,,,,,52';

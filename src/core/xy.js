@@ -1,5 +1,5 @@
 /** The axis frame line and area charts share: dates, fixed ranges and log scales included. Other charts don't load it. */
-import { newId, r2, clamp, has, tw, text, small, hit, goalLine, at } from './util.js';
+import { newId, r2, clamp, has, tw, text, small, hit, goalLine, at, axisShort } from './util.js';
 import { niceScale, legend } from './series.js';
 import { noteLayout, noteMarks } from './notes.js';
 import { dateTicks } from './time.js';
@@ -29,7 +29,7 @@ export function xyFrame(o, th, c, x0, y0, w, h) {
   var sc = c.log ? logScale(hasMin && c.min > 0 ? c.min : c.posLo, hasMax && c.max > 0 ? c.max : c.posHi)
     : hasMin || hasMax ? fixedScale(hasMin ? c.min : mn, hasMax ? c.max : mx, hasMin, hasMax)
     : niceScale(mn, mx, 4);
-  var tl = sc.ticks.map(c.tick);
+  var sh = axisShort(sc.ticks), tl = sc.ticks.map(function (t) { return c.tick(t, sh); });
   var axisW = Math.max.apply(null, tl.map(function (t) { return tw(t, 10, true); })) + 10;
   var bottom = labels.length || T ? 20 : 4;
   var px = x0 + axisW, pw = w - axisW, ph = h - (top - y0) - bottom;

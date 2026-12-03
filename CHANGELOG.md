@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.15.0 (2026-12-03)
+
+Two fixes found while drawing the charts for [Website Blueprint](https://github.com/ShazMoghaddam/website-blueprint): treemaps no longer repeat a number, and an axis never mixes two styles of number.
+
+**Changes chart output:** yes, in two places, both noted below. Every other chart draws exactly the same SVG as in 1.14.0.
+
+### Fixed
+
+- **Treemap shares:** when the values already are shares of a whole (a `%` suffix and a total of 100), each tile showed its value and then the same number again as its share, such as `57.2% · 57%`. Now it shows the value alone, and the tooltip, summary and data table drop the repeat too. A new `share` attribute overrides it either way: `share` always shows the share, `share="false"` never does. Other treemaps are unchanged.
+- **Axis numbers:** an axis that reached 10,000 wrote its smaller numbers in full and its bigger ones short, so it could read `5,000` then `10k`. Now, once an axis reaches 10,000, its thousands are short too: `0, 5k, 10k, 15k`. Axes below 10,000 keep their commas. This applies to every axis: line, area, combo (both sides), waterfall, histogram, box plot and scatter (both axes). On a log scale, `1,000` next to `10k` becomes `1k`.
+
+### Docs
+
+- The README explains how axis numbers are written, and the treemap's new `share` attribute.
+
+### Tests
+
+- New parity cases for both fixes, checked in Python against the JavaScript SVG.
+- Tests for treemap shares (automatic, forced on and off) and for axes either side of 10,000.
+
+
 ## 1.14.0 (2026-12-02)
 
 A matrix chart: a grid heatmap of rows by columns, for sales by region and month, a correlation matrix, or which sports were at which Games.

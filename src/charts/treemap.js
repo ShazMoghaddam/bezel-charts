@@ -1,4 +1,4 @@
-import { esc, r2, num, has, nums, list, sum, tw, fmt, ok, text, anim, palette, emptyState, ref, statOf, SANS, MONO } from '../core/util.js';
+import { esc, r2, num, has, nums, list, sum, tw, fmt, ok, bool, text, anim, palette, emptyState, ref, statOf, SANS, MONO } from '../core/util.js';
 import { legend } from '../core/series.js';
 import { tile, dims } from '../core/tile.js';
 import { inkOn } from '../core/ink.js';
@@ -8,11 +8,13 @@ import { inkOn } from '../core/ink.js';
  * values="31,22,18,9,7" labels="Apple,Microsoft,Nvidia,JPMorgan,Visa" groups="Tech,Tech,Tech,Finance,Finance".
  * With groups, each group is a block in its own colour with its items inside, so they stay together. Without, each
  * item has its own colour. Zero, negative and missing values can't be drawn as an area, so they're left out and counted.
+ * Each tile shows its value and its share of the whole. When the values already are shares (a % suffix and a total of
+ * 100), the share would only repeat the value, so it's left out. share="" or "true" always shows it, "false" never.
  */
 export default function treemap(o, th) {
   var v = nums(o.values), labels = list(o.labels), groups = list(o.groups), pal = palette(o, th);
   var lay = layout(v, labels, groups), h = num(o.height, 260), st = statOf(v, o, '');
-  var grouped = lay.names.length > 0, d0 = dims(o);
+  var grouped = lay.names.length > 0, d0 = dims(o), shares = showShare(o, lay.total);
   var legendH = grouped ? legend(lay.names, pal, th, 0, 0, d0.w).height : 0;
 
   return tile(o, th, h + legendH, function (x0, y0, w, h) {
@@ -29,8 +31,8 @@ export default function treemap(o, th) {
         // Within a group, smaller items step down in strength, so neighbours stay easy to tell apart.
         var op = grouped ? 1 - Math.min(j, 4) * 0.08 : 1, ink = inkOn(base, op, th);
         var x = r[0] + 1, y = r[1] + 1, tw0 = Math.max(0, r[2] - 2), th0 = Math.max(0, r[3] - 2);
-        var share = shareOf(it.v, lay.total);
-        var tip = (it.group ? it.group + ' · ' : '') + it.name + '\n' + fmt(it.v, o) + ' (' + share + '%)';
+        var share = shares ? shareOf(it.v, lay.total) : null;
+        var tip = (it.group ? it.group + ' · ' : '') + it.name + '\n' + fmt(it.v, o) + (shares ? ' (' + share + '%)' : '');
         s += '<rect x="' + r2(x) + '" y="' + r2(y) + '" width="' + r2(tw0) + '" height="' + r2(th0) + '" rx="' + r2(Math.min(4, tw0 / 2, th0 / 2)) +
           '" fill="' + base + '"' + (op < 1 ? ' fill-opacity="' + r2(op) + '"' : '') + anim(o, 'bzc-a', Math.min(0.6, k++ * 0.03)) +
           ' data-tip="' + esc(tip) + '"' + ref(it.i, it.v) + '/>';
@@ -42,8 +44,17 @@ export default function treemap(o, th) {
     stat: st,
     summary: lay.items.length ? 'total ' + fmt(lay.total, o) + ' across ' + lay.items.length + (lay.items.length === 1 ? ' item' : ' items') +
       (grouped ? ' in ' + lay.names.length + (lay.names.length === 1 ? ' group' : ' groups') : '') +
-      ', largest ' + lay.top.name + ' (' + shareOf(lay.top.v, lay.total) + '%)' + (lay.hidden ? ', ' + lay.hidden + ' not shown' : '') : 'no data',
+      ', largest ' + lay.top.name + ' (' + (shares ? shareOf(lay.top.v, lay.total) + '%' : fmt(lay.top.v, o)) + ')' + (lay.hidden ? ', ' + lay.hidden + ' not shown' : '') : 'no data',
   });
+}
+
+/**
+ * Whether tiles show their share of the whole. By default they do, unless the values already are shares: a %
+ * suffix and a total within half a point of 100.
+ */
+export function showShare(o, total) {
+  if (o.share != null) return bool(o.share);
+  return !(String(o.suffix || '').trim() === '%' && Math.abs(total - 100) <= 0.5);
 }
 
 /** A share as a percentage: whole numbers from 10%, one decimal place below. */
@@ -108,7 +119,7 @@ export function squarify(vals, x, y, w, h) {
 
 /**
  * A tile's name and its value and share, top left, when they fit. The name is shortened to fit; the second line is
- * the value and share, or just the share, or left out.
+ * the value and share, or just the share, or left out. With no share (null), the second line is just the value.
  */
 function labelIn(name, value, share, x, y, w, h, ink) {
   if (w < 36 || h < 20) return '';
@@ -118,7 +129,7 @@ function labelIn(name, value, share, x, y, w, h, ink) {
   if (tw(nm, 13.2) > room) return '';
   var s = text(x + 6, y + 15, nm, 'fill="' + ink + '" font-family="' + SANS + '" font-size="12" font-weight="600"');
   if (h >= 36) {
-    var both = value + ' · ' + share + '%', one = share + '%';
+    var both = share === null ? value : value + ' · ' + share + '%', one = share === null ? value : share + '%';
     var line = tw(both, 11, true) <= room ? both : tw(one, 11, true) <= room ? one : '';
     if (line) s += text(x + 6, y + 30, line, 'fill="' + ink + '" fill-opacity=".85" font-family="' + MONO + '" font-size="11"');
   }
@@ -127,12 +138,12 @@ function labelIn(name, value, share, x, y, w, h, ink) {
 
 treemap.table = function (o) {
   var v = nums(o.values), labels = list(o.labels), groups = list(o.groups), shown = v.filter(function (n) { return ok(n) && n > 0; });
-  var total = sum(shown), g = groups.length > 0;
+  var total = sum(shown), g = groups.length > 0, shares = showShare(o, total);
   return {
-    head: ['Item'].concat(g ? ['Group'] : [], ['Value', 'Share']),
+    head: ['Item'].concat(g ? ['Group'] : [], ['Value'], shares ? ['Share'] : []),
     rows: v.map(function (n, i) {
       return [labels[i] || '#' + (i + 1)].concat(g ? [String(groups[i] || '') || 'Other'] : [],
-        [fmt(n, o), ok(n) && n > 0 ? shareOf(n, total) + '%' : 'not shown']);
+        [fmt(n, o)], shares ? [ok(n) && n > 0 ? shareOf(n, total) + '%' : 'not shown'] : []);
     }),
   };
 };

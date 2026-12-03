@@ -1,5 +1,14 @@
 # Changelog (Python package)
 
+## 1.15.0 (2026-12-03)
+
+**Changes chart output:** yes, in two places, matching the JavaScript package byte for byte.
+
+- **Treemap shares:** values that already are shares (`suffix="%"` and a total of 100) are no longer followed by the same number as a share. `share=True` always shows it, `share=False` never does.
+- **Axis numbers:** once an axis reaches 10,000, its thousands are written short too (`0, 5k, 10k, 15k`), so an axis never mixes `5,000` with `10k`.
+- Tests: new parity cases for both.
+
+
 ## 1.14.0 (2026-12-02)
 
 **Changes chart output:** no. Every existing chart draws exactly the same SVG as in 1.13.0.

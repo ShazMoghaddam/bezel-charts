@@ -260,7 +260,16 @@ def bool_(v) -> bool:
     return v is True or (isinstance(v, str) and v in ("", "true", "1"))
 
 
+def axis_short(ticks) -> object:
+    """How to shorten the numbers on one axis, passed to fmt as its third argument. Big numbers (10,000 and up) are
+    written short, such as 25K. When an axis reaches that far, its thousands are shortened too, so one axis never
+    mixes 5,000 with 10K."""
+    return 1000 if any(finite(t) and abs(t) >= 10000 for t in ticks) else True
+
+
 def fmt(n, o, short=False) -> str:
+    """A number as text. ``short`` writes big numbers in short form (25K, 3.4M): True for 10,000 and up, or a number
+    to shorten from that size up (axis_short gives one per axis). The compact option does the same for 10,000 and up."""
     if not finite(n):
         return "–"
     a = abs(n)
@@ -271,7 +280,8 @@ def fmt(n, o, short=False) -> str:
     else:
         d = 0 if math.fmod(n, 1) == 0 else 2 if a < 10 else 1 if a < 100 else 0
         min_fd = 0
-    compact = (bool_(o.compact) or short) and a >= 10000
+    start = short if (isinstance(short, (int, float)) and not isinstance(short, bool)) else 10000
+    compact = (bool_(o.compact) and a >= 10000) or (bool(short) and a >= start)
     s = intl_format(a, o.lang if truthy(o.lang) else "en-GB", 1 if compact else d, 0 if compact else min_fd, compact)
     prefix = to_string(o.prefix) if truthy(o.prefix) else ""
     suffix = to_string(o.suffix) if truthy(o.suffix) else ""

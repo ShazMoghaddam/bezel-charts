@@ -7,7 +7,7 @@ import math
 from .._js import js_str, parse_int, to_number
 from .._notes import note_layout, note_marks
 from .._tile import dims, tile
-from .._util import R, parse_notes, anim, empty_state, fmt, goal_line, ok, has, hit, jmax, jmin, legend, lst, nice_scale, num, nums, small, text, tw
+from .._util import R, axis_short, parse_notes, anim, empty_state, fmt, goal_line, ok, has, hit, jmax, jmin, legend, lst, nice_scale, num, nums, small, text, tw
 
 _KINDS = ["up", "down", "total", "gap"]
 _NAMES = {"up": "Rise", "down": "Fall", "total": "Total", "gap": "No data"}
@@ -101,7 +101,8 @@ def waterfall(o, th) -> str:
             lo = jmin(lo, to_number(o.goal))
             hi = jmax(hi, to_number(o.goal))
         sc = nice_scale(lo, hi, 4)
-        tl = [fmt(t, o, True) for t in sc.ticks]
+        sh = axis_short(sc.ticks)
+        tl = [fmt(t, o, sh) for t in sc.ticks]
         axis_w = jmax(*[tw(t, 10, True) for t in tl]) + 10
         px = x0 + axis_w
         pw = w - axis_w

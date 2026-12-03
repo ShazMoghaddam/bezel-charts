@@ -32,7 +32,7 @@ export default function line(o, th) {
     var f = xyFrame(o, th, {
       n: n, names: multi ? S.map(function (_, k) { return nameOf(k); }).concat(B.map(function (b) { return b.name; })) : null, pal: pal, key: key, kw: key && 24,
       lo: Math.min.apply(null, all), hi: Math.max.apply(null, all), zero: bool(o.zero), labels: labels, notes: notes,
-      tick: function (t) { return fmt(t, o, true); }, dates: T, min: has(o.min) ? +o.min : NaN, max: has(o.max) ? +o.max : NaN,
+      tick: function (t, sh) { return fmt(t, o, sh); }, dates: T, min: has(o.min) ? +o.min : NaN, max: has(o.max) ? +o.max : NaN,
       log: log, posLo: log ? Math.min.apply(null, pos) : 0, posHi: log ? Math.max.apply(null, pos) : 0,
     }, x0, y0, w, h);
     var s = f.svg + (f.clip ? '<g' + f.clip + '>' : ''), X = f.X, Y = f.Y, px = f.px, pw = f.pw, top = f.top, ph = f.ph;

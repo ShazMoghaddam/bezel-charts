@@ -1,4 +1,4 @@
-import { newId, r2, num, has, list, series, bool, fmt, fmtv, ok, real, runsOf, gapNote, gapMark, tw, text, small, hit, anim, palette, emptyState, pathOf, at, parseNotes } from '../core/util.js';
+import { newId, r2, num, has, list, series, bool, fmt, fmtv, ok, real, runsOf, gapNote, gapMark, tw, text, small, hit, anim, palette, emptyState, pathOf, at, parseNotes, axisShort } from '../core/util.js';
 import { niceScale, legend, styleOf, pattern, marker, DASHES, SHAPES, PATTERNS } from '../core/series.js';
 import { seriesLine, pointMarks, runsPath, loneDots } from '../core/lines.js';
 import { tile } from '../core/tile.js';
@@ -62,7 +62,8 @@ export default function combo(o, th) {
     var lmin = Math.min.apply(null, all), lmax = Math.max.apply(null, all);
     if (bool(o.lineZero)) { lmin = Math.min(0, lmin); lmax = Math.max(0, lmax); }
     var sc2 = m && all.length ? matched(lmin, lmax, steps) : null;
-    var tl = sc.ticks.map(function (t) { return fmt(t, o, true); }), tr = sc2 ? sc2.ticks.map(function (t) { return fmt(t, lo, true); }) : [];
+    var sh = axisShort(sc.ticks), sh2 = sc2 ? axisShort(sc2.ticks) : true;
+    var tl = sc.ticks.map(function (t) { return fmt(t, o, sh); }), tr = sc2 ? sc2.ticks.map(function (t) { return fmt(t, lo, sh2); }) : [];
     var lw = Math.max.apply(null, tl.map(function (t) { return tw(t, 10, true); })) + 10;
     var rw = sc2 ? Math.max.apply(null, tr.map(function (t) { return tw(t, 10, true); })) + 10 : 0;
     var px = x0 + lw, pw = w - lw - rw, ph = h - (top - y0) - (labels.length ? 20 : 4), band = pw / n;

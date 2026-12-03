@@ -1,4 +1,4 @@
-/*! Bezel Charts v1.14.0 | MIT | github.com/ShazMoghaddam/bezel-charts */
+/*! Bezel Charts v1.15.0 | MIT | github.com/ShazMoghaddam/bezel-charts */
 
 // src/core/util.js
 var SANS = "ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
@@ -119,13 +119,19 @@ function trunc(s, max) {
 function bool(v) {
   return v === true || v === "" || v === "true" || v === "1";
 }
+function axisShort(ticks) {
+  return ticks.some(function(t) {
+    return isFinite(t) && Math.abs(t) >= 1e4;
+  }) ? 1e3 : true;
+}
 function fmt(n, o, short) {
   if (!isFinite(n)) return "\u2013";
   var a = Math.abs(n), d;
   if (has(o.decimals)) d = clamp(parseInt(o.decimals, 10) || 0, 0, 6);
   else d = n % 1 === 0 ? 0 : a < 10 ? 2 : a < 100 ? 1 : 0;
   var opts = { maximumFractionDigits: d, minimumFractionDigits: has(o.decimals) ? d : 0 };
-  if ((bool(o.compact) || short) && a >= 1e4) {
+  var from = typeof short === "number" ? short : 1e4;
+  if (bool(o.compact) && a >= 1e4 || short && a >= from) {
     opts = { notation: "compact", maximumFractionDigits: 1 };
   }
   var s, nf;
@@ -514,7 +520,8 @@ var ATTRIBUTES = [
   "band-series",
   "band-color",
   "rows",
-  "levels"
+  "levels",
+  "share"
 ];
 var HOST_CSS = `:host{display:block;position:relative;max-width:100%}:host([hidden]){display:none}svg{display:block;max-width:100%;height:auto;overflow:visible}.tip{position:absolute;left:0;top:0;pointer-events:none;background:#0b0b10;color:#f2f1f7;font:600 12px/1.5 ${MONO};padding:7px 10px;border-radius:10px;white-space:pre;opacity:0;transform:translate(-50%,calc(-100% - 12px));transition:opacity .12s;z-index:3;border:1px solid #2a2935;box-shadow:0 8px 24px rgba(0,0,0,.35)}.tip.on{opacity:1}.c{outline:none}:host([clickable]) .bzc-hit{cursor:pointer}.c:focus-visible{outline:2px solid #fff;outline-offset:3px;box-shadow:0 0 0 7px #000}.k{stroke:currentColor;stroke-width:2;stroke-opacity:1}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}@media (forced-colors:active){.c:focus-visible{outline-color:Highlight}}`;
 var STEPS = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
@@ -1009,7 +1016,9 @@ function xyFrame(o, th, c, x0, y0, w, h) {
   var hasMin = isFinite(c.min), hasMax = isFinite(c.max);
   if (hasMin && hasMax && c.min >= c.max) hasMin = hasMax = false;
   var sc = c.log ? logScale(hasMin && c.min > 0 ? c.min : c.posLo, hasMax && c.max > 0 ? c.max : c.posHi) : hasMin || hasMax ? fixedScale(hasMin ? c.min : mn, hasMax ? c.max : mx, hasMin, hasMax) : niceScale(mn, mx, 4);
-  var tl = sc.ticks.map(c.tick);
+  var sh = axisShort(sc.ticks), tl = sc.ticks.map(function(t) {
+    return c.tick(t, sh);
+  });
   var axisW = Math.max.apply(null, tl.map(function(t) {
     return tw(t, 10, true);
   })) + 10;
@@ -1262,8 +1271,8 @@ function line(o, th) {
       zero: bool(o.zero),
       labels,
       notes,
-      tick: function(t) {
-        return fmt(t, o, true);
+      tick: function(t, sh) {
+        return fmt(t, o, sh);
       },
       dates: T,
       min: has(o.min) ? +o.min : NaN,
@@ -1419,10 +1428,10 @@ function area(o, th) {
       // Areas are measured from zero, so a min above zero would cut off their base: only max and a min at or below zero apply.
       min: has(o.min) && +o.min <= 0 ? +o.min : NaN,
       max: has(o.max) ? +o.max : NaN,
-      tick: mode === "percent" ? function(t2) {
-        return fmt(t2, { lang: o.lang }, true) + "%";
-      } : function(t2) {
-        return fmt(t2, o, true);
+      tick: mode === "percent" ? function(t2, sh) {
+        return fmt(t2, { lang: o.lang }, sh) + "%";
+      } : function(t2, sh) {
+        return fmt(t2, o, sh);
       }
     }, x0, y0, w, h2);
     var s = (defs ? "<defs>" + defs + "</defs>" : "") + f.svg + (f.clip ? "<g" + f.clip + ">" : ""), X = f.X, Y = f.Y;
@@ -1828,10 +1837,11 @@ function combo(o, th) {
       lmax = Math.max(0, lmax);
     }
     var sc2 = m && all.length ? matched(lmin, lmax, steps) : null;
+    var sh = axisShort(sc.ticks), sh2 = sc2 ? axisShort(sc2.ticks) : true;
     var tl = sc.ticks.map(function(t2) {
-      return fmt(t2, o, true);
+      return fmt(t2, o, sh);
     }), tr = sc2 ? sc2.ticks.map(function(t2) {
-      return fmt(t2, lo, true);
+      return fmt(t2, lo, sh2);
     }) : [];
     var lw = Math.max.apply(null, tl.map(function(t2) {
       return tw(t2, 10, true);
@@ -2031,8 +2041,8 @@ function waterfall(o, th) {
       lo = Math.min(lo, +o.goal);
       hi = Math.max(hi, +o.goal);
     }
-    var sc = niceScale(lo, hi, 4), tl = sc.ticks.map(function(t) {
-      return fmt(t, o, true);
+    var sc = niceScale(lo, hi, 4), sh = axisShort(sc.ticks), tl = sc.ticks.map(function(t) {
+      return fmt(t, o, sh);
     });
     var axisW = Math.max.apply(null, tl.map(function(t) {
       return tw(t, 10, true);
@@ -2177,8 +2187,8 @@ function histogram(o, th) {
       for (var i2 = 0; i2 < b.count; i2++) most = Math.max(most, height(j, i2));
     });
     var sc = niceScale(0, most || 1, 4);
-    var tl = sc.ticks.map(function(t) {
-      return fmt(t, { lang: o.lang }, true) + (pct ? "%" : "");
+    var sh = axisShort(sc.ticks), tl = sc.ticks.map(function(t) {
+      return fmt(t, { lang: o.lang }, sh) + (pct ? "%" : "");
     });
     var axisW = Math.max.apply(null, tl.map(function(t) {
       return tw(t, 10, true);
@@ -2195,7 +2205,12 @@ function histogram(o, th) {
       s += '<line x1="' + r2(px) + '" x2="' + r2(px + pw) + '" y1="' + r2(y) + '" y2="' + r2(y) + '" stroke="' + th.grid + '"' + (t === 0 ? "" : ' stroke-dasharray="2 4"') + "/>" + text(px - 8, y + 3.5, tl[i2], small(th, 10, 'text-anchor="end"'));
     });
     var el = [];
-    for (var e = 0; e <= b.count; e++) el.push(fmt(b.edge(e), eo, true));
+    var edges = [];
+    for (var e = 0; e <= b.count; e++) edges.push(b.edge(e));
+    var esh = axisShort(edges);
+    edges.forEach(function(x) {
+      el.push(fmt(x, eo, esh));
+    });
     var every = Math.max(1, Math.ceil((Math.max.apply(null, el.map(function(l) {
       return tw(l, 10, true);
     })) * 1.5 + 8) / cw));
@@ -2358,8 +2373,8 @@ function boxplot(o, th) {
       hi = Math.max(hi, +o.goal);
     }
     var sc = niceScale(lo, hi, 4), s = "";
-    var tl = sc.ticks.map(function(t) {
-      return fmt(t, o, true);
+    var sh = axisShort(sc.ticks), tl = sc.ticks.map(function(t) {
+      return fmt(t, o, sh);
     });
     var nameW = horiz ? Math.min(w * 0.4, Math.max.apply(null, S.map(function(_, i) {
       return tw(nameOf(i), 11);
@@ -2558,8 +2573,8 @@ function scatter(o, th) {
       ymax = Math.max(0, ymax);
     }
     var sy = niceScale(ymin, ymax, 4), sx = niceScale(Math.min.apply(null, ax), Math.max.apply(null, ax), 5);
-    var tly = sy.ticks.map(function(t) {
-      return fmt(t, o, true);
+    var shy = axisShort(sy.ticks), shx = axisShort(sx.ticks), tly = sy.ticks.map(function(t) {
+      return fmt(t, o, shy);
     });
     var axisW = axisWidth(tly) + (has(o.yLabel) ? 14 : 0);
     var bottom = 20 + (has(o.xLabel) ? 16 : 0);
@@ -2578,7 +2593,7 @@ function scatter(o, th) {
     sx.ticks.forEach(function(t, i2) {
       if (i2 % every) return;
       var x = PX(t);
-      s += '<line x1="' + r2(x) + '" x2="' + r2(x) + '" y1="' + r2(top) + '" y2="' + r2(top + ph) + '" stroke="' + th.grid + '" stroke-dasharray="2 4"/>' + text(x, top + ph + 15, fmt(t, xo, true), small(th, 10, 'text-anchor="middle"'));
+      s += '<line x1="' + r2(x) + '" x2="' + r2(x) + '" y1="' + r2(top) + '" y2="' + r2(top + ph) + '" stroke="' + th.grid + '" stroke-dasharray="2 4"/>' + text(x, top + ph + 15, fmt(t, xo, shx), small(th, 10, 'text-anchor="middle"'));
     });
     if (has(o.xLabel)) s += text(px + pw / 2, top + ph + 32, o.xLabel, small(th, 10, 'text-anchor="middle" font-weight="600"'));
     if (has(o.yLabel)) {
@@ -3148,7 +3163,7 @@ function lin(x) {
 function treemap(o, th) {
   var v = nums(o.values), labels = list(o.labels), groups = list(o.groups), pal = palette(o, th);
   var lay = layout(v, labels, groups), h = num(o.height, 260), st = statOf(v, o, "");
-  var grouped = lay.names.length > 0, d0 = dims(o);
+  var grouped = lay.names.length > 0, d0 = dims(o), shares = showShare(o, lay.total);
   var legendH = grouped ? legend(lay.names, pal, th, 0, 0, d0.w).height : 0;
   return tile(o, th, h + legendH, function(x0, y0, w, h2) {
     if (!lay.items.length) return emptyState(th, x0, y0, w, h2);
@@ -3168,8 +3183,8 @@ function treemap(o, th) {
         var it = b.items[j], base = grouped ? pal[b.g % pal.length] : pal[it.i % pal.length];
         var op = grouped ? 1 - Math.min(j, 4) * 0.08 : 1, ink = inkOn(base, op, th);
         var x = r[0] + 1, y = r[1] + 1, tw0 = Math.max(0, r[2] - 2), th0 = Math.max(0, r[3] - 2);
-        var share = shareOf(it.v, lay.total);
-        var tip = (it.group ? it.group + " \xB7 " : "") + it.name + "\n" + fmt(it.v, o) + " (" + share + "%)";
+        var share = shares ? shareOf(it.v, lay.total) : null;
+        var tip = (it.group ? it.group + " \xB7 " : "") + it.name + "\n" + fmt(it.v, o) + (shares ? " (" + share + "%)" : "");
         s += '<rect x="' + r2(x) + '" y="' + r2(y) + '" width="' + r2(tw0) + '" height="' + r2(th0) + '" rx="' + r2(Math.min(4, tw0 / 2, th0 / 2)) + '" fill="' + base + '"' + (op < 1 ? ' fill-opacity="' + r2(op) + '"' : "") + anim(o, "bzc-a", Math.min(0.6, k++ * 0.03)) + ' data-tip="' + esc(tip) + '"' + ref(it.i, it.v) + "/>";
         s += labelIn(it.name, fmt(it.v, o, true), share, x, y, tw0, th0, ink);
       });
@@ -3177,8 +3192,12 @@ function treemap(o, th) {
     return s;
   }, {
     stat: st,
-    summary: lay.items.length ? "total " + fmt(lay.total, o) + " across " + lay.items.length + (lay.items.length === 1 ? " item" : " items") + (grouped ? " in " + lay.names.length + (lay.names.length === 1 ? " group" : " groups") : "") + ", largest " + lay.top.name + " (" + shareOf(lay.top.v, lay.total) + "%)" + (lay.hidden ? ", " + lay.hidden + " not shown" : "") : "no data"
+    summary: lay.items.length ? "total " + fmt(lay.total, o) + " across " + lay.items.length + (lay.items.length === 1 ? " item" : " items") + (grouped ? " in " + lay.names.length + (lay.names.length === 1 ? " group" : " groups") : "") + ", largest " + lay.top.name + " (" + (shares ? shareOf(lay.top.v, lay.total) + "%" : fmt(lay.top.v, o)) + ")" + (lay.hidden ? ", " + lay.hidden + " not shown" : "") : "no data"
   });
+}
+function showShare(o, total2) {
+  if (o.share != null) return bool(o.share);
+  return !(String(o.suffix || "").trim() === "%" && Math.abs(total2 - 100) <= 0.5);
 }
 function shareOf(n, total2) {
   var p = total2 ? n / total2 * 100 : 0;
@@ -3267,7 +3286,7 @@ function labelIn(name, value, share, x, y, w, h, ink) {
   if (tw(nm, 13.2) > room) return "";
   var s = text(x + 6, y + 15, nm, 'fill="' + ink + '" font-family="' + SANS + '" font-size="12" font-weight="600"');
   if (h >= 36) {
-    var both = value + " \xB7 " + share + "%", one = share + "%";
+    var both = share === null ? value : value + " \xB7 " + share + "%", one = share === null ? value : share + "%";
     var line2 = tw(both, 11, true) <= room ? both : tw(one, 11, true) <= room ? one : "";
     if (line2) s += text(x + 6, y + 30, line2, 'fill="' + ink + '" fill-opacity=".85" font-family="' + MONO + '" font-size="11"');
   }
@@ -3277,13 +3296,14 @@ treemap.table = function(o) {
   var v = nums(o.values), labels = list(o.labels), groups = list(o.groups), shown = v.filter(function(n) {
     return ok(n) && n > 0;
   });
-  var total2 = sum(shown), g = groups.length > 0;
+  var total2 = sum(shown), g = groups.length > 0, shares = showShare(o, total2);
   return {
-    head: ["Item"].concat(g ? ["Group"] : [], ["Value", "Share"]),
+    head: ["Item"].concat(g ? ["Group"] : [], ["Value"], shares ? ["Share"] : []),
     rows: v.map(function(n, i) {
       return [labels[i] || "#" + (i + 1)].concat(
         g ? [String(groups[i] || "") || "Other"] : [],
-        [fmt(n, o), ok(n) && n > 0 ? shareOf(n, total2) + "%" : "not shown"]
+        [fmt(n, o)],
+        shares ? [ok(n) && n > 0 ? shareOf(n, total2) + "%" : "not shown"] : []
       );
     })
   };
@@ -3514,7 +3534,7 @@ function toSpec(type, options = {}) {
 }
 
 // src/index.js
-var version = "1.14.0";
+var version = "1.15.0";
 var types = NAMES.slice();
 export {
   BezelChart,

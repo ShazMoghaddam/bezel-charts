@@ -9,7 +9,7 @@ from .._series import point_marks, series_line
 from .._notes import note_layout, note_marks
 from .._tile import tile
 from .._util import (
-    at, DASHES, PATTERNS, SHAPES, Opts, R, anim, bool_, empty_state, fmt, fmtv, gap_note, has, ok, real, runs_of, hit, jmax, jmin, legend, lst, marker, parse_notes,
+    axis_short, at, DASHES, PATTERNS, SHAPES, Opts, R, anim, bool_, empty_state, fmt, fmtv, gap_note, has, ok, real, runs_of, hit, jmax, jmin, legend, lst, marker, parse_notes,
     new_id, nice_scale, num, palette, path_of, pattern, series, small, style_of, text, to_string, truthy, tw,
 )
 
@@ -108,8 +108,10 @@ def combo(o, th) -> str:
             if bool_(o.lineZero):
                 lmin, lmax = jmin(0, lmin), jmax(0, lmax)
             sc2 = matched(lmin, lmax, steps)
-        tl = [fmt(t, o, True) for t in sc.ticks]
-        tr = [fmt(t, lo, True) for t in sc2["ticks"]] if sc2 else []
+        sh = axis_short(sc.ticks)
+        sh2 = axis_short(sc2["ticks"]) if sc2 else True
+        tl = [fmt(t, o, sh) for t in sc.ticks]
+        tr = [fmt(t, lo, sh2) for t in sc2["ticks"]] if sc2 else []
         lw = jmax(*[tw(t, 10, True) for t in tl]) + 10
         rw = jmax(*[tw(t, 10, True) for t in tr]) + 10 if sc2 else 0
         px = x0 + lw
