@@ -5,7 +5,7 @@ from __future__ import annotations
 from .._js import js_round, to_string
 from .._ink import ink_on
 from .._tile import dims, tile
-from .._util import MONO, SANS, R, anim, empty_state, esc, fmt, has, legend, lst, num, nums, ok, palette, ref, stat_of, text, total, tw
+from .._util import MONO, SANS, R, anim, bool_, empty_state, esc, fmt, has, legend, lst, num, nums, ok, palette, ref, stat_of, text, total, tw
 
 
 def _share(n, tot):
@@ -84,8 +84,16 @@ def squarify(vals, x, y, w, h) -> list:
     return out
 
 
+def show_share(o, tot) -> bool:
+    """Whether tiles show their share of the whole. By default they do, unless the values already are shares: a %
+    suffix and a total within half a point of 100."""
+    if o.share is not None:
+        return bool_(o.share)
+    return not ((to_string(o.suffix) if has(o.suffix) else "").strip() == "%" and abs(tot - 100) <= 0.5)
+
+
 def _label_in(name, value, share, x, y, w, h, ink) -> str:
-    """A tile's name and its value and share, top left, when they fit."""
+    """A tile's name and its value and share, top left, when they fit. With no share (None), just the value."""
     if w < 36 or h < 20:
         return ""
     # Names are semi-bold, about a tenth wider than the plain text tw() measures, so they're measured at 13.2px.
@@ -97,8 +105,8 @@ def _label_in(name, value, share, x, y, w, h, ink) -> str:
         return ""
     s = text(x + 6, y + 15, nm, 'fill="' + ink + '" font-family="' + SANS + '" font-size="12" font-weight="600"')
     if h >= 36:
-        pct = to_string(share) + "%"
-        both = value + " · " + pct
+        pct = value if share is None else to_string(share) + "%"
+        both = value if share is None else value + " · " + pct
         line = both if tw(both, 11, True) <= room else pct if tw(pct, 11, True) <= room else ""
         if line:
             s += text(x + 6, y + 30, line, 'fill="' + ink + '" fill-opacity=".85" font-family="' + MONO + '" font-size="11"')
@@ -112,6 +120,7 @@ def treemap(o, th) -> str:
     h = num(o.height, 260)
     st = stat_of(v, o, "")
     grouped = len(lay["names"]) > 0
+    shares = show_share(o, lay["total"])
     d0 = dims(o)
     legend_h = legend(lay["names"], pal, th, 0, 0, d0["w"])["height"] if grouped else 0
 
@@ -135,8 +144,8 @@ def treemap(o, th) -> str:
                 ink = ink_on(base, op, th)
                 x, y = r[0] + 1, r[1] + 1
                 w0, h0 = max(0, r[2] - 2), max(0, r[3] - 2)
-                share = _share(it["v"], lay["total"])
-                tip = (it["group"] + " · " if it["group"] else "") + it["name"] + "\n" + fmt(it["v"], o) + " (" + to_string(share) + "%)"
+                share = _share(it["v"], lay["total"]) if shares else None
+                tip = (it["group"] + " · " if it["group"] else "") + it["name"] + "\n" + fmt(it["v"], o) + (" (" + to_string(share) + "%)" if shares else "")
                 s += (
                     '<rect x="' + R(x) + '" y="' + R(y) + '" width="' + R(w0) + '" height="' + R(h0) + '" rx="' + R(min(4, w0 / 2, h0 / 2))
                     + '" fill="' + base + '"' + (' fill-opacity="' + R(op) + '"' if op < 1 else "")
@@ -150,7 +159,7 @@ def treemap(o, th) -> str:
     summary = (
         "total " + fmt(lay["total"], o) + " across " + str(n_items) + (" item" if n_items == 1 else " items")
         + ((" in " + str(n_groups) + (" group" if n_groups == 1 else " groups")) if grouped else "")
-        + ", largest " + lay["top"]["name"] + " (" + to_string(_share(lay["top"]["v"], lay["total"])) + "%)"
+        + ", largest " + lay["top"]["name"] + " (" + (to_string(_share(lay["top"]["v"], lay["total"])) + "%" if shares else fmt(lay["top"]["v"], o)) + ")"
         + (", " + str(lay["hidden"]) + " not shown" if lay["hidden"] else "")
         if n_items else "no data"
     )

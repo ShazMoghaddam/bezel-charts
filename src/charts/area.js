@@ -58,7 +58,7 @@ export default function area(o, th) {
       lo: Math.min.apply(null, edges), hi: Math.max.apply(null, edges), zero: true, labels: labels, notes: notes, dates: T,
       // Areas are measured from zero, so a min above zero would cut off their base: only max and a min at or below zero apply.
       min: has(o.min) && +o.min <= 0 ? +o.min : NaN, max: has(o.max) ? +o.max : NaN,
-      tick: mode === 'percent' ? function (t) { return fmt(t, { lang: o.lang }, true) + '%'; } : function (t) { return fmt(t, o, true); },
+      tick: mode === 'percent' ? function (t, sh) { return fmt(t, { lang: o.lang }, sh) + '%'; } : function (t, sh) { return fmt(t, o, sh); },
     }, x0, y0, w, h);
     var s = (defs ? '<defs>' + defs + '</defs>' : '') + f.svg + (f.clip ? '<g' + f.clip + '>' : ''), X = f.X, Y = f.Y;
     // One value stretches across the chart, like a line chart does.

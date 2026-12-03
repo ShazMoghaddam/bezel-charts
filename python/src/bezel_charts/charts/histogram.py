@@ -7,7 +7,7 @@ import math
 from .._js import js_round, to_fixed_number
 from .._tile import tile
 from .._util import (
-    PATTERNS, Opts, R, anim, bool_, empty_state, fmt, has, real, hit, jmax, jmin, legend, lst, new_id, nice_scale, num,
+    axis_short, PATTERNS, Opts, R, anim, bool_, empty_state, fmt, has, real, hit, jmax, jmin, legend, lst, new_id, nice_scale, num,
     palette, pattern, series, small, style_of, text, to_string, truthy, tw,
 )
 
@@ -75,7 +75,8 @@ def histogram(o, th) -> str:
                 most = jmax(most, height(j, i))
         sc = nice_scale(0, most or 1, 4)
         plain = Opts({"lang": o.lang})
-        tl = [fmt(t, plain, True) + ("%" if pct else "") for t in sc.ticks]
+        sh = axis_short(sc.ticks)
+        tl = [fmt(t, plain, sh) + ("%" if pct else "") for t in sc.ticks]
         axis_w = jmax(*[tw(t, 10, True) for t in tl]) + 10
         px = x0 + axis_w
         pw = w - axis_w
@@ -97,7 +98,9 @@ def histogram(o, th) -> str:
             )
         # Edge labels, thinned out when they would crowd. The first and last hang inwards from the edges, so
         # neighbours need one and a half labels of room.
-        el = [fmt(b["edge"](e), eo, True) for e in range(b["count"] + 1)]
+        edges = [b["edge"](e) for e in range(b["count"] + 1)]
+        esh = axis_short(edges)
+        el = [fmt(x, eo, esh) for x in edges]
         every = int(jmax(1, math.ceil((jmax(*[tw(lb, 10, True) for lb in el]) * 1.5 + 8) / cw)))
         for e in range(0, b["count"] + 1, every):
             anchor = "start" if e == 0 else "end" if e == b["count"] else "middle"

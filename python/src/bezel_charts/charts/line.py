@@ -59,7 +59,7 @@ def line(o, th) -> str:
         f = xy_frame(o, th, {
             "n": n, "names": [name_of(k) for k in range(len(S))] + [b["name"] for b in B] if multi else None, "pal": pal, "key": key,
             "kw": 24 if key else None, "lo": jmin(*all_), "hi": jmax(*all_), "zero": bool_(o.zero), "labels": labels,
-            "notes": notes, "tick": lambda t: fmt(t, o, True), "dates": T,
+            "notes": notes, "tick": lambda t, sh: fmt(t, o, sh), "dates": T,
             "min": to_number(o.min) if has(o.min) else math.nan, "max": to_number(o.max) if has(o.max) else math.nan,
             "log": log, "posLo": jmin(*pos) if log else 0, "posHi": jmax(*pos) if log else 0,
         }, x0, y0, w, h)

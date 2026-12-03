@@ -95,13 +95,27 @@ export function tw(s, size, mono) { return String(s).length * size * (mono ? 0.6
 export function trunc(s, max) { s = String(s); return s.length > max ? s.slice(0, Math.max(1, max - 1)) + '…' : s; }
 export function bool(v) { return v === true || v === '' || v === 'true' || v === '1'; }
 
+/**
+ * How to shorten the numbers on one axis, passed to fmt as its third argument. Big numbers (10,000 and up) are
+ * written short, such as 25K. When an axis reaches that far, its thousands are shortened too, so one axis never
+ * mixes 5,000 with 10K.
+ */
+export function axisShort(ticks) {
+  return ticks.some(function (t) { return isFinite(t) && Math.abs(t) >= 10000; }) ? 1000 : true;
+}
+
+/**
+ * A number as text. `short` writes big numbers in short form (25K, 3.4M): true for 10,000 and up, or a number to
+ * shorten from that size up (axisShort gives one per axis). The compact option does the same for 10,000 and up.
+ */
 export function fmt(n, o, short) {
   if (!isFinite(n)) return '–';
   var a = Math.abs(n), d;
   if (has(o.decimals)) d = clamp(parseInt(o.decimals, 10) || 0, 0, 6);
   else d = n % 1 === 0 ? 0 : a < 10 ? 2 : a < 100 ? 1 : 0;
   var opts = { maximumFractionDigits: d, minimumFractionDigits: has(o.decimals) ? d : 0 };
-  if ((bool(o.compact) || short) && a >= 10000) { opts = { notation: 'compact', maximumFractionDigits: 1 }; }
+  var from = typeof short === 'number' ? short : 10000;
+  if (((bool(o.compact) && a >= 10000) || (short && a >= from))) { opts = { notation: 'compact', maximumFractionDigits: 1 }; }
   var s, nf;
   try { nf = new Intl.NumberFormat(o.lang || 'en-GB', opts); s = nf.format(a); }
   catch (e) { s = String(r2(a)); }

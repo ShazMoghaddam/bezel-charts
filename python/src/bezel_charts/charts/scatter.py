@@ -8,7 +8,7 @@ import re
 from .._js import finite, to_fixed
 from .._tile import tile
 from .._util import (
-    SHAPES, N, Opts, R, bool_, clamp, empty_state, fmt, goal_line, has, hit, jmax, jmin, legend, lst, marker,
+    axis_short, SHAPES, N, Opts, R, bool_, clamp, empty_state, fmt, goal_line, has, hit, jmax, jmin, legend, lst, marker,
     nice_scale, num, palette, parse_notes, series, small, style_of, text, to_number, to_string, truthy, tw,
 )
 
@@ -105,7 +105,8 @@ def scatter(o, th) -> str:
             ymax = jmax(0, ymax)
         sy = nice_scale(ymin, ymax, 4)
         sx = nice_scale(jmin(*ax), jmax(*ax), 5)
-        tly = [fmt(t, o, True) for t in sy.ticks]
+        shy, shx = axis_short(sy.ticks), axis_short(sx.ticks)
+        tly = [fmt(t, o, shy) for t in sy.ticks]
         axis_w = _axis_width(tly) + (14 if has(o.yLabel) else 0)
         bottom = 20 + (16 if has(o.xLabel) else 0)
         px = x0 + axis_w
@@ -132,7 +133,7 @@ def scatter(o, th) -> str:
             s += (
                 '<line x1="' + R(x) + '" x2="' + R(x) + '" y1="' + R(top) + '" y2="' + R(top + ph) + '" stroke="'
                 + th["grid"] + '" stroke-dasharray="2 4"/>'
-                + text(x, top + ph + 15, fmt(t, xo, True), small(th, 10, 'text-anchor="middle"'))
+                + text(x, top + ph + 15, fmt(t, xo, shx), small(th, 10, 'text-anchor="middle"'))
             )
         if has(o.xLabel):
             s += text(px + pw / 2, top + ph + 32, o.xLabel, small(th, 10, 'text-anchor="middle" font-weight="600"'))

@@ -93,3 +93,18 @@ test('the bezel-treemap element and its own entry', async () => {
   assert.equal(typeof mod.render, 'function');
   assert.match(mod.render('treemap', o), /^<svg/);
 });
+
+test('values that already are shares are not repeated as a share (1.15.0)', () => {
+  const pct = { values: '57.2,6.4,4.8,31.6', labels: 'A,B,C,D', suffix: '%', decimals: 1 };
+  const svg = render('treemap', pct);
+  assert.match(svg, />57\.2%</, 'the value alone');
+  assert.doesNotMatch(svg, /57\.2% · /, 'no repeated share');
+  assert.doesNotMatch(tiles(svg)[0].tip, /\(/, 'the tooltip has no share either');
+  assert.deepEqual(table('treemap', pct).head, ['Item', 'Value']);
+  // Not a whole: a % suffix but a total well short of 100 keeps the share.
+  assert.match(render('treemap', { values: '20,10', labels: 'A,B', suffix: '%' }), /20% · 67%/);
+  // share overrides either way.
+  assert.match(render('treemap', { ...pct, share: '' }), /57\.2% · 57%/);
+  assert.doesNotMatch(render('treemap', { values: '31,22,18', labels: 'A,B,C', share: 'false' }), / · /);
+  assert.match(render('treemap', { values: '31,22,18', labels: 'A,B,C' }), /31 · 44%/, 'other charts are unchanged');
+});

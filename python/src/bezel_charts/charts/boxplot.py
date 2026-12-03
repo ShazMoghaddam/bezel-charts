@@ -6,7 +6,7 @@ import math
 
 from .._tile import tile
 from .._util import (
-    R, anim, bool_, empty_state, fmt, goal_line, has, real, hit, jmax, jmin, lst, marker, nice_scale, num, palette, series,
+    axis_short, R, anim, bool_, empty_state, fmt, goal_line, has, real, hit, jmax, jmin, lst, marker, nice_scale, num, palette, series,
     small, text, to_number, to_string, trunc, truthy, tw,
 )
 
@@ -50,7 +50,8 @@ def boxplot(o, th) -> str:
             hi = jmax(hi, to_number(o.goal))
         sc = nice_scale(lo, hi, 4)
         s = ""
-        tl = [fmt(t, o, True) for t in sc.ticks]
+        sh = axis_short(sc.ticks)
+        tl = [fmt(t, o, sh) for t in sc.ticks]
         # Value axis: up the left when upright, along the bottom when horizontal. Group names take the other side.
         name_w = jmin(w * 0.4, jmax(*[tw(name_of(i), 11) for i in range(k)]) + 12) if horiz else 0
         axis_w = 0 if horiz else jmax(*[tw(t, 10, True) for t in tl]) + 10

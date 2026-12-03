@@ -7,7 +7,7 @@ import math
 from ._notes import note_layout, note_marks
 from ._time import date_ticks
 from ._util import (
-    at, DASHES, N, R, anim, clamp, goal_line, has, hit, jmax, jmin, legend, marker, new_id, nice_scale, small, text,
+    axis_short, at, DASHES, N, R, anim, clamp, goal_line, has, hit, jmax, jmin, legend, marker, new_id, nice_scale, small, text,
     to_number, tw,
 )
 
@@ -83,7 +83,8 @@ def xy_frame(o, th, c, x0, y0, w, h) -> Frame:
         sc = fixed_scale(cmin if has_min else mn, cmax if has_max else mx, has_min, has_max)
     else:
         sc = nice_scale(mn, mx, 4)
-    tl = [c["tick"](t) for t in sc.ticks]
+    sh = axis_short(sc.ticks)
+    tl = [c["tick"](t, sh) for t in sc.ticks]
     axis_w = jmax(*[tw(t, 10, True) for t in tl]) + 10
     bottom = 20 if labels or T else 4
     px = x0 + axis_w

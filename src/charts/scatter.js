@@ -1,4 +1,4 @@
-import { r2, clamp, num, has, list, series, bool, fmt, ok, text, small, hit, palette, emptyState, parseNotes, goalLine } from '../core/util.js';
+import { r2, clamp, num, has, list, series, bool, fmt, ok, text, small, hit, palette, emptyState, parseNotes, goalLine, axisShort } from '../core/util.js';
 import { niceScale, legend, axisWidth, styleOf, marker, SHAPES } from '../core/series.js';
 import { tile } from '../core/tile.js';
 
@@ -58,7 +58,7 @@ export default function scatter(o, th) {
     if (has(o.goal)) { ymin = Math.min(ymin, +o.goal); ymax = Math.max(ymax, +o.goal); }
     if (bool(o.zero)) { ymin = Math.min(0, ymin); ymax = Math.max(0, ymax); }
     var sy = niceScale(ymin, ymax, 4), sx = niceScale(Math.min.apply(null, ax), Math.max.apply(null, ax), 5);
-    var tly = sy.ticks.map(function (t) { return fmt(t, o, true); });
+    var shy = axisShort(sy.ticks), shx = axisShort(sx.ticks), tly = sy.ticks.map(function (t) { return fmt(t, o, shy); });
     var axisW = axisWidth(tly) + (has(o.yLabel) ? 14 : 0);
     var bottom = 20 + (has(o.xLabel) ? 16 : 0);
     var px = x0 + axisW, pw = w - axisW, ph = h - (top - y0) - bottom;
@@ -75,7 +75,7 @@ export default function scatter(o, th) {
       if (i % every) return;
       var x = PX(t);
       s += '<line x1="' + r2(x) + '" x2="' + r2(x) + '" y1="' + r2(top) + '" y2="' + r2(top + ph) + '" stroke="' + th.grid + '" stroke-dasharray="2 4"/>' +
-        text(x, top + ph + 15, fmt(t, xo, true), small(th, 10, 'text-anchor="middle"'));
+        text(x, top + ph + 15, fmt(t, xo, shx), small(th, 10, 'text-anchor="middle"'));
     });
     if (has(o.xLabel)) s += text(px + pw / 2, top + ph + 32, o.xLabel, small(th, 10, 'text-anchor="middle" font-weight="600"'));
     if (has(o.yLabel)) {

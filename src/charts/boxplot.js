@@ -1,4 +1,4 @@
-import { r2, num, has, list, series, bool, fmt, real, tw, trunc, text, small, hit, anim, palette, emptyState, goalLine } from '../core/util.js';
+import { r2, num, has, list, series, bool, fmt, real, tw, trunc, text, small, hit, anim, palette, emptyState, goalLine, axisShort } from '../core/util.js';
 import { niceScale, marker } from '../core/series.js';
 import { tile } from '../core/tile.js';
 
@@ -28,7 +28,7 @@ export default function boxplot(o, th) {
     var lo = Math.min.apply(null, live.map(function (s) { return s.min; })), hi = Math.max.apply(null, live.map(function (s) { return s.max; }));
     if (has(o.goal)) { lo = Math.min(lo, +o.goal); hi = Math.max(hi, +o.goal); }
     var sc = niceScale(lo, hi, 4), s = '';
-    var tl = sc.ticks.map(function (t) { return fmt(t, o, true); });
+    var sh = axisShort(sc.ticks), tl = sc.ticks.map(function (t) { return fmt(t, o, sh); });
     // Value axis: up the left when upright, along the bottom when horizontal. Group names take the other side.
     var nameW = horiz ? Math.min(w * 0.4, Math.max.apply(null, S.map(function (_, i) { return tw(nameOf(i), 11); })) + 12) : 0;
     var axisW = horiz ? 0 : Math.max.apply(null, tl.map(function (t) { return tw(t, 10, true); })) + 10;

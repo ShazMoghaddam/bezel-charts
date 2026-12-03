@@ -1,2 +1,2 @@
-/*! Bezel Charts v1.14.0 | MIT | github.com/ShazMoghaddam/bezel-charts */
+/*! Bezel Charts v1.15.0 | MIT | github.com/ShazMoghaddam/bezel-charts */
 function g(r,n,e){var t=c(r),a=c(e.tile);if(!t||!a)return e.fg;var f=t.map(function(l,o){return l*n+a[o]*(1-n)}),u=.2126*i(f[0])+.7152*i(f[1])+.0722*i(f[2]);return 1.05/(u+.05)>=(u+.05)/.058?"#ffffff":"#14131a"}function c(r){var n=/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(r).trim());if(!n)return null;var e=n[1].length===3?n[1].replace(/./g,"$&$&"):n[1];return[0,2,4].map(function(t){return parseInt(e.slice(t,t+2),16)/255})}function i(r){return r<=.04045?r/12.92:Math.pow((r+.055)/1.055,2.4)}export{g as a};

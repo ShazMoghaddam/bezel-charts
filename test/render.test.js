@@ -508,7 +508,7 @@ test('areas take max, and a min at or below zero, but never cut their base', () 
 });
 
 test('log scales step in powers of ten, with 2 and 5 between when the range is short', () => {
-  assert.deepEqual(ticksOf(render('line', { values: '120,2400000', log: '' }), 'end'), ['100', '1,000', '10k', '100k', '1M', '10M']);
+  assert.deepEqual(ticksOf(render('line', { values: '120,2400000', log: '' }), 'end'), ['100', '1k', '10k', '100k', '1M', '10M']);
   assert.deepEqual(ticksOf(render('line', { values: '3,40', log: '' }), 'end'), ['1', '2', '5', '10', '20', '50', '100']);
 });
 
@@ -695,4 +695,10 @@ test('bullet: series names the bar and the target line everywhere (1.12.0)', () 
   assert.deepEqual(table('bullet', o).head, ['Measure', 'This quarter', 'Plan', 'Difference']);
   // The defaults.
   assert.match(render('bullet', { values: '1', targets: '2' }), />Value<\/text>[\s\S]*>Target<\/text>/);
+});
+
+test('an axis that reaches 10,000 shortens its thousands too, so it never mixes 5,000 with 10k (1.15.0)', () => {
+  assert.deepEqual(ticksOf(render('area', { values: '4528,5948,7966,11334' }), 'end').slice(0, 4), ['0', '5k', '10k', '15k']);
+  // Below 10,000 nothing changes: thousands keep their commas.
+  assert.ok(ticksOf(render('line', { values: '600,2400,3900' }), 'end').some((t) => /^\d,\d{3}$/.test(t)));
 });

@@ -102,7 +102,7 @@ def area(o, th) -> str:
             # below zero apply.
             "min": to_number(o.min) if has(o.min) and to_number(o.min) <= 0 else math.nan,
             "max": to_number(o.max) if has(o.max) else math.nan,
-            "tick": (lambda t: fmt(t, plain, True) + "%") if mode == "percent" else (lambda t: fmt(t, o, True)),
+            "tick": (lambda t, sh: fmt(t, plain, sh) + "%") if mode == "percent" else (lambda t, sh: fmt(t, o, sh)),
         }, x0, y0, w, h)
         s = ("<defs>" + defs + "</defs>" if defs else "") + f.svg + ("<g" + f.clip + ">" if f.clip else "")
         X, Y = f.X, f.Y

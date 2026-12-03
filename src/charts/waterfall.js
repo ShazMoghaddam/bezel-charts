@@ -1,4 +1,4 @@
-import { r2, has, list, nums, tw, fmt, ok, parseNotes, text, small, hit, anim, emptyState, goalLine, num } from '../core/util.js';
+import { r2, has, list, nums, tw, fmt, ok, parseNotes, text, small, hit, anim, emptyState, goalLine, num, axisShort } from '../core/util.js';
 import { niceScale, legend } from '../core/series.js';
 import { tile, dims } from '../core/tile.js';
 import { noteLayout, noteMarks } from '../core/notes.js';
@@ -35,7 +35,7 @@ export default function waterfall(o, th) {
     steps.forEach(function (st) { levels.push(st.from, st.to); });
     var lo = Math.min.apply(null, levels), hi = Math.max.apply(null, levels);
     if (has(o.goal)) { lo = Math.min(lo, +o.goal); hi = Math.max(hi, +o.goal); }
-    var sc = niceScale(lo, hi, 4), tl = sc.ticks.map(function (t) { return fmt(t, o, true); });
+    var sc = niceScale(lo, hi, 4), sh = axisShort(sc.ticks), tl = sc.ticks.map(function (t) { return fmt(t, o, sh); });
     var axisW = Math.max.apply(null, tl.map(function (t) { return tw(t, 10, true); })) + 10;
     var px = x0 + axisW, pw = w - axisW, slot = pw / n, bwid = Math.min(slot * 0.62, 56);
     // Signed labels on every bar, so rises and falls read without colour. They only show when they all fit.

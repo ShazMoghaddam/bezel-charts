@@ -1,4 +1,4 @@
-import { newId, r2, num, has, list, series, bool, fmt, real, tw, text, small, hit, anim, palette, emptyState } from '../core/util.js';
+import { newId, r2, num, has, list, series, bool, fmt, real, tw, text, small, hit, anim, palette, emptyState, axisShort } from '../core/util.js';
 import { niceScale, legend, styleOf, pattern, PATTERNS } from '../core/series.js';
 import { tile } from '../core/tile.js';
 
@@ -44,7 +44,7 @@ export default function histogram(o, th) {
     var most = 0;
     S.forEach(function (_, j) { for (var i = 0; i < b.count; i++) most = Math.max(most, height(j, i)); });
     var sc = niceScale(0, most || 1, 4);
-    var tl = sc.ticks.map(function (t) { return fmt(t, { lang: o.lang }, true) + (pct ? '%' : ''); });
+    var sh = axisShort(sc.ticks), tl = sc.ticks.map(function (t) { return fmt(t, { lang: o.lang }, sh) + (pct ? '%' : ''); });
     var axisW = Math.max.apply(null, tl.map(function (t) { return tw(t, 10, true); })) + 10;
     var px = x0 + axisW, pw = w - axisW, ph = h - (top - y0) - 20, cw = pw / b.count;
     var X = function (i) { return px + i * cw; };
@@ -56,7 +56,10 @@ export default function histogram(o, th) {
     });
     // Edge labels, thinned out when they would crowd.
     var el = [];
-    for (var e = 0; e <= b.count; e++) el.push(fmt(b.edge(e), eo, true));
+    var edges = [];
+    for (var e = 0; e <= b.count; e++) edges.push(b.edge(e));
+    var esh = axisShort(edges);
+    edges.forEach(function (x) { el.push(fmt(x, eo, esh)); });
     // The first and last labels hang inwards from the edges, so neighbours need one and a half labels of room.
     var every = Math.max(1, Math.ceil((Math.max.apply(null, el.map(function (l) { return tw(l, 10, true); })) * 1.5 + 8) / cw));
     for (e = 0; e <= b.count; e += every) {
