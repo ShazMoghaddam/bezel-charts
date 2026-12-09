@@ -7,7 +7,7 @@ export const ATTRIBUTES = [
   'type', 'values', 'labels', 'series', 'heading', 'prefix', 'suffix', 'decimals', 'compact', 'color', 'theme', 'frame',
   'width', 'height', 'goal', 'goal-label', 'notes', 'show-values', 'stat', 'delta', 'delta-label', 'max', 'min', 'value',
   'zones', 'horizontal', 'straight', 'zero', 'start', 'lang', 'corners', 'background', 'center-label', 'highlight',
-  'x', 'y', 'x-label', 'y-label', 'trend', 'static', 'no-tooltips', 'stacked', 'angle-labels', 'dash', 'markers', 'patterns', 'bins', 'bin-width', 'mark', 'percent', 'whiskers', 'line', 'line-series', 'line-prefix', 'line-suffix', 'line-decimals', 'line-label', 'line-zero', 'dates', 'log', 'targets', 'zone-labels', 'totals', 'clickable', 'fill', 'groups', 'band-low', 'band-high', 'band-mid', 'band-series', 'band-color', 'rows', 'levels', 'share', 'axis', 'step',
+  'x', 'y', 'x-label', 'y-label', 'trend', 'static', 'no-tooltips', 'stacked', 'angle-labels', 'dash', 'markers', 'patterns', 'bins', 'bin-width', 'mark', 'percent', 'whiskers', 'line', 'line-series', 'line-prefix', 'line-suffix', 'line-decimals', 'line-label', 'line-zero', 'dates', 'log', 'targets', 'zone-labels', 'totals', 'clickable', 'fill', 'groups', 'band-low', 'band-high', 'band-mid', 'band-series', 'band-color', 'rows', 'levels', 'share', 'axis', 'step', 'hide-values',
 ];
 
 const HOST_CSS =
@@ -206,7 +206,9 @@ export class BezelChart extends Base {
       box.removeAttribute('aria-label');
     }
     // Charts with tooltips take keyboard focus too, so keyboard users get the same exact values as mouse users.
-    const keys = !!img && !this.hasAttribute('no-tooltips');
+    // With hide-values there are no values to step through or read out, so the chart isn't a stop for the keyboard.
+    const hide = this.hasAttribute('hide-values') && this.getAttribute('hide-values') !== 'false';
+    const keys = !!img && !this.hasAttribute('no-tooltips') && !hide;
     this.shadowRoot.getElementById('h').textContent = 'Use the arrow keys to step through the values.' + (this.hasAttribute('clickable') ? ' Press Enter to select one.' : '');
     if (keys) {
       box.setAttribute('tabindex', '0');
@@ -217,7 +219,7 @@ export class BezelChart extends Base {
     }
     box.style.color = THEMES[o.theme === 'light' || o.theme === 'dark' ? o.theme : o.autoTheme].fg;
     box.style.borderRadius = `${o.frame === 'none' ? 4 : clamp(+o.corners || 22, 0, 60)}px`;
-    this.#table.innerHTML = data && data.rows.length ? tableHTML(o.heading, data) : '';
+    this.#table.innerHTML = data && data.rows.length && !hide ? tableHTML(o.heading, data) : '';
     if (this.#at >= 0 && keys && this.shadowRoot.activeElement === box) this.#show(this.#at);
     else this.#at = -1;
     this.#rendered = true;

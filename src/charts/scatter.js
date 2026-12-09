@@ -94,7 +94,7 @@ export default function scatter(o, th) {
         var c = pal[j % pal.length];
         s += '<line x1="' + r2(PX(xa)) + '" y1="' + r2(clamp(PY(ya), top, top + ph)) + '" x2="' + r2(PX(xb)) + '" y2="' + r2(clamp(PY(yb), top, top + ph)) +
           '" stroke="' + c + '" stroke-width="2" stroke-dasharray="6 4" stroke-linecap="round" stroke-opacity=".9"/>';
-        s += text(Math.min(PX(xb), px + pw) - 2, clamp(PY(yb), top + 10, top + ph) - 7, 'r = ' + f.r.toFixed(2), small(th, 10, 'text-anchor="end" font-weight="600"', c));
+        if (!o.hideValues) s += text(Math.min(PX(xb), px + pw) - 2, clamp(PY(yb), top + 10, top + ph) - 7, 'r = ' + f.r.toFixed(2), small(th, 10, 'text-anchor="end" font-weight="600"', c));
       });
     }
 

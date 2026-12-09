@@ -49,7 +49,8 @@ export function tile(o, th, h, draw, meta) {
   } else if (has(o.background)) {
     bg = '<rect width="' + W + '" height="' + H + '" rx="' + R + '" fill="' + o.background + '"/>';
   }
-  var label = (has(o.heading) ? o.heading + ': ' : '') + ((meta && meta.summary) || 'chart');
+  // With hide-values the name says what the chart is, never what it shows, such as "Pets: bar chart".
+  var label = (has(o.heading) ? o.heading + ': ' : '') + (o.hideValues ? o.kind : (meta && meta.summary) || 'chart');
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H +
     '" role="img" aria-label="' + esc(label) + '"><title>' + esc(label) + '</title>' +
     (o.animate ? '<style>' + CSS + '</style>' : '') + bg + head + body + '</svg>';

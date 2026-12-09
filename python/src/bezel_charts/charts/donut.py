@@ -118,7 +118,8 @@ def donut(o, th) -> str:
                 + anim(o, "bzc-a", i * 0.08) + "/>"
             )
             start += length
-        s += _centre(o, th, cx, cy, size, sw, tot)
+        if not o.hideValues:
+            s += _centre(o, th, cx, cy, size, sw, tot)
         lx = x0 + size + 22
         row_h = jmin(24, h / len(v))
         ly = cy - row_h * len(v) / 2
@@ -132,10 +133,10 @@ def donut(o, th) -> str:
                     lx + 14, y + 4, trunc(name(i), math.floor((x0 + w - lx - 50) / 6.7)),
                     'fill="' + th["fg"] + '" font-family="' + SANS + '" font-size="12"',
                 )
-                + text(
+                + ("" if o.hideValues else text(
                     x0 + w, y + 4, N(pct) + "%",
                     'text-anchor="end" fill="' + th["muted"] + '" font-family="' + MONO + '" font-size="11" font-weight="600"',
-                )
+                ))
                 + hit(lx, y - row_h / 2, x0 + w - lx, row_h, tip, i, n)
             )
         start = 0

@@ -60,7 +60,7 @@ export default function heatmap(o, th) {
         (o.animate ? ' class="bzc-a" style="animation-delay:' + r2(col * 0.012) + 's"' : '') + ' data-tip="' + esc(fullF.format(day) + ': ' + fmtv(v[i], o)) + '"' + ref(i, v[i]) + '/>';
     }
     var ly = gy + 7 * pitch + 14, lc = 10, lx = x0 + w - 5 * (lc + 3) - 30;
-    s += text(x0, ly + 8, fmt(sum(real(v)), o, true) + ' in ' + v.length + ' days' + (missing ? ', ' + missing + ' missing' : ''), small(th, 10));
+    if (!o.hideValues) s += text(x0, ly + 8, fmt(sum(real(v)), o, true) + ' in ' + v.length + ' days' + (missing ? ', ' + missing + ' missing' : ''), small(th, 10));
     s += text(lx - 6, ly + 8, 'Less', small(th, 9, 'text-anchor="end"'));
     for (var j = 0; j < 5; j++) {
       s += '<rect x="' + r2(lx + j * (lc + 3)) + '" y="' + ly + '" width="' + lc + '" height="' + lc + '" rx="2.5" fill="' + (j ? c : th.grid) + '" fill-opacity="' + (j ? op[j - 1] : 0.7) + '"/>';

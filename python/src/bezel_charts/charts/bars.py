@@ -141,7 +141,8 @@ def bars(o, th) -> str:
         if horiz:
             lab_w = jmin(w * 0.4, jmax(*[tw(lb, 12) for lb in labels]) + 10) if labels else 0
             vals = [[fmt(x, o) for x in totals]] if stacked else [[fmt(x, o) for x in ser] for ser in S]
-            val_w = jmax(*[tw(t, 10 if thin else 11, True) for row in vals for t in row]) + 10
+            # With hide-values the numbers beside the bars go, and the bars take their room.
+            val_w = 4 if o.hideValues else jmax(*[tw(t, 10 if thin else 11, True) for row in vals for t in row]) + 10
             bx = x0 + lab_w
             bw = w - lab_w - val_w
             span = jmax(hi, 0)
@@ -155,7 +156,7 @@ def bars(o, th) -> str:
                     )
                 if stacked:
                     s += stack_row(i, bx, ry + 5, bw, span)
-                    s += text(
+                    s += "" if o.hideValues else text(
                         x0 + w, ry + 5 + sub_h / 2 + 3.8, vals[0][i],
                         'text-anchor="end" fill="' + th["fg"] + '" font-family="' + MONO
                         + '" font-size="11" font-weight="600"',
@@ -177,7 +178,7 @@ def bars(o, th) -> str:
                             + N(sub_h) + '" rx="' + N(sub_h / 2) + '" fill="' + colour_of(j, i) + '" fill-opacity="'
                             + N(opac(val)) + '"' + anim(o, "bzc-gx", i * 0.06 + j * 0.03) + "/>"
                         )
-                    s += text(
+                    s += "" if o.hideValues else text(
                         x0 + w, by + sub_h / 2 + 3.8, vals[j][i],
                         'text-anchor="end" fill="' + th["fg"] + '" font-family="' + MONO + '" font-size="'
                         + N(10 if grouped else 11) + '" font-weight="600"',

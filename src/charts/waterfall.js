@@ -68,7 +68,7 @@ export default function waterfall(o, th) {
       }
       if (showTags) {
         var below = Math.max(st.from, st.to) <= 0 && Math.min(st.from, st.to) < 0;
-        s += text(x + bwid / 2, below ? yB + 12 : yA - 5, tags[i], small(th, 10, 'text-anchor="middle" font-weight="600"', th.fg));
+        if (!o.hideValues) s += text(x + bwid / 2, below ? yB + 12 : yA - 5, tags[i], small(th, 10, 'text-anchor="middle" font-weight="600"', th.fg));
       }
       if (labels[i] != null && i % every === 0) s += text(x + bwid / 2, py + ph + negTag + 15, labels[i], small(th, 10, 'text-anchor="middle"'));
     });

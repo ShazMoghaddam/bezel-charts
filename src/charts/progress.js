@@ -24,7 +24,7 @@ export default function progress(o, th) {
     var s = '', by = y0 + 22, cid = newId('c');
     var head = single ? show(v[0]) + (auto || !ok(v[0]) ? '' : ' of ' + fmt(max, o)) : fmt(total, o) + ' of ' + fmt(max, o);
     if (single && labels[0]) s += text(x0, y0 + 11, labels[0], 'fill="' + th.fg + '" font-family="' + SANS + '" font-size="12"');
-    s += text(x0 + w, y0 + 11, head, 'text-anchor="end" fill="' + th.fg + '" font-family="' + MONO + '" font-size="11" font-weight="600"');
+    if (!o.hideValues) s += text(x0 + w, y0 + 11, head, 'text-anchor="end" fill="' + th.fg + '" font-family="' + MONO + '" font-size="11" font-weight="600"');
     s += '<rect x="' + x0 + '" y="' + by + '" width="' + w + '" height="14" rx="7" fill="' + th.grid + '" fill-opacity=".7"/>';
     s += '<clipPath id="' + cid + '"><rect x="' + x0 + '" y="' + by + '" width="' + w + '" height="14" rx="7"/></clipPath><g clip-path="url(#' + cid + ')"><g' + anim(o, 'bzc-gx') + '>';
     var acc = 0;
@@ -52,7 +52,7 @@ export default function progress(o, th) {
       s += '<circle cx="' + r2(lx + 4) + '" cy="' + r2(ly) + '" r="4" fill="' + pal[i % pal.length] + '"/>' +
         // One text element, so the browser places the value right after the label at its real width.
         '<text x="' + r2(lx + 14) + '" y="' + r2(ly + 4) + '" fill="' + th.fg + '" font-family="' + SANS + '" font-size="12">' + esc(it.l) +
-        '<tspan dx="6" fill="' + th.muted + '" font-family="' + MONO + '" font-size="11">' + esc(ok(v[i]) ? fmt(v[i], o) : 'No data') + '</tspan></text>';
+        (o.hideValues ? '' : '<tspan dx="6" fill="' + th.muted + '" font-family="' + MONO + '" font-size="11">' + esc(ok(v[i]) ? fmt(v[i], o) : 'No data') + '</tspan>') + '</text>';
     });
     return s;
   }, { stat: st, summary: single ? show(v[0]) + (auto || !ok(v[0]) ? '' : ' of ' + fmt(max, o)) : fmt(total, o) + ' of ' + fmt(max, o) + (real(v).length < v.length ? ', ' + (v.length - real(v).length) + ' missing' : '') });

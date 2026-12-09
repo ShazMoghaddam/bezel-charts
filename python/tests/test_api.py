@@ -640,3 +640,11 @@ def test_an_unusable_step_warns_and_falls_back():
         assert bc.bars([1, 500], step=1).svg == auto
     with pytest.warns(UserWarning, match=r'step="-2" is not a positive number'):
         bc.line([3, 8], step=-2)
+
+
+def test_hide_values_from_python():
+    chart = bc.bars([7, 12, 4], labels=["Cats", "Dogs", "Fish"], heading="Pets", show_values=True, hide_values=True)
+    assert chart.alt == "Pets: bar chart", "the alt text lists no values"
+    assert texts(chart.svg) == ["PETS", "Cats", "Dogs", "Fish"] and "data-tip" not in chart.svg
+    assert texts(bc.donut([5, 3, 2], labels=["A", "B", "C"], hide_values=True).svg) == ["A", "B", "C"]
+    assert bc.bars([7, 12], hide_values=False).svg == bc.bars([7, 12]).svg

@@ -270,7 +270,7 @@ function tile(o, th, h, draw, meta) {
   } else if (has(o.background)) {
     bg = '<rect width="' + W + '" height="' + H + '" rx="' + R + '" fill="' + o.background + '"/>';
   }
-  var label = (has(o.heading) ? o.heading + ": " : "") + (meta && meta.summary || "chart");
+  var label = (has(o.heading) ? o.heading + ": " : "") + (o.hideValues ? o.kind : meta && meta.summary || "chart");
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(label) + '"><title>' + esc(label) + "</title>" + (o.animate ? "<style>" + CSS + "</style>" : "") + bg + head + body + "</svg>";
 }
 
@@ -419,6 +419,25 @@ var TYPES = {};
 function register(type, fn) {
   TYPES[type] = fn;
 }
+var KINDS = {
+  spark: "sparkline",
+  line: "line chart",
+  area: "area chart",
+  bars: "bar chart",
+  combo: "bar and line chart",
+  waterfall: "waterfall chart",
+  histogram: "histogram",
+  boxplot: "box plot",
+  scatter: "scatter chart",
+  ring: "ring chart",
+  donut: "donut chart",
+  gauge: "gauge",
+  progress: "progress bar",
+  bullet: "bullet chart",
+  heatmap: "calendar heatmap",
+  treemap: "treemap",
+  matrix: "matrix"
+};
 var camel = (k) => k.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
 function prepare(type, options) {
   if (!TYPES[type]) {
@@ -433,8 +452,21 @@ function render(type, options = {}) {
   o.animate = bool(o.animate);
   o.frame = o.frame === "none" ? "none" : "bezel";
   const mode = o.theme === "light" || o.theme === "dark" ? o.theme : o.autoTheme || "dark";
+  const hide = bool(o.hideValues);
+  if (hide) {
+    o.hideValues = true;
+    o.showValues = false;
+    o.stat = "none";
+    o.kind = KINDS[type] || "chart";
+  } else {
+    delete o.hideValues;
+  }
   resetIds();
-  return stableIds(TYPES[type](o, THEMES[mode]), o.id);
+  const svg = stableIds(TYPES[type](o, THEMES[mode]), o.id);
+  return hide ? hideData(svg) : svg;
+}
+function hideData(svg) {
+  return toStatic(svg).replace(/ data-(?:i|s|v|skip)="[^"]*"/g, "");
 }
 function table(type, options = {}) {
   return TYPES[type].table(prepare(type, options));
@@ -523,7 +555,8 @@ var ATTRIBUTES = [
   "levels",
   "share",
   "axis",
-  "step"
+  "step",
+  "hide-values"
 ];
 var HOST_CSS = `:host{display:block;position:relative;max-width:100%}:host([hidden]){display:none}svg{display:block;max-width:100%;height:auto;overflow:visible}.tip{position:absolute;left:0;top:0;pointer-events:none;background:#0b0b10;color:#f2f1f7;font:600 12px/1.5 ${MONO};padding:7px 10px;border-radius:10px;white-space:pre;opacity:0;transform:translate(-50%,calc(-100% - 12px));transition:opacity .12s;z-index:3;border:1px solid #2a2935;box-shadow:0 8px 24px rgba(0,0,0,.35)}.tip.on{opacity:1}.c{outline:none}:host([clickable]) .bzc-hit{cursor:pointer}.c:focus-visible{outline:2px solid #fff;outline-offset:3px;box-shadow:0 0 0 7px #000}.k{stroke:currentColor;stroke-width:2;stroke-opacity:1}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}@media (forced-colors:active){.c:focus-visible{outline-color:Highlight}}`;
 var STEPS = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
@@ -680,7 +713,8 @@ var BezelChart = class extends Base {
     } else {
       box.removeAttribute("aria-label");
     }
-    const keys = !!img && !this.hasAttribute("no-tooltips");
+    const hide = this.hasAttribute("hide-values") && this.getAttribute("hide-values") !== "false";
+    const keys = !!img && !this.hasAttribute("no-tooltips") && !hide;
     this.shadowRoot.getElementById("h").textContent = "Use the arrow keys to step through the values." + (this.hasAttribute("clickable") ? " Press Enter to select one." : "");
     if (keys) {
       box.setAttribute("tabindex", "0");
@@ -691,7 +725,7 @@ var BezelChart = class extends Base {
     }
     box.style.color = THEMES[o.theme === "light" || o.theme === "dark" ? o.theme : o.autoTheme].fg;
     box.style.borderRadius = `${o.frame === "none" ? 4 : clamp(+o.corners || 22, 0, 60)}px`;
-    this.#table.innerHTML = data && data.rows.length ? tableHTML(o.heading, data) : "";
+    this.#table.innerHTML = data && data.rows.length && !hide ? tableHTML(o.heading, data) : "";
     if (this.#at >= 0 && keys && this.shadowRoot.activeElement === box) this.#show(this.#at);
     else this.#at = -1;
     this.#rendered = true;
@@ -1622,7 +1656,7 @@ function bars(o, th) {
           return fmt(x, o);
         });
       });
-      var valW = Math.max.apply(null, [].concat.apply([], vals).map(function(t2) {
+      var valW = o.hideValues ? 4 : Math.max.apply(null, [].concat.apply([], vals).map(function(t2) {
         return tw(t2, thin ? 10 : 11, true);
       })) + 10;
       var bx = x0 + labW, bw = w - labW - valW, span = Math.max(hi, 0) || 1;
@@ -1631,7 +1665,7 @@ function bars(o, th) {
         if (labels[i] != null) s += text(x0, ry + (rowH - 6) / 2 + 4, trunc(labels[i], Math.floor(labW / 6.7)), 'fill="' + th.fg + '" font-family="' + SANS + '" font-size="12"');
         if (stacked) {
           s += stackRow(i, bx, ry + 5, bw, span);
-          s += text(x0 + w, ry + 5 + subH / 2 + 3.8, vals[0][i], 'text-anchor="end" fill="' + th.fg + '" font-family="' + MONO + '" font-size="11" font-weight="600"');
+          if (!o.hideValues) s += text(x0 + w, ry + 5 + subH / 2 + 3.8, vals[0][i], 'text-anchor="end" fill="' + th.fg + '" font-family="' + MONO + '" font-size="11" font-weight="600"');
         } else {
           S.forEach(function(ser, j) {
             if (i >= ser.length) return;
@@ -1640,7 +1674,7 @@ function bars(o, th) {
             if (len > 0) {
               s += '<rect x="' + r2(bx) + '" y="' + r2(by) + '" width="' + r2(Math.max(subH, len)) + '" height="' + subH + '" rx="' + subH / 2 + '" fill="' + colourOf(j, i) + '" fill-opacity="' + opac(val) + '"' + anim(o, "bzc-gx", i * 0.06 + j * 0.03) + "/>";
             }
-            s += text(x0 + w, by + subH / 2 + 3.8, vals[j][i], 'text-anchor="end" fill="' + th.fg + '" font-family="' + MONO + '" font-size="' + (grouped ? 10 : 11) + '" font-weight="600"');
+            if (!o.hideValues) s += text(x0 + w, by + subH / 2 + 3.8, vals[j][i], 'text-anchor="end" fill="' + th.fg + '" font-family="' + MONO + '" font-size="' + (grouped ? 10 : 11) + '" font-weight="600"');
           });
         }
         s += hit(x0, ry, w, rowH - 6, tipOf(i), i, at(S, i));
@@ -2057,14 +2091,14 @@ function waterfall(o, th) {
   var v = nums(o.values), n = v.length, labels = list(o.labels), names = list(o.series), c = list(o.color);
   var steps = walk(v, labels, o.totals);
   var cols = { up: c[0] || th.up, down: c[1] || th.down, total: c[2] || th.palette[0] };
-  var KINDS = ["up", "down", "total", "gap"];
-  var kinds = KINDS.filter(function(k) {
+  var KINDS2 = ["up", "down", "total", "gap"];
+  var kinds = KINDS2.filter(function(k) {
     return steps.some(function(st) {
       return st.kind === k;
     });
   });
   var keyNames = kinds.map(function(k) {
-    return names[KINDS.indexOf(k)] || { up: "Rise", down: "Fall", total: "Total", gap: "No data" }[k];
+    return names[KINDS2.indexOf(k)] || { up: "Rise", down: "Fall", total: "Total", gap: "No data" }[k];
   });
   var keyPal = kinds.map(function(k) {
     return cols[k] || th.muted;
@@ -2132,7 +2166,7 @@ function waterfall(o, th) {
       }
       if (showTags) {
         var below = Math.max(st.from, st.to) <= 0 && Math.min(st.from, st.to) < 0;
-        s += text(x + bwid / 2, below ? yB + 12 : yA - 5, tags[i], small(th, 10, 'text-anchor="middle" font-weight="600"', th.fg));
+        if (!o.hideValues) s += text(x + bwid / 2, below ? yB + 12 : yA - 5, tags[i], small(th, 10, 'text-anchor="middle" font-weight="600"', th.fg));
       }
       if (labels[i] != null && i % every === 0) s += text(x + bwid / 2, py + ph + negTag + 15, labels[i], small(th, 10, 'text-anchor="middle"'));
     });
@@ -2277,7 +2311,7 @@ function histogram(o, th) {
     S.forEach(function(ser, j) {
       marks.forEach(function(m) {
         var v = m === "mean" ? mean(ser) : median(ser);
-        lines.push({ x: px + (v - lo) / span * pw, c: multi ? pal[j % pal.length] : th.fg, t: (multi ? nameOf(j) + " " : "") + m + " " + fmt(v, o) });
+        lines.push({ x: px + (v - lo) / span * pw, c: multi ? pal[j % pal.length] : th.fg, t: (multi ? nameOf(j) + " " : "") + m + (o.hideValues ? "" : " " + fmt(v, o)) });
       });
     });
     if (lines.length) {
@@ -2659,7 +2693,7 @@ function scatter(o, th) {
         var ya = f.slope * xa + f.intercept, yb = f.slope * xb + f.intercept;
         var c = pal[j % pal.length];
         s += '<line x1="' + r2(PX(xa)) + '" y1="' + r2(clamp(PY(ya), top, top + ph)) + '" x2="' + r2(PX(xb)) + '" y2="' + r2(clamp(PY(yb), top, top + ph)) + '" stroke="' + c + '" stroke-width="2" stroke-dasharray="6 4" stroke-linecap="round" stroke-opacity=".9"/>';
-        s += text(Math.min(PX(xb), px + pw) - 2, clamp(PY(yb), top + 10, top + ph) - 7, "r = " + f.r.toFixed(2), small(th, 10, 'text-anchor="end" font-weight="600"', c));
+        if (!o.hideValues) s += text(Math.min(PX(xb), px + pw) - 2, clamp(PY(yb), top + 10, top + ph) - 7, "r = " + f.r.toFixed(2), small(th, 10, 'text-anchor="end" font-weight="600"', c));
       });
     }
     var r = count > 150 ? 3 : 4.5;
@@ -2726,13 +2760,13 @@ function ring(o, th) {
       s += '<circle cx="' + r2(cx) + '" cy="' + r2(cy) + '" r="' + r2(r + sw / 2) + '" fill="#000" fill-opacity="0" class="bzc-hit" data-tip="' + esc((labels[i] || "#" + (i + 1)) + ": " + show(n) + (auto || !ok(n) ? "" : " of " + fmt(max, o))) + '"' + ref(i, n) + "/>";
     });
     if (single) {
-      s += text(cx, cy + size * 0.08, show(v[0]), 'text-anchor="middle" fill="' + th.fg + '" font-family="' + SANS + '" font-size="' + r2(size * 0.22) + '" font-weight="800"');
+      if (!o.hideValues) s += text(cx, cy + size * 0.08, show(v[0]), 'text-anchor="middle" fill="' + th.fg + '" font-family="' + SANS + '" font-size="' + r2(size * 0.22) + '" font-weight="800"');
       if (labels[0]) s += text(cx, cy + size * 0.08 + 16, labels[0], small(th, 10, 'text-anchor="middle"'));
     } else {
       var lx = x0 + size + 22, rowH = Math.min(26, h2 / v.length), ly = cy - rowH * v.length / 2;
       v.forEach(function(n, i) {
         var y = ly + i * rowH + rowH / 2;
-        s += '<circle cx="' + r2(lx + 4) + '" cy="' + r2(y) + '" r="4" fill="' + pal[i % pal.length] + '"/>' + text(lx + 14, y + 4, trunc(labels[i] || "#" + (i + 1), Math.floor((x0 + w - lx - 60) / 6.7)), 'fill="' + th.fg + '" font-family="' + SANS + '" font-size="12"') + text(x0 + w, y + 4, show(n), 'text-anchor="end" fill="' + th.fg + '" font-family="' + MONO + '" font-size="11" font-weight="600"');
+        s += '<circle cx="' + r2(lx + 4) + '" cy="' + r2(y) + '" r="4" fill="' + pal[i % pal.length] + '"/>' + text(lx + 14, y + 4, trunc(labels[i] || "#" + (i + 1), Math.floor((x0 + w - lx - 60) / 6.7)), 'fill="' + th.fg + '" font-family="' + SANS + '" font-size="12"') + (o.hideValues ? "" : text(x0 + w, y + 4, show(n), 'text-anchor="end" fill="' + th.fg + '" font-family="' + MONO + '" font-size="11" font-weight="600"'));
       });
     }
     return s;
@@ -2841,12 +2875,12 @@ function donut(o, th) {
       s += '<circle cx="' + r2(cx) + '" cy="' + r2(cy) + '" r="' + r2(r) + '" fill="none" stroke="' + pal[i % pal.length] + '" stroke-width="' + r2(sw) + '" pathLength="100" stroke-dasharray="' + r2(seg) + " " + r2(100 - seg) + '" stroke-dashoffset="' + r2(-start) + '" transform="rotate(-90 ' + r2(cx) + " " + r2(cy) + ')"' + anim(o, "bzc-a", i * 0.08) + "/>";
       start += len;
     });
-    s += centre(o, th, cx, cy, size, sw, total2);
+    if (!o.hideValues) s += centre(o, th, cx, cy, size, sw, total2);
     var lx = x0 + size + 22, rowH = Math.min(24, h2 / v.length), ly = cy - rowH * v.length / 2;
     v.forEach(function(n, i) {
       var y = ly + i * rowH + rowH / 2, pct = Math.round(n / total2 * 100);
       var tip = (labels[i] || "#" + (i + 1)) + ": " + fmt(n, o) + " (" + pct + "%)";
-      s += '<circle cx="' + r2(lx + 4) + '" cy="' + r2(y) + '" r="4" fill="' + pal[i % pal.length] + '"/>' + text(lx + 14, y + 4, trunc(labels[i] || "#" + (i + 1), Math.floor((x0 + w - lx - 50) / 6.7)), 'fill="' + th.fg + '" font-family="' + SANS + '" font-size="12"') + text(x0 + w, y + 4, pct + "%", 'text-anchor="end" fill="' + th.muted + '" font-family="' + MONO + '" font-size="11" font-weight="600"') + hit(lx, y - rowH / 2, x0 + w - lx, rowH, tip, i, n);
+      s += '<circle cx="' + r2(lx + 4) + '" cy="' + r2(y) + '" r="4" fill="' + pal[i % pal.length] + '"/>' + text(lx + 14, y + 4, trunc(labels[i] || "#" + (i + 1), Math.floor((x0 + w - lx - 50) / 6.7)), 'fill="' + th.fg + '" font-family="' + SANS + '" font-size="12"') + (o.hideValues ? "" : text(x0 + w, y + 4, pct + "%", 'text-anchor="end" fill="' + th.muted + '" font-family="' + MONO + '" font-size="11" font-weight="600"')) + hit(lx, y - rowH / 2, x0 + w - lx, rowH, tip, i, n);
     });
     start = 0;
     v.forEach(function(n, i) {
@@ -2909,7 +2943,7 @@ function gauge(o, th) {
       var gf = clamp((+o.goal - mn) / (mx - mn), 0, 1), g1 = pt(gf, r + sw / 2 + 4), g2 = pt(gf, r - sw / 2 - 4);
       s += '<line x1="' + r2(g1[0]) + '" y1="' + r2(g1[1]) + '" x2="' + r2(g2[0]) + '" y2="' + r2(g2[1]) + '" stroke="' + th.fg + '" stroke-width="2" stroke-linecap="round"/>';
     }
-    s += text(cx, cy - R * 0.12, show(val), 'text-anchor="middle" fill="' + th.fg + '" font-family="' + SANS + '" font-size="' + r2(R * 0.34) + '" font-weight="800"');
+    if (!o.hideValues) s += text(cx, cy - R * 0.12, show(val), 'text-anchor="middle" fill="' + th.fg + '" font-family="' + SANS + '" font-size="' + r2(R * 0.34) + '" font-weight="800"');
     if (labels[0]) s += text(cx, cy - R * 0.12 + 16, labels[0], small(th, 10, 'text-anchor="middle"'));
     s += text(cx - r, cy + 18, fmt(mn, o, true), small(th, 10, 'text-anchor="middle"')) + text(cx + r, cy + 18, fmt(mx, o, true), small(th, 10, 'text-anchor="middle"'));
     s += hit(cx - R, cy - R, R * 2, R, (labels[0] ? labels[0] + ": " : "") + show(val) + " (range " + fmt(mn, o) + " to " + fmt(mx, o) + ")" + (has(o.goal) ? "\nGoal: " + fmt(+o.goal, o) : ""), 0, val);
@@ -2960,7 +2994,7 @@ function progress(o, th) {
     var s = "", by = y0 + 22, cid = newId("c");
     var head = single ? show(v[0]) + (auto || !ok(v[0]) ? "" : " of " + fmt(max, o)) : fmt(total2, o) + " of " + fmt(max, o);
     if (single && labels[0]) s += text(x0, y0 + 11, labels[0], 'fill="' + th.fg + '" font-family="' + SANS + '" font-size="12"');
-    s += text(x0 + w, y0 + 11, head, 'text-anchor="end" fill="' + th.fg + '" font-family="' + MONO + '" font-size="11" font-weight="600"');
+    if (!o.hideValues) s += text(x0 + w, y0 + 11, head, 'text-anchor="end" fill="' + th.fg + '" font-family="' + MONO + '" font-size="11" font-weight="600"');
     s += '<rect x="' + x0 + '" y="' + by + '" width="' + w + '" height="14" rx="7" fill="' + th.grid + '" fill-opacity=".7"/>';
     s += '<clipPath id="' + cid + '"><rect x="' + x0 + '" y="' + by + '" width="' + w + '" height="14" rx="7"/></clipPath><g clip-path="url(#' + cid + ')"><g' + anim(o, "bzc-gx") + ">";
     var acc = 0;
@@ -2985,7 +3019,7 @@ function progress(o, th) {
     });
     layout3.forEach(function(it, i) {
       var lx = x0 + it.x, ly = by + 14 + 12 + it.row * 20 + 8;
-      s += '<circle cx="' + r2(lx + 4) + '" cy="' + r2(ly) + '" r="4" fill="' + pal[i % pal.length] + '"/><text x="' + r2(lx + 14) + '" y="' + r2(ly + 4) + '" fill="' + th.fg + '" font-family="' + SANS + '" font-size="12">' + esc(it.l) + '<tspan dx="6" fill="' + th.muted + '" font-family="' + MONO + '" font-size="11">' + esc(ok(v[i]) ? fmt(v[i], o) : "No data") + "</tspan></text>";
+      s += '<circle cx="' + r2(lx + 4) + '" cy="' + r2(ly) + '" r="4" fill="' + pal[i % pal.length] + '"/><text x="' + r2(lx + 14) + '" y="' + r2(ly + 4) + '" fill="' + th.fg + '" font-family="' + SANS + '" font-size="12">' + esc(it.l) + (o.hideValues ? "" : '<tspan dx="6" fill="' + th.muted + '" font-family="' + MONO + '" font-size="11">' + esc(ok(v[i]) ? fmt(v[i], o) : "No data") + "</tspan>") + "</text>";
     });
     return s;
   }, { stat: st, summary: single ? show(v[0]) + (auto || !ok(v[0]) ? "" : " of " + fmt(max, o)) : fmt(total2, o) + " of " + fmt(max, o) + (real(v).length < v.length ? ", " + (v.length - real(v).length) + " missing" : "") });
@@ -3075,7 +3109,7 @@ function bullet(o, th) {
         s += '<line x1="' + r2(X(t)) + '" x2="' + r2(X(t)) + '" y1="' + r2(cy - 8) + '" y2="' + r2(cy + 8) + '" stroke="' + th.fg + '" stroke-width="2.5"/>';
       }
       if (labels[i] != null) s += text(x0, cy + 4, trunc(labels[i], Math.floor(labW / 6.7)), 'fill="' + th.fg + '" font-family="' + SANS + '" font-size="12"');
-      s += text(x0 + w, cy + 4, ok(val) ? fmt(val, o) : "\u2013", 'text-anchor="end" fill="' + th.fg + '" font-family="' + MONO + '" font-size="11" font-weight="600"');
+      if (!o.hideValues) s += text(x0 + w, cy + 4, ok(val) ? fmt(val, o) : "\u2013", 'text-anchor="end" fill="' + th.fg + '" font-family="' + MONO + '" font-size="11" font-weight="600"');
       s += hit(x0, ry, w, rowH - 8, tipOf(i), i, val);
     }
     return s;
@@ -3165,7 +3199,7 @@ function heatmap(o, th) {
       s += '<rect x="' + r2(x) + '" y="' + r2(y) + '" width="' + r2(cell) + '" height="' + r2(cell) + '" rx="' + r2(cell * 0.24) + look + (o.animate ? ' class="bzc-a" style="animation-delay:' + r2(col * 0.012) + 's"' : "") + ' data-tip="' + esc(fullF.format(day) + ": " + fmtv(v[i], o)) + '"' + ref(i, v[i]) + "/>";
     }
     var ly = gy + 7 * pitch + 14, lc = 10, lx = x0 + w - 5 * (lc + 3) - 30;
-    s += text(x0, ly + 8, fmt(sum(real(v)), o, true) + " in " + v.length + " days" + (missing ? ", " + missing + " missing" : ""), small(th, 10));
+    if (!o.hideValues) s += text(x0, ly + 8, fmt(sum(real(v)), o, true) + " in " + v.length + " days" + (missing ? ", " + missing + " missing" : ""), small(th, 10));
     s += text(lx - 6, ly + 8, "Less", small(th, 9, 'text-anchor="end"'));
     for (var j = 0; j < 5; j++) {
       s += '<rect x="' + r2(lx + j * (lc + 3)) + '" y="' + ly + '" width="' + lc + '" height="' + lc + '" rx="2.5" fill="' + (j ? c : th.grid) + '" fill-opacity="' + (j ? op[j - 1] : 0.7) + '"/>';
@@ -3234,7 +3268,7 @@ function treemap(o, th) {
         var share = shares ? shareOf(it.v, lay.total) : null;
         var tip = (it.group ? it.group + " \xB7 " : "") + it.name + "\n" + fmt(it.v, o) + (shares ? " (" + share + "%)" : "");
         s += '<rect x="' + r2(x) + '" y="' + r2(y) + '" width="' + r2(tw0) + '" height="' + r2(th0) + '" rx="' + r2(Math.min(4, tw0 / 2, th0 / 2)) + '" fill="' + base + '"' + (op < 1 ? ' fill-opacity="' + r2(op) + '"' : "") + anim(o, "bzc-a", Math.min(0.6, k++ * 0.03)) + ' data-tip="' + esc(tip) + '"' + ref(it.i, it.v) + "/>";
-        s += labelIn(it.name, fmt(it.v, o, true), share, x, y, tw0, th0, ink);
+        s += labelIn(it.name, o.hideValues ? null : fmt(it.v, o, true), share, x, y, tw0, th0, ink);
       });
     });
     return s;
@@ -3333,7 +3367,7 @@ function labelIn(name, value, share, x, y, w, h, ink) {
   while (nm.length > 1 && tw(nm, 13.2) > room) nm = nm.slice(0, -2) + "\u2026";
   if (tw(nm, 13.2) > room) return "";
   var s = text(x + 6, y + 15, nm, 'fill="' + ink + '" font-family="' + SANS + '" font-size="12" font-weight="600"');
-  if (h >= 36) {
+  if (h >= 36 && value !== null) {
     var both = share === null ? value : value + " \xB7 " + share + "%", one = share === null ? value : share + "%";
     var line2 = tw(both, 11, true) <= room ? both : tw(one, 11, true) <= room ? one : "";
     if (line2) s += text(x + 6, y + 30, line2, 'fill="' + ink + '" fill-opacity=".85" font-family="' + MONO + '" font-size="11"');

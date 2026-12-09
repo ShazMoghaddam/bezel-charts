@@ -36,7 +36,7 @@ export default function treemap(o, th) {
         s += '<rect x="' + r2(x) + '" y="' + r2(y) + '" width="' + r2(tw0) + '" height="' + r2(th0) + '" rx="' + r2(Math.min(4, tw0 / 2, th0 / 2)) +
           '" fill="' + base + '"' + (op < 1 ? ' fill-opacity="' + r2(op) + '"' : '') + anim(o, 'bzc-a', Math.min(0.6, k++ * 0.03)) +
           ' data-tip="' + esc(tip) + '"' + ref(it.i, it.v) + '/>';
-        s += labelIn(it.name, fmt(it.v, o, true), share, x, y, tw0, th0, ink);
+        s += labelIn(it.name, o.hideValues ? null : fmt(it.v, o, true), share, x, y, tw0, th0, ink);
       });
     });
     return s;
@@ -119,7 +119,8 @@ export function squarify(vals, x, y, w, h) {
 
 /**
  * A tile's name and its value and share, top left, when they fit. The name is shortened to fit; the second line is
- * the value and share, or just the share, or left out. With no share (null), the second line is just the value.
+ * the value and share, or just the share, or left out. With no share (null), the second line is just the value. With no
+ * value (null, for hide-values), there is no second line.
  */
 function labelIn(name, value, share, x, y, w, h, ink) {
   if (w < 36 || h < 20) return '';
@@ -128,7 +129,7 @@ function labelIn(name, value, share, x, y, w, h, ink) {
   while (nm.length > 1 && tw(nm, 13.2) > room) nm = nm.slice(0, -2) + '…';
   if (tw(nm, 13.2) > room) return '';
   var s = text(x + 6, y + 15, nm, 'fill="' + ink + '" font-family="' + SANS + '" font-size="12" font-weight="600"');
-  if (h >= 36) {
+  if (h >= 36 && value !== null) {
     var both = share === null ? value : value + ' · ' + share + '%', one = share === null ? value : share + '%';
     var line = tw(both, 11, true) <= room ? both : tw(one, 11, true) <= room ? one : '';
     if (line) s += text(x + 6, y + 30, line, 'fill="' + ink + '" fill-opacity=".85" font-family="' + MONO + '" font-size="11"');

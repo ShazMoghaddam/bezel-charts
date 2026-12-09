@@ -68,14 +68,14 @@ export default function donut(o, th) {
         '" transform="rotate(-90 ' + r2(cx) + ' ' + r2(cy) + ')"' + anim(o, 'bzc-a', i * 0.08) + '/>';
       start += len;
     });
-    s += centre(o, th, cx, cy, size, sw, total);
+    if (!o.hideValues) s += centre(o, th, cx, cy, size, sw, total);
     var lx = x0 + size + 22, rowH = Math.min(24, h / v.length), ly = cy - rowH * v.length / 2;
     v.forEach(function (n, i) {
       var y = ly + i * rowH + rowH / 2, pct = Math.round(n / total * 100);
       var tip = (labels[i] || '#' + (i + 1)) + ': ' + fmt(n, o) + ' (' + pct + '%)';
       s += '<circle cx="' + r2(lx + 4) + '" cy="' + r2(y) + '" r="4" fill="' + pal[i % pal.length] + '"/>' +
         text(lx + 14, y + 4, trunc(labels[i] || '#' + (i + 1), Math.floor((x0 + w - lx - 50) / 6.7)), 'fill="' + th.fg + '" font-family="' + SANS + '" font-size="12"') +
-        text(x0 + w, y + 4, pct + '%', 'text-anchor="end" fill="' + th.muted + '" font-family="' + MONO + '" font-size="11" font-weight="600"') +
+        (o.hideValues ? '' : text(x0 + w, y + 4, pct + '%', 'text-anchor="end" fill="' + th.muted + '" font-family="' + MONO + '" font-size="11" font-weight="600"')) +
         hit(lx, y - rowH / 2, x0 + w - lx, rowH, tip, i, n);
     });
     start = 0;

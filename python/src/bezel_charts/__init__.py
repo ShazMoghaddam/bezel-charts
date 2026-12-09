@@ -27,7 +27,7 @@ from ._spec import to_spec as _to_spec
 from ._render import render as _render
 from ._render import to_svg as _to_svg
 from ._tile import THEMES as themes
-from ._util import Opts, fmt, lst, series
+from ._util import Opts, bool_, fmt, lst, series
 from ._util import fmtv as _fmtv
 from .charts import TYPES
 from .charts.waterfall import walk as _walk
@@ -93,6 +93,9 @@ class Chart:
         m = re.search(r'aria-label="([^"]*)"', self.svg)
         out = html.unescape(m.group(1)) if m else f"{self.type} chart"
         o = Opts({_camel(k): v for k, v in self.options.items()})
+        # With hide-values the alt text is the chart's neutral name only, like its title.
+        if bool_(o.hideValues):
+            return out
         S = series(o.values) if self.type in ("spark", "line", "area", "bars", "donut", "progress", "bullet") else []
         if len(S) == 1:
             labels = lst(o.labels)

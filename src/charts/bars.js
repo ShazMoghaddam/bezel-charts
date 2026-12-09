@@ -74,14 +74,15 @@ export default function bars(o, th) {
     if (horiz) {
       var labW = labels.length ? Math.min(w * 0.4, Math.max.apply(null, labels.map(function (l) { return tw(l, 12); })) + 10) : 0;
       var vals = stacked ? [totals.map(function (x) { return fmt(x, o); })] : S.map(function (s) { return s.map(function (x) { return fmt(x, o); }); });
-      var valW = Math.max.apply(null, [].concat.apply([], vals).map(function (t) { return tw(t, thin ? 10 : 11, true); })) + 10;
+      // With hide-values the numbers beside the bars go, and the bars take their room.
+      var valW = o.hideValues ? 4 : Math.max.apply(null, [].concat.apply([], vals).map(function (t) { return tw(t, thin ? 10 : 11, true); })) + 10;
       var bx = x0 + labW, bw = w - labW - valW, span = Math.max(hi, 0) || 1;
       for (var i = 0; i < n; i++) {
         var ry = top0 + i * rowH;
         if (labels[i] != null) s += text(x0, ry + (rowH - 6) / 2 + 4, trunc(labels[i], Math.floor(labW / 6.7)), 'fill="' + th.fg + '" font-family="' + SANS + '" font-size="12"');
         if (stacked) {
           s += stackRow(i, bx, ry + 5, bw, span);
-          s += text(x0 + w, ry + 5 + subH / 2 + 3.8, vals[0][i], 'text-anchor="end" fill="' + th.fg + '" font-family="' + MONO + '" font-size="11" font-weight="600"');
+          if (!o.hideValues) s += text(x0 + w, ry + 5 + subH / 2 + 3.8, vals[0][i], 'text-anchor="end" fill="' + th.fg + '" font-family="' + MONO + '" font-size="11" font-weight="600"');
         } else {
           S.forEach(function (ser, j) {
             if (i >= ser.length) return;
@@ -91,7 +92,7 @@ export default function bars(o, th) {
               s += '<rect x="' + r2(bx) + '" y="' + r2(by) + '" width="' + r2(Math.max(subH, len)) + '" height="' + subH + '" rx="' + subH / 2 + '" fill="' + colourOf(j, i) +
                 '" fill-opacity="' + opac(val) + '"' + anim(o, 'bzc-gx', i * 0.06 + j * 0.03) + '/>';
             }
-            s += text(x0 + w, by + subH / 2 + 3.8, vals[j][i], 'text-anchor="end" fill="' + th.fg + '" font-family="' + MONO + '" font-size="' + (grouped ? 10 : 11) + '" font-weight="600"');
+            if (!o.hideValues) s += text(x0 + w, by + subH / 2 + 3.8, vals[j][i], 'text-anchor="end" fill="' + th.fg + '" font-family="' + MONO + '" font-size="' + (grouped ? 10 : 11) + '" font-weight="600"');
           });
         }
         s += hit(x0, ry, w, rowH - 6, tipOf(i), i, at(S, i));

@@ -79,7 +79,8 @@ def tile(o, th, h, draw, meta=None) -> str:
         )
     elif has(o.background):
         bg = '<rect width="' + N(W) + '" height="' + N(H) + '" rx="' + N(Rc) + '" fill="' + to_string(o.background) + '"/>'
-    label = (to_string(o.heading) + ": " if has(o.heading) else "") + ((meta and meta.get("summary")) or "chart")
+    # With hide-values the name says what the chart is, never what it shows, such as "Pets: bar chart".
+    label = (to_string(o.heading) + ": " if has(o.heading) else "") + (o.kind if o.hideValues else (meta and meta.get("summary")) or "chart")
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + N(W) + " " + N(H) + '" width="' + N(W)
         + '" height="' + N(H) + '" role="img" aria-label="' + esc(label) + '"><title>' + esc(label) + "</title>"

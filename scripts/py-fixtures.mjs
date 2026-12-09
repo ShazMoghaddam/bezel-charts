@@ -381,6 +381,7 @@ const GAPS = {
 };
 for (const [type, cases] of Object.entries(GAPS)) CASES[type].push(...cases);
 
+
 // fill (1.12.0): shading under the first line, every line or none.
 CASES.line.push(
   { values: '1,3,2|2,2,4', series: 'A,B', fill: 'none' },
@@ -496,6 +497,25 @@ CASES.matrix = [
   { values: '1,2|3,4', labels: ',b', rows: ',second' },
   { values: 'null,null|null' },
 ];
+
+// hide-values (1.16.0): every chart again with its numbers taken out. The second case of each type, which shows
+// values in most of them, plus a few that test what is left behind.
+for (const [type, cases] of Object.entries(CASES)) {
+  const base = cases[1] || cases[0];
+  cases.push({ ...base, 'hide-values': '' }, { ...base, 'hide-values': 'false' });
+}
+CASES.bars.push(
+  { values: '7,12,4,9', labels: 'Cats,Dogs,Fish,Birds', heading: 'Pets', 'show-values': '', stat: 'total', axis: '', 'hide-values': '' },
+  { values: '40,72,55', labels: 'a,b,c', horizontal: '', 'hide-values': '' },
+  { values: '4,7|3,9', series: 'A,B', horizontal: '', stacked: '', 'hide-values': '' },
+);
+CASES.donut.push({ values: '5,3,2', labels: 'Red,Blue,Green', heading: 'Votes', 'center-label': 'Votes', 'hide-values': '' });
+CASES.ring.push({ values: '64', labels: 'Done', 'hide-values': '' }, { values: '64,30', labels: 'A,B', 'hide-values': '' });
+CASES.treemap.push({ values: '31,22,18,9', labels: 'A,B,C,D', groups: 'X,X,Y,Y', height: 220, 'hide-values': '' });
+CASES.histogram.push({ values: '1,2,2,3,3,3,4,4,5,9', mark: 'mean,median', 'hide-values': '' });
+CASES.scatter.push({ x: '1,2,3,4,5', y: '2,4,5,4,6', trend: '', 'hide-values': '' });
+CASES.progress.push({ values: '3,5', labels: 'A,B', max: 10, 'hide-values': '' });
+CASES.matrix.push({ values: '1,2|3,4', labels: 'a,b', rows: 'x,y', 'show-values': '', 'hide-values': '' });
 
 for (const [type, cases] of Object.entries(CASES)) {
   const rows = cases.map((options) => ({

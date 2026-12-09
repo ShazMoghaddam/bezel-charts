@@ -81,7 +81,7 @@ export default function histogram(o, th) {
     S.forEach(function (ser, j) {
       marks.forEach(function (m) {
         var v = m === 'mean' ? mean(ser) : median(ser);
-        lines.push({ x: px + (v - lo) / span * pw, c: multi ? pal[j % pal.length] : th.fg, t: (multi ? nameOf(j) + ' ' : '') + m + ' ' + fmt(v, o) });
+        lines.push({ x: px + (v - lo) / span * pw, c: multi ? pal[j % pal.length] : th.fg, t: (multi ? nameOf(j) + ' ' : '') + m + (o.hideValues ? '' : ' ' + fmt(v, o)) });
       });
     });
     if (lines.length) {

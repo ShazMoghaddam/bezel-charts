@@ -87,7 +87,7 @@ def heatmap(o, th) -> str:
         ly = gy + 7 * pitch + 14
         lc = 10
         lx = x0 + w - 5 * (lc + 3) - 30
-        s += text(x0, ly + 8, fmt(total(real(v)), o, True) + " in " + str(len(v)) + " days" + (", " + str(missing) + " missing" if missing else ""), small(th, 10))
+        s += "" if o.hideValues else text(x0, ly + 8, fmt(total(real(v)), o, True) + " in " + str(len(v)) + " days" + (", " + str(missing) + " missing" if missing else ""), small(th, 10))
         s += text(lx - 6, ly + 8, "Less", small(th, 9, 'text-anchor="end"'))
         for j in range(5):
             s += (
