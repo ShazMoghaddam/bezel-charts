@@ -1,5 +1,5 @@
-import { newId, r2, num, has, list, series, tw, trunc, bool, fmt, fmtv, ok, real, gapNote, gapMark, text, small, hit, anim, palette, emptyState, goalLine, goalText, statOf, SANS, MONO, at, parseNotes } from '../core/util.js';
-import { legend, seriesTable, styleOf, pattern, PATTERNS } from '../core/series.js';
+import { newId, r2, num, has, list, series, tw, trunc, bool, fmt, fmtv, ok, real, gapNote, gapMark, text, small, hit, anim, palette, emptyState, goalLine, goalText, statOf, SANS, MONO, at, parseNotes, axisShort } from '../core/util.js';
+import { legend, seriesTable, styleOf, pattern, PATTERNS, niceScale, axisWidth } from '../core/series.js';
 import { tile, dims } from '../core/tile.js';
 import { noteLayout, noteMarks } from '../core/notes.js';
 
@@ -9,6 +9,7 @@ var ANGLE = 40, ANGLE_MAX_CHARS = 24;
 /**
  * Bars, vertical or horizontal. Separate several series with "|" in values to get grouped bars:
  * values="4,9,6|3,7,8" series="2026,2025". Add `stacked` to pile the series into one bar instead.
+ * Upright bars take `axis` for a value axis with gridlines up the left, styled like the line chart's.
  */
 export default function bars(o, th) {
   var S = series(o.values), names = list(o.series), labels = list(o.labels), pal = palette(o, th);
@@ -118,6 +119,15 @@ export default function bars(o, th) {
       return out;
     }
 
+    // The value axis runs from one round number to another, so its top line sits at or above the tallest bar.
+    var ticks = null, tickText = [], axisW = 0;
+    if (bool(o.axis)) {
+      var sc = niceScale(lo, hi, 4), sh;
+      lo = sc.lo; hi = sc.hi; ticks = sc.ticks; sh = axisShort(ticks);
+      tickText = ticks.map(function (t) { return fmt(t, o, sh); });
+      axisW = axisWidth(tickText);
+      x0 += axisW; w -= axisW;
+    }
     // Labels that won't fit side by side either take turns (the default) or lean over so every one shows.
     var labMax = labels.length ? Math.max.apply(null, labels.map(function (l) { return tw(l, 10, true); })) : 0;
     var every = labels.length ? Math.max(1, Math.ceil(n * (labMax + 8) / w)) : 1;
@@ -127,7 +137,8 @@ export default function bars(o, th) {
       // Room on the left for the first labels, which lean past the start of the chart.
       var slot0 = w / n, lead = 0;
       labels.forEach(function (l, c) { lead = Math.max(lead, Math.cos(rad) * tw(labText(l), 10, true) + 4 - (c + 0.5) * slot0); });
-      lead = Math.min(lead, w * 0.25);
+      // The axis numbers sit above the labels, so its strip is room the leaning labels can use too.
+      lead = Math.min(Math.max(0, lead - axisW), w * 0.25);
       x0 += lead; w -= lead; every = 1;
     }
     var negLab = bool(o.showValues) && lo < 0 ? 14 : 0;
@@ -144,7 +155,16 @@ export default function bars(o, th) {
     if (labels.length) boxes.push([x0, py + ph + negLab + 4, w, h - (py + ph + negLab + 4 - y0)]);
     var valueBox = function (cx, ty, str, size) { var vw = tw(str, size, true); boxes.push([cx - vw / 2, ty - 9, vw, 12]); };
     if (nl.rows) s += noteMarks(th, nl, top0, py + ph);
-    s += '<line x1="' + x0 + '" x2="' + (x0 + w) + '" y1="' + r2(Y0) + '" y2="' + r2(Y0) + '" stroke="' + th.grid + '"/>';
+    if (ticks) {
+      // Gridlines are dashed except at zero, where the bars stand, as on the line chart.
+      ticks.forEach(function (t, i) {
+        var ty = Y(t);
+        s += '<line x1="' + r2(x0) + '" x2="' + r2(x0 + w) + '" y1="' + r2(ty) + '" y2="' + r2(ty) + '" stroke="' + th.grid + '"' + (t === 0 ? '' : ' stroke-dasharray="2 4"') + '/>' +
+          text(x0 - 8, ty + 3.5, tickText[i], small(th, 10, 'text-anchor="end"'));
+      });
+    } else {
+      s += '<line x1="' + x0 + '" x2="' + (x0 + w) + '" y1="' + r2(Y0) + '" y2="' + r2(Y0) + '" stroke="' + th.grid + '"/>';
+    }
     for (var c = 0; c < n; c++) {
       var gx0 = x0 + c * slot + (slot - groupW) / 2;
       if (stacked) {

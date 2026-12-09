@@ -621,3 +621,9 @@ def test_bullet_targets_from_a_column_a_list_or_one_number():
     one = bc.bullet([70, 90], target=80)
     assert ids(one.svg) == ids(bc.to_svg("bullet", values="70,90", targets="80"))
     assert "1 of 2 measures at or above target" in one.svg
+
+
+def test_bars_axis_from_python():
+    with_axis = bc.bars([7, 12, 4], labels=["Mon", "Tue", "Wed"], axis=True).svg
+    assert texts(with_axis)[:4] == ["0", "5", "10", "15"]
+    assert 'stroke-dasharray="2 4"' not in bc.bars([7, 12, 4], labels=["Mon", "Tue", "Wed"]).svg

@@ -521,7 +521,8 @@ var ATTRIBUTES = [
   "band-color",
   "rows",
   "levels",
-  "share"
+  "share",
+  "axis"
 ];
 var HOST_CSS = `:host{display:block;position:relative;max-width:100%}:host([hidden]){display:none}svg{display:block;max-width:100%;height:auto;overflow:visible}.tip{position:absolute;left:0;top:0;pointer-events:none;background:#0b0b10;color:#f2f1f7;font:600 12px/1.5 ${MONO};padding:7px 10px;border-radius:10px;white-space:pre;opacity:0;transform:translate(-50%,calc(-100% - 12px));transition:opacity .12s;z-index:3;border:1px solid #2a2935;box-shadow:0 8px 24px rgba(0,0,0,.35)}.tip.on{opacity:1}.c{outline:none}:host([clickable]) .bzc-hit{cursor:pointer}.c:focus-visible{outline:2px solid #fff;outline-offset:3px;box-shadow:0 0 0 7px #000}.k{stroke:currentColor;stroke-width:2;stroke-opacity:1}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}@media (forced-colors:active){.c:focus-visible{outline-color:Highlight}}`;
 var STEPS = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
@@ -1638,6 +1639,20 @@ function bars(o, th) {
       });
       return out;
     }
+    var ticks = null, tickText = [], axisW = 0;
+    if (bool(o.axis)) {
+      var sc = niceScale(lo, hi, 4), sh;
+      lo = sc.lo;
+      hi = sc.hi;
+      ticks = sc.ticks;
+      sh = axisShort(ticks);
+      tickText = ticks.map(function(t2) {
+        return fmt(t2, o, sh);
+      });
+      axisW = axisWidth(tickText);
+      x0 += axisW;
+      w -= axisW;
+    }
     var labMax = labels.length ? Math.max.apply(null, labels.map(function(l) {
       return tw(l, 10, true);
     })) : 0;
@@ -1651,7 +1666,7 @@ function bars(o, th) {
       labels.forEach(function(l, c2) {
         lead = Math.max(lead, Math.cos(rad) * tw(labText(l), 10, true) + 4 - (c2 + 0.5) * slot0);
       });
-      lead = Math.min(lead, w * 0.25);
+      lead = Math.min(Math.max(0, lead - axisW), w * 0.25);
       x0 += lead;
       w -= lead;
       every = 1;
@@ -1675,7 +1690,14 @@ function bars(o, th) {
       boxes.push([cx - vw / 2, ty - 9, vw, 12]);
     };
     if (nl.rows) s += noteMarks(th, nl, top0, py + ph);
-    s += '<line x1="' + x0 + '" x2="' + (x0 + w) + '" y1="' + r2(Y0) + '" y2="' + r2(Y0) + '" stroke="' + th.grid + '"/>';
+    if (ticks) {
+      ticks.forEach(function(t2, i2) {
+        var ty = Y(t2);
+        s += '<line x1="' + r2(x0) + '" x2="' + r2(x0 + w) + '" y1="' + r2(ty) + '" y2="' + r2(ty) + '" stroke="' + th.grid + '"' + (t2 === 0 ? "" : ' stroke-dasharray="2 4"') + "/>" + text(x0 - 8, ty + 3.5, tickText[i2], small(th, 10, 'text-anchor="end"'));
+      });
+    } else {
+      s += '<line x1="' + x0 + '" x2="' + (x0 + w) + '" y1="' + r2(Y0) + '" y2="' + r2(Y0) + '" stroke="' + th.grid + '"/>';
+    }
     for (var c = 0; c < n; c++) {
       var gx0 = x0 + c * slot + (slot - groupW) / 2;
       if (stacked) {

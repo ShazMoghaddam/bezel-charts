@@ -215,6 +215,15 @@ export const CASES = {
     // Stable ids, worked out from the chart or named with id (1.11.0).
     { values: '4,9,6|3,7,8', series: 'A,B', patterns: 'dots,stripes', id: 'oldest trees' },
     { values: '4,9,6|3,7,8', series: 'A,B', patterns: 'dots,stripes', id: '2026' },
+    // A value axis on upright bars (1.16.0).
+    { values: '7,12,4,9', labels: 'Mon,Tue,Wed,Thu', axis: '', heading: 'Pets' },
+    { values: '4,-3,6|2,5,-1', series: 'A,B', labels: 'x,y,z', axis: '', goal: 5, 'show-values': '' },
+    { values: '12000,25000,18000', labels: 'Q1,Q2,Q3', axis: '', prefix: '£' },
+    { values: '4,9,6|3,7,8', series: 'X,Y', labels: 'a,b,c', stacked: '', axis: '', theme: 'light' },
+    { values: '0,0,0', axis: '' },
+    { values: '0.2,0.35,0.15', axis: '', suffix: '%', decimals: 2, notes: '1:Peak' },
+    { values: long.slice(0, 30), labels: long.slice(0, 30).map((_, i) => `Category number ${i + 1}`), 'angle-labels': '', axis: '' },
+    { values: '40,72,55', labels: 'a,b,c', horizontal: '', axis: '' },
   ],
   scatter: [
     {},
