@@ -1,6 +1,7 @@
 /** The axis frame line and area charts share: dates, fixed ranges and log scales included. Other charts don't load it. */
 import { newId, r2, clamp, has, tw, text, small, hit, goalLine, at, axisShort } from './util.js';
 import { niceScale, legend } from './series.js';
+import { stepScale } from './steps.js';
 import { noteLayout, noteMarks } from './notes.js';
 import { dateTicks } from './time.js';
 
@@ -10,6 +11,7 @@ import { dateTicks } from './time.js';
  * range), zero (keep zero on the axis), labels, notes and tick (formats an axis number). Optionally, dates (a UTC time
  * per point, spacing points in time), min and max (fixing the value axis, NaN when not set) and log (with posLo and
  * posHi, the data's smallest and largest positive values).
+ * The step option sets the gap between axis numbers (not on a log scale).
  * Returns the SVG so far, the scales X(i) and Y(v), the plot box (px, pw, top, ph), and clip: an attribute that keeps
  * series inside the plot when min or max is set, or ''.
  */
@@ -27,8 +29,8 @@ export function xyFrame(o, th, c, x0, y0, w, h) {
   var hasMin = isFinite(c.min), hasMax = isFinite(c.max);
   if (hasMin && hasMax && c.min >= c.max) hasMin = hasMax = false;
   var sc = c.log ? logScale(hasMin && c.min > 0 ? c.min : c.posLo, hasMax && c.max > 0 ? c.max : c.posHi)
-    : hasMin || hasMax ? fixedScale(hasMin ? c.min : mn, hasMax ? c.max : mx, hasMin, hasMax)
-    : niceScale(mn, mx, 4);
+    : hasMin || hasMax ? fixedScale(hasMin ? c.min : mn, hasMax ? c.max : mx, hasMin, hasMax, o.step)
+    : has(o.step) && stepScale(mn, mx, o.step) || niceScale(mn, mx, 4);
   var sh = axisShort(sc.ticks), tl = sc.ticks.map(function (t) { return c.tick(t, sh); });
   var axisW = Math.max.apply(null, tl.map(function (t) { return tw(t, 10, true); })) + 10;
   var bottom = labels.length || T ? 20 : 4;
@@ -72,10 +74,10 @@ export function xyFrame(o, th, c, x0, y0, w, h) {
 
 /**
  * A scale from lo to hi where min, max or both are fixed. Gridlines fall on the round steps inside the range, and a
- * fixed end gets its own line too unless a round one sits close by.
+ * fixed end gets its own line too unless a round one sits close by. A step you set picks the round steps.
  */
-function fixedScale(lo, hi, hasMin, hasMax) {
-  var nice = niceScale(lo, hi, 4), a = hasMin ? lo : nice.lo, b = hasMax ? hi : nice.hi, step = nice.ticks[1] - nice.ticks[0];
+function fixedScale(lo, hi, hasMin, hasMax, step) {
+  var nice = has(step) && stepScale(lo, hi, step) || niceScale(lo, hi, 4), a = hasMin ? lo : nice.lo, b = hasMax ? hi : nice.hi, step = nice.ticks[1] - nice.ticks[0];
   var ticks = nice.ticks.filter(function (t) { return t >= a - step * 1e-9 && t <= b + step * 1e-9; });
   if (hasMin && (!ticks.length || ticks[0] - a > step * 0.4)) ticks.unshift(a);
   if (hasMax && (!ticks.length || b - ticks[ticks.length - 1] > step * 0.4)) ticks.push(b);

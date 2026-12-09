@@ -522,7 +522,8 @@ var ATTRIBUTES = [
   "rows",
   "levels",
   "share",
-  "axis"
+  "axis",
+  "step"
 ];
 var HOST_CSS = `:host{display:block;position:relative;max-width:100%}:host([hidden]){display:none}svg{display:block;max-width:100%;height:auto;overflow:visible}.tip{position:absolute;left:0;top:0;pointer-events:none;background:#0b0b10;color:#f2f1f7;font:600 12px/1.5 ${MONO};padding:7px 10px;border-radius:10px;white-space:pre;opacity:0;transform:translate(-50%,calc(-100% - 12px));transition:opacity .12s;z-index:3;border:1px solid #2a2935;box-shadow:0 8px 24px rgba(0,0,0,.35)}.tip.on{opacity:1}.c{outline:none}:host([clickable]) .bzc-hit{cursor:pointer}.c:focus-visible{outline:2px solid #fff;outline-offset:3px;box-shadow:0 0 0 7px #000}.k{stroke:currentColor;stroke-width:2;stroke-opacity:1}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}@media (forced-colors:active){.c:focus-visible{outline-color:Highlight}}`;
 var STEPS = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
@@ -884,6 +885,31 @@ function seriesTable(o, total2) {
   return { head: ["Label"].concat(head, total2 ? ["Total"] : []), rows };
 }
 
+// src/core/steps.js
+var MAX_STEPS = 20;
+var warned = {};
+function warnOnce(msg) {
+  if (warned[msg] || typeof console === "undefined") return;
+  warned[msg] = true;
+  console.warn("bezel-charts: " + msg);
+}
+function stepScale(lo, hi, step) {
+  var st = +step;
+  if (!(st > 0) || !isFinite(st)) {
+    warnOnce('step="' + step + '" is not a positive number, so the axis picks its own steps.');
+    return null;
+  }
+  var a = Math.floor(lo / st + 1e-9) * st, b = Math.ceil(hi / st - 1e-9) * st;
+  if (b <= a) b = a + st;
+  var count = Math.round((b - a) / st), ticks = [];
+  if (count > MAX_STEPS) {
+    warnOnce('step="' + step + '" would draw ' + (count + 1) + " gridlines, more than " + (MAX_STEPS + 1) + ", so the axis picks its own steps.");
+    return null;
+  }
+  for (var i = 0; i <= count; i++) ticks.push(+(a + i * st).toFixed(10));
+  return { lo: ticks[0], hi: ticks[count], ticks };
+}
+
 // src/core/time.js
 var HOUR = 36e5;
 var DAY = 864e5;
@@ -1016,7 +1042,7 @@ function xyFrame(o, th, c, x0, y0, w, h) {
   }
   var hasMin = isFinite(c.min), hasMax = isFinite(c.max);
   if (hasMin && hasMax && c.min >= c.max) hasMin = hasMax = false;
-  var sc = c.log ? logScale(hasMin && c.min > 0 ? c.min : c.posLo, hasMax && c.max > 0 ? c.max : c.posHi) : hasMin || hasMax ? fixedScale(hasMin ? c.min : mn, hasMax ? c.max : mx, hasMin, hasMax) : niceScale(mn, mx, 4);
+  var sc = c.log ? logScale(hasMin && c.min > 0 ? c.min : c.posLo, hasMax && c.max > 0 ? c.max : c.posHi) : hasMin || hasMax ? fixedScale(hasMin ? c.min : mn, hasMax ? c.max : mx, hasMin, hasMax, o.step) : has(o.step) && stepScale(mn, mx, o.step) || niceScale(mn, mx, 4);
   var sh = axisShort(sc.ticks), tl = sc.ticks.map(function(t) {
     return c.tick(t, sh);
   });
@@ -1067,8 +1093,8 @@ function xyFrame(o, th, c, x0, y0, w, h) {
   }, px, pw), top, top + ph);
   return { svg: s, X, Y, px, pw, top, ph, clip, uneven: !!T };
 }
-function fixedScale(lo, hi, hasMin, hasMax) {
-  var nice = niceScale(lo, hi, 4), a = hasMin ? lo : nice.lo, b = hasMax ? hi : nice.hi, step = nice.ticks[1] - nice.ticks[0];
+function fixedScale(lo, hi, hasMin, hasMax, step) {
+  var nice = has(step) && stepScale(lo, hi, step) || niceScale(lo, hi, 4), a = hasMin ? lo : nice.lo, b = hasMax ? hi : nice.hi, step = nice.ticks[1] - nice.ticks[0];
   var ticks = nice.ticks.filter(function(t) {
     return t >= a - step * 1e-9 && t <= b + step * 1e-9;
   });
@@ -1640,8 +1666,8 @@ function bars(o, th) {
       return out;
     }
     var ticks = null, tickText = [], axisW = 0;
-    if (bool(o.axis)) {
-      var sc = niceScale(lo, hi, 4), sh;
+    if (bool(o.axis) || has(o.step)) {
+      var sc = has(o.step) && stepScale(lo, hi, o.step) || niceScale(lo, hi, 4), sh;
       lo = sc.lo;
       hi = sc.hi;
       ticks = sc.ticks;

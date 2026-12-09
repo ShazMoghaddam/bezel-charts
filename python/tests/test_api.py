@@ -627,3 +627,16 @@ def test_bars_axis_from_python():
     with_axis = bc.bars([7, 12, 4], labels=["Mon", "Tue", "Wed"], axis=True).svg
     assert texts(with_axis)[:4] == ["0", "5", "10", "15"]
     assert 'stroke-dasharray="2 4"' not in bc.bars([7, 12, 4], labels=["Mon", "Tue", "Wed"]).svg
+
+
+def test_step_from_python():
+    assert texts(bc.bars([3, 23, 11], step=5).svg)[:6] == ["0", "5", "10", "15", "20", "25"]
+    assert texts(bc.line([12, 18, 15], zero=True, step=5).svg)[:5] == ["0", "5", "10", "15", "20"]
+
+
+def test_an_unusable_step_warns_and_falls_back():
+    auto = bc.bars([1, 500], axis=True).svg
+    with pytest.warns(UserWarning, match=r'step="1" would draw 501 gridlines, more than 21'):
+        assert bc.bars([1, 500], step=1).svg == auto
+    with pytest.warns(UserWarning, match=r'step="-2" is not a positive number'):
+        bc.line([3, 8], step=-2)

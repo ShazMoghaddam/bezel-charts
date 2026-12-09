@@ -7,7 +7,7 @@ import math
 from .._notes import note_layout, note_marks
 from .._tile import dims, tile
 from .._util import (
-    at, axis_short, nice_scale, MONO, PATTERNS, SANS, N, R, anim, bool_, empty_state, fmt, fmtv, gap_note, goal_line, ok, real, goal_text, has, hit, jmax, jmin, legend, lst, new_id, parse_notes,
+    at, axis_short, nice_scale, step_scale, MONO, PATTERNS, SANS, N, R, anim, bool_, empty_state, fmt, fmtv, gap_note, goal_line, ok, real, goal_text, has, hit, jmax, jmin, legend, lst, new_id, parse_notes,
     num, palette, pattern, series, small, stat_of, style_of, text, to_number, to_string, trunc, truthy, tw,
 )
 
@@ -200,8 +200,8 @@ def bars(o, th) -> str:
         ticks = None
         tick_text = []
         axis_w = 0
-        if bool_(o.axis):
-            sc = nice_scale(lo, hi, 4)
+        if bool_(o.axis) or has(o.step):
+            sc = (step_scale(lo, hi, o.step) if has(o.step) else None) or nice_scale(lo, hi, 4)
             lo = sc.lo
             hi = sc.hi
             ticks = sc.ticks

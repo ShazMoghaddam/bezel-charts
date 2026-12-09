@@ -7,7 +7,7 @@ import math
 from ._notes import note_layout, note_marks
 from ._time import date_ticks
 from ._util import (
-    axis_short, at, DASHES, N, R, anim, clamp, goal_line, has, hit, jmax, jmin, legend, marker, new_id, nice_scale, small, text,
+    axis_short, at, DASHES, N, R, anim, clamp, goal_line, has, hit, jmax, jmin, legend, marker, new_id, nice_scale, small, step_scale, text,
     to_number, tw,
 )
 
@@ -25,9 +25,9 @@ class _Scale:
         self.lo, self.hi, self.ticks, self.log, self.a, self.b = lo, hi, ticks, log, a, b
 
 
-def fixed_scale(lo, hi, has_min, has_max):
+def fixed_scale(lo, hi, has_min, has_max, step=None):
     """A scale from lo to hi where min, max or both are fixed. See fixedScale in JavaScript."""
-    nice = nice_scale(lo, hi, 4)
+    nice = (step_scale(lo, hi, step) if has(step) else None) or nice_scale(lo, hi, 4)
     a = lo if has_min else nice.lo
     b = hi if has_max else nice.hi
     step = nice.ticks[1] - nice.ticks[0]
@@ -80,9 +80,9 @@ def xy_frame(o, th, c, x0, y0, w, h) -> Frame:
     if c.get("log"):
         sc = log_scale(cmin if has_min and cmin > 0 else c["posLo"], cmax if has_max and cmax > 0 else c["posHi"])
     elif has_min or has_max:
-        sc = fixed_scale(cmin if has_min else mn, cmax if has_max else mx, has_min, has_max)
+        sc = fixed_scale(cmin if has_min else mn, cmax if has_max else mx, has_min, has_max, o.step)
     else:
-        sc = nice_scale(mn, mx, 4)
+        sc = (step_scale(mn, mx, o.step) if has(o.step) else None) or nice_scale(mn, mx, 4)
     sh = axis_short(sc.ticks)
     tl = [c["tick"](t, sh) for t in sc.ticks]
     axis_w = jmax(*[tw(t, 10, True) for t in tl]) + 10

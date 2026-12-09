@@ -1,5 +1,6 @@
 import { newId, r2, num, has, list, series, tw, trunc, bool, fmt, fmtv, ok, real, gapNote, gapMark, text, small, hit, anim, palette, emptyState, goalLine, goalText, statOf, SANS, MONO, at, parseNotes, axisShort } from '../core/util.js';
 import { legend, seriesTable, styleOf, pattern, PATTERNS, niceScale, axisWidth } from '../core/series.js';
+import { stepScale } from '../core/steps.js';
 import { tile, dims } from '../core/tile.js';
 import { noteLayout, noteMarks } from '../core/notes.js';
 
@@ -9,7 +10,8 @@ var ANGLE = 40, ANGLE_MAX_CHARS = 24;
 /**
  * Bars, vertical or horizontal. Separate several series with "|" in values to get grouped bars:
  * values="4,9,6|3,7,8" series="2026,2025". Add `stacked` to pile the series into one bar instead.
- * Upright bars take `axis` for a value axis with gridlines up the left, styled like the line chart's.
+ * Upright bars take `axis` for a value axis with gridlines up the left, styled like the line chart's. `step` sets the gap
+ * between its numbers, such as step="5", and turns the axis on by itself.
  */
 export default function bars(o, th) {
   var S = series(o.values), names = list(o.series), labels = list(o.labels), pal = palette(o, th);
@@ -121,8 +123,8 @@ export default function bars(o, th) {
 
     // The value axis runs from one round number to another, so its top line sits at or above the tallest bar.
     var ticks = null, tickText = [], axisW = 0;
-    if (bool(o.axis)) {
-      var sc = niceScale(lo, hi, 4), sh;
+    if (bool(o.axis) || has(o.step)) {
+      var sc = has(o.step) && stepScale(lo, hi, o.step) || niceScale(lo, hi, 4), sh;
       lo = sc.lo; hi = sc.hi; ticks = sc.ticks; sh = axisShort(ticks);
       tickText = ticks.map(function (t) { return fmt(t, o, sh); });
       axisW = axisWidth(tickText);

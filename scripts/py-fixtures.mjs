@@ -80,6 +80,17 @@ export const CASES = {
     { values: '1,5,9', max: 7 },
     { values: '1,2', min: 5, max: 1 },
     { values: '1,10,100', log: '', min: 5, max: 500 },
+    // A step you set (1.16.0).
+    { values: '3,23,11', labels: 'a,b,c', zero: '', step: 5 },
+    { values: '0.3,0.45,0.2', step: '0.1', decimals: 1 },
+    { values: '-7,4,12', step: '2' },
+    { values: '40,90,60', min: 50, max: 80, step: 10 },
+    { values: '40,90,60', min: 45, step: 20 },
+    { values: '1,500', step: 1 },
+    { values: '3,8', step: '-2' },
+    { values: '3,8', step: 'abc' },
+    { values: '1,10,100', log: '', step: 5 },
+    { values: '1200,25000,18000', step: 5000, goal: 30000 },
   ],
   area: [
     {},
@@ -102,6 +113,9 @@ export const CASES = {
     { values: '3,4,6,5,7,8,6,9,11,10,12,13,12,14', dates: '2026-01-01,2026-01-08,2026-01-15,2026-01-22,2026-01-29,2026-02-05,2026-02-12,2026-02-19,2026-02-26,2026-03-05,2026-03-12,2026-03-19,2026-03-26,2026-04-02' },
     { values: '1,3,2|2,2,4', stacked: '', dates: '2026-01-01,2026-03-01,2026-03-02', min: -5, max: 10 },
     { values: '62,77', min: 50 },
+    // A step you set (1.16.0).
+    { values: '4,9,6|3,7,8', stacked: '', step: 2 },
+    { values: '12,18,15', step: 5, zero: '' },
   ],
   combo: [
     {},
@@ -215,7 +229,13 @@ export const CASES = {
     // Stable ids, worked out from the chart or named with id (1.11.0).
     { values: '4,9,6|3,7,8', series: 'A,B', patterns: 'dots,stripes', id: 'oldest trees' },
     { values: '4,9,6|3,7,8', series: 'A,B', patterns: 'dots,stripes', id: '2026' },
-    // A value axis on upright bars (1.16.0).
+    // A value axis on upright bars (1.16.0), and a step you set.
+    { values: '7,12,4,9', labels: 'Mon,Tue,Wed,Thu', step: 2 },
+    { values: '3,23,11', step: '5', axis: '' },
+    { values: '4,-3,6', step: 3, 'show-values': '' },
+    { values: '1,500', step: 1, axis: '' },
+    { values: '1,5', step: 0 },
+    { values: '40,72,55', labels: 'a,b,c', horizontal: '', step: 10 },
     { values: '7,12,4,9', labels: 'Mon,Tue,Wed,Thu', axis: '', heading: 'Pets' },
     { values: '4,-3,6|2,5,-1', series: 'A,B', labels: 'x,y,z', axis: '', goal: 5, 'show-values': '' },
     { values: '12000,25000,18000', labels: 'Q1,Q2,Q3', axis: '', prefix: '£' },

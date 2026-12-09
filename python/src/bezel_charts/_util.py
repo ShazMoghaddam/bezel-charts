@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 import re
+import warnings
 
 from ._js import (
     INF,
@@ -315,6 +316,33 @@ def nice_scale(mn, mx, count=4) -> Scale:
         ticks.append(to_fixed_number(t, 10))
         t += step
     return Scale(float(lo), float(hi), ticks)
+
+
+# The most steps a step you set may give an axis. More than that and the axis picks its own.
+MAX_STEPS = 20
+
+
+def step_scale(lo, hi, step):
+    """An axis that goes up in a step you set. None, with a warning, when it can't be used. See stepScale in JavaScript."""
+    st = to_number(step)
+    shown = js_str(step) if is_num(step) else str(step)
+    if not (st > 0) or not math.isfinite(st):
+        warnings.warn(f'bezel-charts: step="{shown}" is not a positive number, so the axis picks its own steps.', stacklevel=2)
+        return None
+    # The small allowance stops rounding errors, such as 0.3 / 0.1 = 2.9999..., adding a step.
+    a = math.floor(lo / st + 1e-9) * st
+    b = math.ceil(hi / st - 1e-9) * st
+    if b <= a:
+        b = a + st
+    count = js_round((b - a) / st)
+    if count > MAX_STEPS:
+        warnings.warn(
+            f'bezel-charts: step="{shown}" would draw {int(count) + 1} gridlines, more than {MAX_STEPS + 1}, so the axis picks its own steps.',
+            stacklevel=2,
+        )
+        return None
+    ticks = [to_fixed_number(a + i * st, 10) for i in range(int(count) + 1)]
+    return Scale(ticks[0], ticks[-1], ticks)
 
 
 def path_of(pts, straight) -> str:
