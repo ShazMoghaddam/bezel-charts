@@ -9,7 +9,7 @@
 [![Python](https://github.com/ShazMoghaddam/bezel-charts/actions/workflows/python.yml/badge.svg)](https://github.com/ShazMoghaddam/bezel-charts/actions/workflows/python.yml)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-D99A0E)](LICENSE)
 
-Bezel Charts is a set of free, open-source web components: eighteen chart tiles drawn in pure SVG, so they stay sharp on a phone, a 4K screen or a printed report. Build one in the Studio, paste one line of HTML into any site, or save any chart as a static SVG for a README, Notion page or slide, where JavaScript can't run.
+Bezel Charts is a set of free, open-source web components: twenty-one chart tiles drawn in pure SVG, so they stay sharp on a phone, a 4K screen or a printed report. Build one in the Studio, paste one line of HTML into any site, or save any chart as a static SVG for a README, Notion page or slide, where JavaScript can't run.
 
 ![All eighteen Bezel Charts in light and dark tiles: a sparkline, a progress bar, rings, a gauge and a donut; a line chart with a launch day note and a bars-and-line chart on two axes; a fan chart forecasting revenue under bad, middling and good scenarios with a shaded span for rate rises, and a treemap of a portfolio grouped by sector; a waterfall from revenue to profit, a bullet scorecard and bars with a target; stacked areas and a histogram with its median; a scatter plot with a trend line, box plots and grouped bars; a correlation matrix in two colours either side of 0 and a matrix of which sports were held at each Olympic Games; and an activity heatmap](https://raw.githubusercontent.com/ShazMoghaddam/bezel-charts/main/docs/bezel-charts-18.png)
 
@@ -19,8 +19,9 @@ Bezel Charts is a set of free, open-source web components: eighteen chart tiles 
 - **Yours to style.** Any colour, light and dark themes that follow the viewer's setting, rounder or squarer corners, with or without the bezel frame.
 - **Made for READMEs.** Every chart exports as a clean static SVG, so a GitHub README can show a real chart.
 - **Data science friendly.** Scatter plots with a least-squares trend line and Pearson's r, fan charts for forecasts and percentile ranges, histograms, box plots, waterfalls, treemaps, matrix heatmaps such as correlation matrices, bullet charts, grouped series, goal lines, notes and shaded spans, and missing values shown as gaps, never as 0.
+- **Made for teaching.** Value axes that go up in 2s, 5s or 10s, pictograms with a key, pie charts, and `hide-values`, which draws a chart without giving its numbers away, for quizzes and worksheets.
 - **Speaks your language.** Numbers and dates follow any locale, including Persian.
-- **Light.** About 35 kB gzipped for all eighteen charts, or 9 to 15 kB for a page that loads just one. No dependencies and no build step.
+- **Light.** About 38 kB gzipped for all twenty-one charts, or 9 to 16 kB for a page that loads just one. No dependencies and no build step.
 - **Accessible.** Tab to any chart and step through its values with the arrow keys. Screen readers hear each value and get a hidden table of the data. Dashes, shapes and patterns tell series apart without relying on colour, and animation respects reduced-motion settings.
 - **Python too.** `pip install bezel-charts` draws the same charts straight from a pandas DataFrame, for notebooks, reports and READMEs.
 
@@ -51,7 +52,7 @@ A sibling of [Bezel](https://github.com/ShazMoghaddam/bezel), the clock, calenda
 <bezel-bars heading="Commits this week" values="4,9,6,3,8,5,3" labels="M,T,W,T,F,S,S" stat="total"></bezel-bars>
 ```
 
-`@1` always loads the latest 1.x release, so you get fixes without changing anything. To pin an exact version, use `@v1.15.0` instead.
+`@1` always loads the latest 1.x release, so you get fixes without changing anything. To pin an exact version, use `@v1.16.0` instead.
 
 That's all. Charts fill the width of whatever they sit in and redraw when it changes, so they work in a sidebar, a card grid or a full-width section without extra CSS.
 
@@ -85,12 +86,12 @@ import { toSVG } from 'bezel-charts/line'; // render and toSVG work for every ch
 
 | Page | Gzipped |
 | --- | --- |
-| One sparkline, ring, donut, gauge, progress bar or calendar heatmap | 8.6 to 9.5 kB |
-| One bullet, box plot, treemap, scatter, histogram, waterfall or matrix | 10.4 to 11.6 kB |
-| One bar or bars-and-line chart | 12.8 kB |
-| One line or area chart | 14.6 to 15.4 kB |
-| A line and a bar chart | 18.8 kB |
-| Every chart: the full bundle | 34.6 kB |
+| One sparkline, ring, donut, pie, gauge, progress bar or calendar heatmap | 8.9 to 9.8 kB |
+| One bullet, pictogram, box plot, radar, scatter, treemap, histogram, waterfall or matrix | 10.8 to 11.9 kB |
+| One bar or bars-and-line chart | 13.2 to 13.9 kB |
+| One line or area chart | 15.6 to 16.4 kB |
+| A line and a bar chart | 20.0 kB |
+| Every chart: the full bundle | 38.0 kB |
 
 Once a page needs four or five different charts, load the full bundle instead. `<bezel-chart type="…">` works with whichever charts are loaded, and tells you which file to add if its type isn't one of them. The classic `iife.js` script always has every chart, because a classic script can't load the shared file.
 
@@ -171,6 +172,7 @@ One or more lines over time, with an axis, a legend and notes on key moments. Se
 | `markers`     | a shape on each point, per series: `circle`, `square`, `triangle`, `diamond`, `none`. On its own, gives each series the next shape | off |
 | `dates`       | one date per point, `2026-01-05` or `2026-01-05T14:30`: points sit where they fall in time | evenly spaced |
 | `min`, `max`  | fix the value axis; anything beyond is clipped at the edge, and the tooltip keeps the true value | from the data |
+| `step`        | the gap between axis numbers and gridlines, such as `5`. See [Steps](#steps) | automatic |
 | `log`         | boolean, a log scale: each power of ten gets the same height | off |
 
 **Dates.** With `dates`, a reading on 1 January, one on 2 January and one on 1 March sit where they fall, instead of evenly spaced. The axis picks its own step for the span and the width: hours (`14:00`), days or weeks (`5 Jan`), months (`Jan 2026`, then `Feb`, `Mar`), or years. Tooltips and the data table show the full date, and `labels`, if you give them, still name the points. Dates are read as written, with no time zone conversion.
@@ -196,6 +198,8 @@ One or more lines over time, with an axis, a legend and notes on key moments. Se
 
 From JavaScript, set `chart.data = { bands: [{ name, low, high, mid, color }] }` instead. Each band is shaded with a faint edge, and middle lines take turns at dashed, dotted and dash-dot, so bands differ by more than colour. The soft fill under the first line is off when there are bands, unless you set `fill`. Tooltips give each band's range and middle, such as "Good: 54.6 to 57.9, mid 56.2", the data table gets low, middle and high columns, and the years a line stops for its forecast aren't counted as missing.
 
+<a id="steps"></a>**Steps.** By default the axis picks round steps that give about four gridlines. `step` sets them yourself, such as `step="2"`, `step="5"` or `step="0.1"`, which suits charts people read values from, like worksheets. Both ends of the axis move out to whole steps, so values up to 23 in steps of 5 give an axis from 0 to 25, and its top line is never below the highest value. `step` works with `min` and `max`, and is ignored on a log scale. A step that isn't a positive number, or one that would draw more than 21 gridlines (such as `step="1"` for values up to 500), is ignored with a warning in the browser console, and the axis picks its own steps. 21 gridlines allows 0 to 20 in 1s.
+
 **Log scale.** `log` suits values that grow fast, like users or prices over years: 100, 1,000, 10k and 100k sit evenly apart. Zero and negative values have no place on a log scale, so the line leaves a gap there, and the tooltip and data table still show them.
 
 ### `<bezel-area>`
@@ -219,6 +223,7 @@ Filled areas over time. Several series overlap as see-through fills, or add `sta
 | `patterns`    | a fill per series, as on bars                            | off     |
 | `dates`       | one date per point, as on line charts                    | evenly spaced |
 | `max`, `min`  | fix the value axis, as on line charts; `min` only at or below zero, so areas keep their base | from the data |
+| `step`        | the gap between axis numbers and gridlines, as on line charts | automatic |
 
 The tooltip lists every series, plus the total when stacked, and each series' share in a percent stack. `show-values` writes each value, or the total above each column of a stack. Negative values stack below zero, as stacked bars do, but stacks read best when every value is positive: bands that swing between positive and negative cross over each other.
 
@@ -241,9 +246,18 @@ Bars, vertical or horizontal. Give it more than one series and you get **grouped
 | `angle-labels` | boolean, slants labels under vertical bars when they don't fit side by side, so every one shows | off |
 | `patterns`    | with several series, a fill per series: `solid`, `stripes`, `dots`, `grid`. On its own, gives each series the next pattern | off |
 | `highlight`   | `none` to stop the highest bar standing out              | on      |
+| `axis`        | boolean, upright bars get a value axis with gridlines, like the line chart's | off |
+| `step`        | the gap between axis numbers and gridlines, such as `5`. Turns the axis on by itself. See [Steps](#steps) | automatic |
 | `height`      | chart height in px (vertical bars)                       | `140`   |
 
 With a single series and several colours in `color`, each bar takes its own colour.
+
+**A value axis.** Upright bars normally show only their labels, with values in tooltips or written on the bars. `axis` adds numbers up the left and dashed gridlines, so a reader can work out each bar's value from the scale. It runs from 0 (or the lowest negative value) to a round number at or above the tallest bar, and covers stacks and the goal line too. Its numbers are written the same way as the line chart's, such as `£10k`. Horizontal bars ignore `axis` and `step`, as they already write each value beside its bar.
+
+```html
+<bezel-bars heading="Favourite pets in Year 3" values="7,12,4,9" labels="Cats,Dogs,Fish,Birds" step="2"
+  color="#7c6cff,#ff6b9a,#2ec4b6,#ffb703"></bezel-bars>
+```
 
 Stacked bars put positive parts above zero and negative parts below it. The tooltip lists every part and the total, and `show-values` writes the total at the end of each bar. Horizontal stacked bars always show the total.
 
@@ -254,6 +268,32 @@ Stacked bars put positive parts above zero and negative parts below it. The tool
 ```
 
 Without `angle-labels`, labels that don't fit take turns, so only every few are shown. With it, they lean at 40 degrees and every one shows, shortened after 24 characters. The tooltip always has the full label.
+
+### `<bezel-pictogram>`
+
+A row of icons per label, each icon standing for an amount, with a key underneath. A leftover part is a cut icon, so 7 with each icon worth 2 is three and a half icons.
+
+```html
+<bezel-pictogram heading="Favourite pets in Year 3" values="7,12,4,9" labels="Cats,Dogs,Fish,Birds"
+  per="2" key-label="children"></bezel-pictogram>
+```
+
+| Attribute     | Values                                                         | Default  |
+| ------------- | -------------------------------------------------------------- | -------- |
+| `values`      | one number per row                                             |          |
+| `labels`      | one per row, on the left                                       |          |
+| `per`         | what one icon is worth                                         | `1`      |
+| `key-label`   | what the icons count, written in the key: `= 2 children`       |          |
+| `icon`        | `circle`, `square`, `star`, `heart`, `person` or `tick`; one for every row, or a comma list with one per row | `circle` |
+| `icon-path`   | your own icon, as an SVG path in a 24 by 24 box, such as `M4 4h16v16H4Z`. Wins over `icon` |  |
+
+How it reads:
+
+- **Parts.** The last icon in a row is cut from left to right to the exact leftover, and the rest of it shows faintly, so half an icon reads as half of something. Parts are never rounded, so the chart is always right, even for a third or a tenth. For worksheets, pick numbers that give halves and quarters.
+- **The key.** It shows the first row's icon and what it's worth, such as `● = 2 children`, with any `prefix` or `suffix`. With mixed icons, every icon is worth the same, and the key shows the first.
+- **Size.** Icons are as big as fits the longest row, up to 22px, so short rows don't stretch. A row that needs more than 20 icons still draws, but the browser console suggests a bigger `per`, such as `per="20"` for values up to 120. A `per` that isn't a positive number counts as 1, with a warning.
+- **Colours.** Each row takes the next colour, or set one per row in `color`. Give one colour to make every row match.
+- **Missing values** show "No data" on their row. Negative values draw no icons. `show-values` writes each row's number at the end.
 
 ### `<bezel-combo>`
 
@@ -364,6 +404,26 @@ How two measures move together. Pass matching `x` and `y` lists; separate groups
 
 `prefix`, `suffix` apply to y. Notes point at a point by its position, counting from 0 across all groups, or by its label.
 
+### `<bezel-radar>`
+
+Scores across several qualities, one spoke each, such as a player's skills or how products rate. Separate series with `|` to compare them as overlapping shapes.
+
+```html
+<bezel-radar heading="Player ratings" values="8,6,9,5,7|5,9,6,8,6" series="Ana,Ben"
+  labels="Speed,Strength,Skill,Stamina,Teamwork" max="10"></bezel-radar>
+```
+
+| Attribute     | Values                                                         | Default |
+| ------------- | -------------------------------------------------------------- | ------- |
+| `values`      | one number per spoke, series separated by `\|`                  |         |
+| `series`      | series names for the legend                                    |         |
+| `labels`      | one per spoke, starting at the top and going clockwise         |         |
+| `max`         | the top of the scale, rounded out to a whole step              | the highest value |
+| `step`        | the gap between rings, as on [line charts](#steps)             | automatic |
+| `height`      | chart height in px                                             | `260`   |
+
+Values start at 0 in the middle, or at the lowest value if any are negative. Rings mark the scale like gridlines, with their numbers up the top spoke, outlined so they stay readable over the shapes. Each series is a see-through shape with a dot at each value. A missing value leaves its spoke out of the shape, so the neighbouring points join up, and the summary counts it. With fewer than three spokes the rings are circles. Spoke labels are shortened after 18 characters, and hovering a spoke lists every series' value. Radar charts read best with 3 to 8 spokes and up to about 4 series.
+
 ### `<bezel-ring>`
 
 A progress ring, or several nested like an activity tracker.
@@ -395,6 +455,16 @@ How a total splits into parts. More than six slices are grouped into "Other".
 | `labels`       | one per slice                |          |
 | `center-label` | the words under the total. Long ones shrink, wrap onto two lines, then shorten to fit the hole | `Total` |
 | `height`       | chart height in px           | `150`    |
+
+### `<bezel-pie>`
+
+A donut with no hole: parts of a whole as slices of a full circle, with percentages beside the legend. It takes the same attributes as the donut, apart from `center-label`, as there's no hole to write in.
+
+```html
+<bezel-pie heading="Favourite pets" values="7,12,4,9" labels="Cats,Dogs,Fish,Birds"></bezel-pie>
+```
+
+Slices start at the top and go clockwise, with thin lines in the tile colour between them. Like the donut, it groups more than six slices into "Other", counts negative values as 0, and leaves missing ones out of the circle and the legend.
 
 ### `<bezel-treemap>`
 
@@ -561,12 +631,25 @@ Any of the above, picked with `type`: `<bezel-chart type="donut" values="3,2,1">
 | `goal-label`    | wording for the goal line. Its label moves to stay clear of bars and values | `Goal` |
 | `notes`         | `point:text` pairs separated by `;`, e.g. `Jun:Launch;9:Peak`, for a dashed marker. `from..to:text` shades a span, e.g. `2022..2023:Rate rises`. A point is a label or, if no label matches, a position counted from 0 | |
 | `show-values`   | boolean, writes each value on the chart                         | off           |
+| `hide-values`   | boolean, draws the chart without giving away any of its values. See [Hiding values](#hiding-values) | off |
 | `width`         | a fixed width in px instead of filling the container            |               |
 | `no-tooltips`   | boolean, turns off hover, tap and keyboard values, and leaves the chart out of the Tab order | off |
 | `static`        | boolean, skips the entrance animation                           | off           |
 | `clickable`     | boolean, a pointer over each value and an Enter hint for screen readers, when you handle `bezel-click` | off |
 
-Not every option suits every chart: `notes` works on spark, line, area, bars (upright), combo, waterfall and scatter, and spans on all of those but scatter; `show-values` on spark, line, area and bars; `goal-label` on spark, line, area, bars and scatter; `stat` on everything except the gauge and scatter. The Studio only shows what applies.
+Not every option suits every chart: `hide-values` works on all of them, `step` on upright bars, line, area and radar, `notes` works on spark, line, area, bars (upright), combo, waterfall and scatter, and spans on all of those but scatter; `show-values` on spark, line, area, bars, pictogram and radar; `goal-label` on spark, line, area, bars and scatter; `stat` on everything except the gauge and scatter. The Studio only shows what applies.
+
+<a id="hiding-values"></a>**Hiding values.** `hide-values` draws the chart but leaves out every one of its values, for quizzes, worksheets and anywhere readers should work the numbers out for themselves. It works on every chart, and takes out:
+
+- **What's on the chart:** value labels and the headline number (it wins over `show-values` and `stat`), plus each chart's own numbers: values beside horizontal bars, the donut's total and every percentage, ring and gauge centres, progress, bullet and waterfall values, treemap value lines, the calendar heatmap's total, the scatter trend's r, and the numbers on histogram mean and median lines.
+- **What's in the page:** tooltips, the hover targets and the data click events read. A screen reader or the browser's "inspect" finds no values either.
+- **What screen readers get:** the chart is named for what it is, not what it shows, such as "Pets: bar chart", there's no hidden data table, and the chart leaves the Tab order, as there are no values to step through. The Python package's `chart.alt` gives the same neutral name.
+
+It keeps the scales, because reading them is the point: axis numbers, radar rings, the pictogram's key, the gauge's range and the matrix's colour key. The matrix key shows the lowest and highest values, so don't use a matrix to ask which is highest. `hide-values="false"` draws the chart as normal.
+
+```html
+<bezel-bars heading="Favourite pets in Year 3" values="7,12,4,9" labels="Cats,Dogs,Fish,Birds" step="2" hide-values></bezel-bars>
+```
 
 **Numbers on axes.** Axis numbers are written short from 10,000 up (`25k`, `3.4M`), so they stay narrow. When an axis reaches 10,000, its thousands are written short too, so one axis reads `0, 5k, 10k, 15k` and never mixes `5,000` with `10k`. An axis that stays below 10,000 keeps its commas: `2,500`, `5,000`, `7,500`. Tooltips and the data table always show the full number.
 
@@ -639,6 +722,8 @@ The legend shows each style, so it still matches the chart in black and white.
 
 **Fewer tab stops.** A page with many charts gets a tab stop for each. Add `no-tooltips` to a chart that doesn't need exact values, such as a decorative sparkline: it drops the tooltips and the tab stop, and keeps the name and the hidden table.
 
+**Charts that keep their values back.** With `hide-values`, screen readers hear the chart's neutral name, such as "Pets: bar chart", and nothing that gives an answer away, so a quiz is fair for everyone. Put what the reader needs, such as the question, in the page around the chart. See [Hiding values](#hiding-values).
+
 **Images.** An exported SVG is a picture, so give it alt text that says what it shows: `![Commits this week: highest Tue 9](docs/commits.svg)`. The Python package writes this for you with `chart.alt`.
 
 ## Charts in a README
@@ -666,7 +751,7 @@ If your project commits its charts and CI checks they match the code, a new Beze
 - A **patch** release (1.12.0 to 1.12.1) never changes how a chart looks. It's checked before every patch release, against the SVGs the charts draw for a wide set of inputs.
 - A **minor** release (1.12 to 1.13) may change how some charts look. Each changelog entry says so under **Changes chart output**.
 
-**Pin the exact version**, so a new release can't fail an unrelated pull request: `bezel-charts==1.15.0` in `requirements.txt`, or an exact version in `package.json` (or a lockfile with `npm ci`). Let Dependabot bring new versions as pull requests of their own:
+**Pin the exact version**, so a new release can't fail an unrelated pull request: `bezel-charts==1.16.0` in `requirements.txt`, or an exact version in `package.json` (or a lockfile with `npm ci`). Let Dependabot bring new versions as pull requests of their own:
 
 ```yaml
 # .github/dependabot.yml
@@ -700,7 +785,7 @@ concurrency:
 
 jobs:
   redraw:
-    uses: ShazMoghaddam/bezel-charts/.github/workflows/redraw-charts.yml@v1.15.0
+    uses: ShazMoghaddam/bezel-charts/.github/workflows/redraw-charts.yml@v1.16.0
     permissions:
       contents: write # to commit the redrawn charts
       actions: write # to run your checks on that commit
@@ -735,7 +820,7 @@ The `.spec.json` file holds the chart's type and the exact options and data it w
 
 **When to expect the pull request.** Dependabot waits until a release is three days old before it opens a version update, to give time for a bad release to be caught. So a new Bezel Charts version shows up on your next scheduled check at least three days after it's published, not straight away. To check sooner once those three days have passed, open **Insights**, then **Dependency graph**, then **Dependabot**, and press **Check for updates**.
 
-It's safe to use: the job that runs your code and the new packages can only read the repository, and the job that commits runs none of them. It checks again that only the charts changed, and no data snapshot, before committing. Keep `@v1.15.0` pinned to a release, and Dependabot's `github-actions` updates will move it forward with each release.
+It's safe to use: the job that runs your code and the new packages can only read the repository, and the job that commits runs none of them. It checks again that only the charts changed, and no data snapshot, before committing. Keep `@v1.16.0` pinned to a release, and Dependabot's `github-actions` updates will move it forward with each release.
 
 ## JavaScript API
 
@@ -810,7 +895,7 @@ bc.line(df, x="month", y=["sales", "costs"], heading="Sales", prefix="£")
 bc.spark(df["signups"], heading="Signups").save("docs/signups.svg")
 ```
 
-All eighteen charts are available, and the Python output matches the JavaScript byte for byte, checked in CI. `chart.alt` gives ready-made alt text for the saved image. See the [Python README](python/README.md).
+All twenty-one charts are available, and the Python output matches the JavaScript byte for byte, checked in CI. `chart.alt` gives ready-made alt text for the saved image. See the [Python README](python/README.md).
 
 ## Frameworks
 

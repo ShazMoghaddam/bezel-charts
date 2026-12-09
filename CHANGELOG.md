@@ -1,5 +1,44 @@
 # Changelog
 
+## 1.16.0 (2026-12-09)
+
+Charts people read values from, made for teaching: a value axis on bars, axes in steps you choose, a way to hide every value for quizzes, and three new charts: pie, pictogram and radar. Built for the Statistics strand of [Mathling](https://github.com/ShazMoghaddam/mathling), a KS2 maths app, and useful anywhere.
+
+**Changes chart output:** no. Every existing chart draws exactly the same SVG as in 1.15.0 unless you use a new option, and every existing parity fixture is unchanged. The only new output is the new options' and the new charts'.
+
+### New
+
+- **A value axis on bars:** `axis` gives upright bars numbers up the left and dashed gridlines, like the line chart, so readers can work out each bar's value. It covers negative values, stacks and the goal line, and writes numbers like the line chart (`£10k`). Horizontal bars ignore it, as they already write each value beside its bar. See [`<bezel-bars>`](README.md#bezel-bars).
+- **Steps:** `step` sets the gap between axis numbers and gridlines on bars, line, area and radar charts, such as `step="5"`. Both ends of the axis move out to whole steps, so values up to 23 in steps of 5 run from 0 to 25. On bars it turns the axis on by itself. It works with `min` and `max`, and is ignored on a log scale. A step that isn't a positive number, or one that would draw more than 21 gridlines, is ignored with one console warning, and the axis picks its own steps as before. See [Steps](README.md#steps).
+- **Hiding values:** `hide-values` draws any chart without giving its values away, for quizzes and worksheets. It takes out value labels, the headline number, tooltips, the data click events read, the hidden data table and the arrow-key read-out, plus each chart's own numbers, such as the donut's total and percentages or the values beside horizontal bars. The chart's name says what it is, not what it shows ("Pets: bar chart"). It keeps the scales: axis numbers, radar rings, the pictogram's key, the gauge's range and the matrix's colour key. It wins over `show-values` and `stat`. See [Hiding values](README.md#hiding-values).
+- **Pie:** `<bezel-pie>`, a donut with no hole and no total in the middle, with thin lines between slices. It shares the donut's options and drawing code. See [`<bezel-pie>`](README.md#bezel-pie).
+- **Pictogram:** `<bezel-pictogram>`, a row of icons per label, each icon worth `per`, with a key such as "= 2 children" (`key-label`). A leftover is a cut icon to the exact part, with the rest of it shown faintly. Six built-in icons (`circle`, `square`, `star`, `heart`, `person`, `tick`), one for all rows or one per row, or your own with `icon-path`. A row needing more than 20 icons suggests a bigger `per` in the console. See [`<bezel-pictogram>`](README.md#bezel-pictogram).
+- **Radar:** `<bezel-radar>`, one spoke per label and one shape per series, for scores across several qualities. Rings mark the scale, with `max` for the top and `step` for the gap. A missing value leaves its spoke out of the shape. See [`<bezel-radar>`](README.md#bezel-radar).
+- That makes twenty-one charts: twenty chart types, plus grouped bars.
+- **Python:** `bc.pie()`, `bc.pictogram()` and `bc.radar()`, and `axis`, `step` and `hide_values` everywhere they apply, drawing the same SVG byte for byte. See the [Python changelog](python/CHANGELOG.md).
+
+### Fixed
+
+- Two tests used "pie" as their example of a chart type that doesn't exist. They now use "sankey".
+
+### Docs
+
+- README sections for the new charts and options, with what each does in edge cases: awkward steps, too many gridlines, part icons, mixed icons, missing values and what `hide-values` keeps.
+- Four new example charts in the Python README.
+
+### Tests
+
+- New parity cases for every new option and chart, and `hide-values` on every chart type, each checked in Python against the JavaScript SVG.
+- `test/teaching.test.js`, `test/pie.test.js`, `test/pictogram.test.js` and `test/radar.test.js` check what the README promises, and the element tests cover `hide-values` taking out the table and the tab stop.
+
+### Size
+
+The full bundle is 38.0 kB gzipped, up from 34.8 kB, and its budget moves to 39 kB. A page with one chart loads 8.9 to 16.4 kB.
+
+- The new chart files: pie 9.8 kB (11 kB budget), pictogram 11.0 kB (12 kB) and radar 11.2 kB (12 kB).
+- Every chart file grows by about 0.3 kB, mostly for the shared `hide-values` code. That leaves some under the 0.3 kB of room the budgets keep, so by the usual rule: spark 11 kB, waterfall 13 kB, ring 10 kB, bullet 12 kB, matrix 13 kB, donut 11 kB.
+- Bars, line and area also load the step code, in a small file of its own so other charts don't: bars 15 kB, line 17 kB, area 16 kB.
+
 ## 1.15.0 (2026-12-03)
 
 Two fixes found while drawing the charts for [Website Blueprint](https://github.com/ShazMoghaddam/website-blueprint): treemaps no longer repeat a number, and an axis never mixes two styles of number.

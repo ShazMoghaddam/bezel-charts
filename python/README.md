@@ -59,29 +59,32 @@ Then in your README, with `chart.alt` as the alt text:
 ![Monthly revenue: latest £79k. £42k, £48k, £45k, £53k, £61k, £58k, £66k, £72k, £79k](docs/revenue.svg)
 ```
 
-## The eighteen charts
+## The twenty-one charts
 
 | Function | What it draws |
 | --- | --- |
 | `bc.spark(data)` | A sparkline with the latest value and the change since the start. |
 | `bc.line(data)` | A line chart with one or more series, a value axis, labels and a legend. |
 | `bc.area(data)` | Filled areas over time, overlapping, stacked (`stacked=True`) or as shares of 100% (`stacked="percent"`). |
-| `bc.bars(data)` | Bars, vertical or horizontal. Several columns or series become grouped bars side by side. |
+| `bc.bars(data)` | Bars, vertical or horizontal. Several columns or series become grouped bars side by side. `axis=True` or `step=` adds a value axis to upright bars. |
+| `bc.pictogram(data, per=)` | Rows of icons, each standing for an amount, with a key such as "= 2 children". |
 | `bc.combo(df, x=, bars=, line=)` | Bars on the left axis and lines on the right, for two measures with different units. |
 | `bc.waterfall(data, totals=)` | How a starting value rises and falls, step by step, with totals that show the running total. |
 | `bc.histogram(data)` | How raw values spread out: counts per range, with round edges, mean and median lines and shares. |
 | `bc.boxplot(data)` | Box plots comparing spreads, with quartiles matching pandas, outliers and an optional mean. |
 | `bc.scatter(df, x=, y=)` | A scatter plot with optional groups and a least-squares trend line showing Pearson's r. |
+| `bc.radar(data)` | Scores across several qualities, one spoke each, with a shape per series. |
 | `bc.heatmap(data)` | A calendar heatmap with one square per day, like a GitHub contributions chart. Days only: for a grid of rows by columns, use `bc.matrix()`. |
 | `bc.matrix(data)` | A grid heatmap of rows by columns, such as sales by region and month or a correlation matrix, with named levels for categories. |
 | `bc.ring(data)` | Progress rings, one per value, out of 100 unless you set `max`. |
 | `bc.donut(data)` | Parts of a whole, with the total in the middle and percentages alongside. |
+| `bc.pie(data)` | Parts of a whole as a full pie with no hole, with percentages alongside. |
 | `bc.treemap(data, by=)` | Parts of a whole as tiles sized by value, grouped into coloured blocks, for when there are too many parts for a donut. |
 | `bc.gauge(value)` | A half-circle gauge with optional coloured zones and a goal marker. |
 | `bc.progress(data)` | A progress bar, single or stacked with a legend. |
 | `bc.bullet(data, target=)` | Bullet charts: each measure's value against its target, with bands for poor, fair and good. |
 
-Grouped bars are `bc.bars()` with several series, which makes eighteen. They are the same eighteen as the web components, and `bc.types` lists them.
+Grouped bars are `bc.bars()` with several series, which makes twenty-one. They are the same twenty-one as the web components, and `bc.types` lists their twenty types.
 
 ### Dates
 
@@ -212,6 +215,27 @@ bc.bars(df["language"].value_counts(), horizontal=True, heading="Languages", suf
 
 With one series the highest bar is highlighted. Turn that off with `highlight="none"`, or pass several colours to give each bar its own.
 
+`axis=True` gives upright bars a value axis with gridlines, and `step=` sets the gap between its numbers (turning it on by itself), such as `step=2` for a chart children read values from. Both ends of the axis move out to whole steps. With `hide_values=True` the chart keeps its axis but gives no values away, for quizzes and worksheets (see [Hiding values](#hiding-values)):
+
+```python
+pets = pd.Series({"Cats": 7, "Dogs": 12, "Fish": 4, "Birds": 9})
+bc.bars(pets, step=2, hide_values=True, heading="Favourite pets in Year 3")
+```
+
+![Bars for cats, dogs, fish and birds against an axis going up in 2s, with no values written on them](https://raw.githubusercontent.com/ShazMoghaddam/bezel-charts/main/python/docs/bars-quiz.svg)
+
+### Pictogram
+
+```python
+bc.pictogram({"Cats": 7, "Dogs": 12, "Fish": 4, "Birds": 9}, per=2, key_label="children",
+             heading="Favourite pets in Year 3")
+bc.pictogram(df["fruit"].value_counts(), per=5, icon="star")
+```
+
+![A pictogram of favourite pets with a circle for every 2 children, where cats and birds end on half a circle](https://raw.githubusercontent.com/ShazMoghaddam/bezel-charts/main/python/docs/pictogram.svg)
+
+Each icon is worth `per` (1 unless set), and the key underneath says so, with `key_label` naming what's counted. A leftover is a cut icon to the exact part, so 7 with `per=2` is three and a half icons, with the rest of the last one shown faintly. `icon` is `circle`, `square`, `star`, `heart`, `person` or `tick`, one for all rows or a list with one per row, and `icon_path` takes your own SVG path in a 24 by 24 box. A row needing more than 20 icons warns with a suggested `per`.
+
 ### Scatter
 
 ```python
@@ -240,7 +264,19 @@ bc.heatmap([0, 2, 5, 1], start="2026-10-01")
 
 Days with nothing get 0, so the calendar has no gaps. On a narrow tile the most recent weeks are kept.
 
-### Rings and donut
+### Radar
+
+```python
+ratings = pd.DataFrame({"skill": ["Speed", "Strength", "Skill", "Stamina", "Teamwork"],
+                        "Ana": [8, 6, 9, 5, 7], "Ben": [5, 9, 6, 8, 6]})
+bc.radar(ratings, x="skill", max=10, heading="Player ratings")
+```
+
+![A radar chart comparing Ana and Ben across speed, strength, skill, stamina and teamwork, out of 10](https://raw.githubusercontent.com/ShazMoghaddam/bezel-charts/main/python/docs/radar.svg)
+
+One spoke per label, starting at the top, and one shape per column, as with grouped bars. Values start at 0 in the middle; rings mark the scale, `max=` sets the top and `step=` the gap between rings. A missing value leaves its spoke out of the shape.
+
+### Rings, donut and pie
 
 ```python
 bc.ring({"Move": 72, "Exercise": 45, "Stand": 90}, heading="Today")
@@ -254,7 +290,15 @@ bc.donut(df["browser"].value_counts())
 
 ![A donut chart of monthly spending split into rent, food, travel, bills and fun](https://raw.githubusercontent.com/ShazMoghaddam/bezel-charts/main/python/docs/donut.svg)
 
-Both take a list, a dict of name to value, a Series (its index gives the names) or a DataFrame with `x=` and `y=`. Rings are percentages unless you set `max`, `prefix` or `suffix`. A donut with more than six parts keeps the five largest and adds the rest up as "Other".
+`bc.pie()` takes the same data as the donut and draws a full pie with no hole and no total in the middle:
+
+```python
+bc.pie(budget, x="category", y="spend", heading="Monthly spending", prefix="£")
+```
+
+![A pie chart of monthly spending split into rent, food, travel, bills and fun](https://raw.githubusercontent.com/ShazMoghaddam/bezel-charts/main/python/docs/pie.svg)
+
+All three take a list, a dict of name to value, a Series (its index gives the names) or a DataFrame with `x=` and `y=`. Rings are percentages unless you set `max`, `prefix` or `suffix`. A donut or pie with more than six parts keeps the five largest and adds the rest up as "Other".
 
 ### Gauge and progress
 
@@ -327,6 +371,11 @@ Every option from the [web components](https://github.com/ShazMoghaddam/bezel-ch
 | `goal`, `goal_label` | `goal=50, goal_label="Target"` | A dashed target line, labelled clear of bars and values. |
 | `notes` | `notes={"May": "Launch", ("2022", "2023"): "Rate rises"}` | A dashed marker on a point, or a pair of keys for a shaded span, keyed by label or, if no label matches, position. Works on spark, line, area, bars, combo, waterfall and scatter (points only). |
 | `show_values` | `show_values=True` | A label on every point. |
+| `hide_values` | `hide_values=True` | Draws the chart without any of its values, for quizzes and worksheets. See [Hiding values](#hiding-values). |
+| `axis` | `axis=True` | A value axis with gridlines on upright bars (bars). |
+| `step` | `step=5` | The gap between axis numbers and gridlines, with the ends moved out to whole steps (bars, line, area, radar). A step that isn't positive, or would draw more than 21 gridlines, warns and is ignored. |
+| `per`, `key_label` | `per=2, key_label="children"` | What one icon is worth, and what the key calls it (pictogram). |
+| `icon`, `icon_path` | `icon="star"` | A built-in icon, one or one per row, or your own SVG path (pictogram). |
 | `straight` | `straight=True` | Straight segments instead of curves. |
 | `fill` | `fill=False` or `fill="all"` | The soft shading under the first line (the default), under every line (`"all"`), or none (`False`) (line, spark). |
 | `zero` | `zero=True` | Start the axis at zero (line). |
@@ -348,7 +397,7 @@ Every option from the [web components](https://github.com/ShazMoghaddam/bezel-ch
 | `trend` | `trend=True` | Least-squares trend line with Pearson's r (scatter). |
 | `x_label`, `y_label` | `x_label="Hours"` | Axis titles (scatter). |
 | `start` | `start="2026-01-01"` | The first day (heatmap). |
-| `max` | `max=8` | What a full ring means (ring). |
+| `max` | `max=8` | What a full ring means (ring), or the top of the scale (radar). |
 | `center_label` | `center_label="Spent"` | The words under the total (donut). Long ones shrink, wrap onto two lines, then shorten to fit. |
 | `min`, `zones` | `min=10, zones=[60, 85]` | The scale and coloured bands (gauge). |
 | `labels`, `series` | `labels=["Q1", "Q2"]` | Set labels and series names by hand. |
@@ -357,6 +406,8 @@ Every option from the [web components](https://github.com/ShazMoghaddam/bezel-ch
 | `width`, `height` | `width=560` | Size in pixels. The tile grows to fit its heading and headline. |
 | `frame`, `corners`, `background` | `frame="none"` | Drop the bezel, change the corner radius or the tile colour. |
 | `id` | `id="sales"` | Names the chart's gradient, pattern and clip path ids (`sales-g1`). Without it, they're worked out from the chart. |
+
+<a id="hiding-values"></a>**Hiding values.** `hide_values=True` works on every chart. It leaves out value labels, the headline number, tooltips and each chart's own numbers (such as a donut's total and percentages), and names the chart for what it is rather than what it shows, so `chart.alt` is just "Pets: bar chart". It keeps the scales, which are what a reader works from: axis numbers, radar rings, the pictogram's key, the gauge's range and the matrix's colour key. It wins over `show_values` and `stat`. The [web components README](https://github.com/ShazMoghaddam/bezel-charts#hiding-values) lists everything it takes out.
 
 Numbers are formatted for `en-GB` by default (`15k`, `1.5M`, `2B`), or `lang="en-US"` for `15K`, `1.5M`, `2B`. Other locales fall back to `en-GB` for now, with a warning.
 

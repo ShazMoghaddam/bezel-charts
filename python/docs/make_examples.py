@@ -40,6 +40,18 @@ bc.ring({"Move": 72, "Exercise": 45, "Stand": 90}, heading="Today", width=360, t
 budget = pd.DataFrame({"category": ["Rent", "Food", "Travel", "Bills", "Fun"], "spend": [1250, 420, 180, 260, 140]})
 bc.donut(budget, x="category", y="spend", heading="Monthly spending", prefix="£", center_label="Spent",
          width=360).save(here / "donut.svg")
+bc.pie(budget, x="category", y="spend", heading="Monthly spending", prefix="£", width=360,
+       theme="light").save(here / "pie.svg")
+
+pets = {"Cats": 7, "Dogs": 12, "Fish": 4, "Birds": 9}
+bc.pictogram(pets, per=2, key_label="children", heading="Favourite pets in Year 3", width=420,
+             color=["#7c6cff", "#ff6b9a", "#2ec4b6", "#ffb703"]).save(here / "pictogram.svg")
+bc.bars(pd.Series(pets), step=2, hide_values=True, heading="Favourite pets in Year 3", width=420, theme="light",
+        color=["#7c6cff", "#ff6b9a", "#2ec4b6", "#ffb703"]).save(here / "bars-quiz.svg")
+
+ratings = pd.DataFrame({"skill": ["Speed", "Strength", "Skill", "Stamina", "Teamwork"],
+                        "Ana": [8, 6, 9, 5, 7], "Ben": [5, 9, 6, 8, 6]})
+bc.radar(ratings, x="skill", max=10, heading="Player ratings", width=420).save(here / "radar.svg")
 
 bc.gauge(63, label="CPU", zones=[60, 85], goal=80, heading="Server load", width=300, theme="light").save(
     here / "gauge.svg")
