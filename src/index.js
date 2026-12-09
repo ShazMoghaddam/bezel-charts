@@ -15,6 +15,7 @@ import './entries/boxplot.js';
 import './entries/scatter.js';
 import './entries/ring.js';
 import './entries/donut.js';
+import './entries/pie.js';
 import './entries/gauge.js';
 import './entries/progress.js';
 import './entries/bullet.js';

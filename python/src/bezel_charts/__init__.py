@@ -34,7 +34,7 @@ from .charts.waterfall import walk as _walk
 
 __version__ = "1.15.0"
 __all__ = [
-    "Chart", "area", "bars", "boxplot", "bullet", "combo", "histogram", "donut", "gauge", "heatmap", "line", "matrix", "progress", "render", "ring", "scatter", "spark", "themes", "treemap",
+    "Chart", "area", "bars", "boxplot", "bullet", "combo", "histogram", "donut", "gauge", "heatmap", "line", "matrix", "pie", "progress", "render", "ring", "scatter", "spark", "themes", "treemap",
     "to_spec", "to_svg", "types", "waterfall", "__version__",
 ]
 
@@ -96,7 +96,7 @@ class Chart:
         # With hide-values the alt text is the chart's neutral name only, like its title.
         if bool_(o.hideValues):
             return out
-        S = series(o.values) if self.type in ("spark", "line", "area", "bars", "donut", "progress", "bullet") else []
+        S = series(o.values) if self.type in ("spark", "line", "area", "bars", "donut", "pie", "progress", "bullet") else []
         if len(S) == 1:
             labels = lst(o.labels)
             parts = [(labels[i] + " " if i < len(labels) and labels[i] else "") + _fmtv(v, o) for i, v in enumerate(S[0])]
@@ -407,6 +407,17 @@ def donut(data: Any = None, *, x: Any = None, y: Any = None, x_format: str | Non
     DataFrame with ``y=`` for the values and ``x=`` for the names.
     """
     return _parts_chart("donut", data, x, y, x_format, options)
+
+
+def pie(data: Any = None, *, x: Any = None, y: Any = None, x_format: str | None = None, **options: Any) -> Chart:
+    """A pie chart of parts of a whole, with percentages in the legend. Like :func:`donut` with no hole.
+
+    Slices start at the top and go clockwise, with thin lines between them. Beyond six parts, the five
+    largest are kept and the rest are added up as "Other". Negative values count as 0. Pass a list, a
+    dict of name to value, a Series such as ``value_counts()``, or a DataFrame with ``y=`` for the
+    values and ``x=`` for the names.
+    """
+    return _parts_chart("pie", data, x, y, x_format, options)
 
 
 def treemap(data: Any = None, *, x: Any = None, y: Any = None, by: Any = None, x_format: str | None = None, **options: Any) -> Chart:

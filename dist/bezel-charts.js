@@ -414,7 +414,7 @@ var THEMES = {
 };
 
 // src/render.js
-var NAMES = ["spark", "line", "area", "bars", "combo", "waterfall", "histogram", "boxplot", "scatter", "ring", "donut", "gauge", "progress", "bullet", "heatmap", "treemap", "matrix"];
+var NAMES = ["spark", "line", "area", "bars", "combo", "waterfall", "histogram", "boxplot", "scatter", "ring", "donut", "pie", "gauge", "progress", "bullet", "heatmap", "treemap", "matrix"];
 var TYPES = {};
 function register(type, fn) {
   TYPES[type] = fn;
@@ -431,6 +431,7 @@ var KINDS = {
   scatter: "scatter chart",
   ring: "ring chart",
   donut: "donut chart",
+  pie: "pie chart",
   gauge: "gauge",
   progress: "progress bar",
   bullet: "bullet chart",
@@ -2829,6 +2830,9 @@ function centre(o, th, cx, cy, size, sw, total2) {
   }).join("");
 }
 function donut(o, th) {
+  return slices(o, th, false);
+}
+function slices(o, th, pie2) {
   var all = nums(o.values), keep0 = all.map(function(n, i) {
     return i;
   }).filter(function(i) {
@@ -2867,7 +2871,7 @@ function donut(o, th) {
   return tile(o, th, h, function(x0, y0, w, h2) {
     if (!total2) return emptyState(th, x0, y0, w, h2);
     var s = "", size = Math.min(h2, w * 0.5), cx = x0 + size / 2, cy = y0 + h2 / 2;
-    var sw = size * 0.16, r = (size - sw) / 2, start = 0, gap = v.filter(Boolean).length > 1 ? 0.9 : 0;
+    var sw = pie2 ? size / 2 : size * 0.16, r = (size - sw) / 2, start = 0, many = v.filter(Boolean).length > 1, gap = many && !pie2 ? 0.9 : 0;
     v.forEach(function(n, i) {
       var len = n / total2 * 100;
       if (len <= 0) return;
@@ -2875,7 +2879,16 @@ function donut(o, th) {
       s += '<circle cx="' + r2(cx) + '" cy="' + r2(cy) + '" r="' + r2(r) + '" fill="none" stroke="' + pal[i % pal.length] + '" stroke-width="' + r2(sw) + '" pathLength="100" stroke-dasharray="' + r2(seg) + " " + r2(100 - seg) + '" stroke-dashoffset="' + r2(-start) + '" transform="rotate(-90 ' + r2(cx) + " " + r2(cy) + ')"' + anim(o, "bzc-a", i * 0.08) + "/>";
       start += len;
     });
-    if (!o.hideValues) s += centre(o, th, cx, cy, size, sw, total2);
+    if (pie2 && many) {
+      var bg = o.background || th.tile, at0 = 0;
+      v.forEach(function(n) {
+        if (!(n > 0)) return;
+        var a = at0 / total2 * 2 * Math.PI - Math.PI / 2;
+        s += '<line x1="' + r2(cx) + '" y1="' + r2(cy) + '" x2="' + r2(cx + Math.cos(a) * size / 2) + '" y2="' + r2(cy + Math.sin(a) * size / 2) + '" stroke="' + bg + '" stroke-width="2"' + anim(o, "bzc-a") + "/>";
+        at0 += n;
+      });
+    }
+    if (!pie2 && !o.hideValues) s += centre(o, th, cx, cy, size, sw, total2);
     var lx = x0 + size + 22, rowH = Math.min(24, h2 / v.length), ly = cy - rowH * v.length / 2;
     v.forEach(function(n, i) {
       var y = ly + i * rowH + rowH / 2, pct = Math.round(n / total2 * 100);
@@ -2904,6 +2917,16 @@ donut.table = function(o) {
 // src/entries/donut.js
 register("donut", donut);
 define("donut");
+
+// src/charts/pie.js
+function pie(o, th) {
+  return slices(o, th, true);
+}
+pie.table = donut.table;
+
+// src/entries/pie.js
+register("pie", pie);
+define("pie");
 
 // src/charts/gauge.js
 function gauge(o, th) {

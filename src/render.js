@@ -2,7 +2,7 @@
 import { THEMES } from './core/themes.js';
 import { bool, resetIds, stableIds } from './core/util.js';
 /** Every chart type, in the order the full bundle loads them. */
-export const NAMES = ['spark', 'line', 'area', 'bars', 'combo', 'waterfall', 'histogram', 'boxplot', 'scatter', 'ring', 'donut', 'gauge', 'progress', 'bullet', 'heatmap', 'treemap', 'matrix'];
+export const NAMES = ['spark', 'line', 'area', 'bars', 'combo', 'waterfall', 'histogram', 'boxplot', 'scatter', 'ring', 'donut', 'pie', 'gauge', 'progress', 'bullet', 'heatmap', 'treemap', 'matrix'];
 
 /** The renderers loaded so far. Each chart's entry file adds its own, so a page only loads the charts it uses. */
 export const TYPES = {};
@@ -15,7 +15,7 @@ export function register(type, fn) {
 /** What each chart is called when hide-values leaves only a neutral name for screen readers. */
 export const KINDS = {
   spark: 'sparkline', line: 'line chart', area: 'area chart', bars: 'bar chart', combo: 'bar and line chart', waterfall: 'waterfall chart',
-  histogram: 'histogram', boxplot: 'box plot', scatter: 'scatter chart', ring: 'ring chart', donut: 'donut chart', gauge: 'gauge',
+  histogram: 'histogram', boxplot: 'box plot', scatter: 'scatter chart', ring: 'ring chart', donut: 'donut chart', pie: 'pie chart', gauge: 'gauge',
   progress: 'progress bar', bullet: 'bullet chart', heatmap: 'calendar heatmap', treemap: 'treemap', matrix: 'matrix',
 };
 

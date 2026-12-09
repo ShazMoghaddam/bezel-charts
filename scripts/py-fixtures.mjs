@@ -300,6 +300,17 @@ export const CASES = {
     { values: '123456789012,3', decimals: 2, 'center-label': 'x' },
     { values: '5,3', 'center-label': 'Pounds 🍰 per slice of the cake', height: 90, width: 300 },
   ],
+  // A pie: a donut with no hole (1.16.0).
+  pie: [
+    {},
+    { values: '7,12,4,9', labels: 'Cats,Dogs,Fish,Birds', heading: 'Pets', color: '#7c6cff,#ff6b9a,#2ec4b6,#ffb703' },
+    { values: '10' },
+    { values: '0,0' },
+    { values: '9,8,7,6,5,4,3,2', prefix: '£', theme: 'light' },
+    { values: '5,0,5', labels: 'A,Zero,B', background: '#101010', frame: 'none' },
+    { values: '1,2,3', animate: true, height: 220, width: 480 },
+    { values: '-4,6', labels: 'Negative,Positive', stat: 'total' },
+  ],
   gauge: [
     {},
     { values: '63', labels: 'CPU', zones: '60,85', goal: 80 },
@@ -374,6 +385,7 @@ const GAPS = {
   scatter: [{ x: '1,2,,4,5', y: '3,,5,6,7', labels: 'a,b,c,d,e', notes: 'd:Last', trend: '' }, { x: '1,2|3,null', y: '1,2|3,4', series: 'A,B' }],
   ring: [{ values: '40,,70', labels: 'A,B,C' }, { values: '40,null', max: 200 }],
   donut: [{ values: '3,,2', labels: 'A,B,C' }, { values: '3,,2,1,1,1,1,1', labels: 'a,b,c,d,e,f,g,h' }],
+  pie: [{ values: '3,,2', labels: 'A,B,C' }, { values: '3,,2,1,1,1,1,1', labels: 'a,b,c,d,e,f,g,h' }],
   gauge: [{ values: 'null' }, { values: '50', zones: '30,,70' }],
   progress: [{ values: '30,,20', labels: 'A,B,C' }, { values: 'null' }, { values: '30,null', max: 100, goal: 40 }],
   bullet: [{ values: '182,,7.4', targets: '200,60,', labels: 'Revenue,Margin,NPS', zones: '150,180|40,,55|6,7', 'zone-labels': 'Poor,Fair,Good' }],
@@ -510,6 +522,7 @@ CASES.bars.push(
   { values: '4,7|3,9', series: 'A,B', horizontal: '', stacked: '', 'hide-values': '' },
 );
 CASES.donut.push({ values: '5,3,2', labels: 'Red,Blue,Green', heading: 'Votes', 'center-label': 'Votes', 'hide-values': '' });
+CASES.pie.push({ values: '5,3,2', labels: 'Red,Blue,Green', heading: 'Votes', 'hide-values': '' });
 CASES.ring.push({ values: '64', labels: 'Done', 'hide-values': '' }, { values: '64,30', labels: 'A,B', 'hide-values': '' });
 CASES.treemap.push({ values: '31,22,18,9', labels: 'A,B,C,D', groups: 'X,X,Y,Y', height: 220, 'hide-values': '' });
 CASES.histogram.push({ values: '1,2,2,3,3,3,4,4,5,9', mark: 'mean,median', 'hide-values': '' });

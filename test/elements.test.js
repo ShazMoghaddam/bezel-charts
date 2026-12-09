@@ -71,7 +71,7 @@ test('toSVG returns a clean static image', async () => {
 });
 
 test('a bad type shows an error message instead of throwing', async () => {
-  const el = mount('<bezel-chart type="pie" values="1"></bezel-chart>');
+  const el = mount('<bezel-chart type="sankey" values="1"></bezel-chart>');
   await flush();
   assert.match(el.shadowRoot.innerHTML, /unknown chart type/);
 });

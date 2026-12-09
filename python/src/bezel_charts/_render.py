@@ -18,7 +18,7 @@ def _camel(key: str) -> str:
 KINDS = {
     "spark": "sparkline", "line": "line chart", "area": "area chart", "bars": "bar chart", "combo": "bar and line chart",
     "waterfall": "waterfall chart", "histogram": "histogram", "boxplot": "box plot", "scatter": "scatter chart", "ring": "ring chart",
-    "donut": "donut chart", "gauge": "gauge", "progress": "progress bar", "bullet": "bullet chart", "heatmap": "calendar heatmap",
+    "donut": "donut chart", "pie": "pie chart", "gauge": "gauge", "progress": "progress bar", "bullet": "bullet chart", "heatmap": "calendar heatmap",
     "treemap": "treemap", "matrix": "matrix",
 }
 

@@ -40,7 +40,13 @@ function centre(o, th, cx, cy, size, sw, total) {
     lines.map(function (t, i) { return text(cx, ly[i], t, small(th, ls, 'text-anchor="middle" letter-spacing="1"')); }).join('');
 }
 
-export default function donut(o, th) {
+export default function donut(o, th) { return slices(o, th, false); }
+
+/**
+ * Parts of a whole: a donut, or with pie set a full pie with no hole. A pie has no total in the middle, and thin lines
+ * in the tile colour between its slices, so they read apart without the gaps narrowing to the centre.
+ */
+export function slices(o, th, pie) {
   // A missing part has no size to show, so it's left out of the ring and the legend, and listed in the data table.
   var all = nums(o.values), keep0 = all.map(function (n, i) { return i; }).filter(function (i) { return ok(all[i]); });
   var lab0 = list(o.labels), missing = all.length - keep0.length, gappy = missing > 0;
@@ -58,7 +64,8 @@ export default function donut(o, th) {
   return tile(o, th, h, function (x0, y0, w, h) {
     if (!total) return emptyState(th, x0, y0, w, h);
     var s = '', size = Math.min(h, w * 0.5), cx = x0 + size / 2, cy = y0 + h / 2;
-    var sw = size * 0.16, r = (size - sw) / 2, start = 0, gap = v.filter(Boolean).length > 1 ? 0.9 : 0;
+    // A pie is a ring as wide as its radius: each slice is a stroke reaching from the centre to the edge.
+    var sw = pie ? size / 2 : size * 0.16, r = (size - sw) / 2, start = 0, many = v.filter(Boolean).length > 1, gap = many && !pie ? 0.9 : 0;
     v.forEach(function (n, i) {
       var len = n / total * 100;
       if (len <= 0) return;
@@ -68,7 +75,17 @@ export default function donut(o, th) {
         '" transform="rotate(-90 ' + r2(cx) + ' ' + r2(cy) + ')"' + anim(o, 'bzc-a', i * 0.08) + '/>';
       start += len;
     });
-    if (!o.hideValues) s += centre(o, th, cx, cy, size, sw, total);
+    if (pie && many) {
+      var bg = o.background || th.tile, at0 = 0;
+      v.forEach(function (n) {
+        if (!(n > 0)) return;
+        var a = at0 / total * 2 * Math.PI - Math.PI / 2;
+        s += '<line x1="' + r2(cx) + '" y1="' + r2(cy) + '" x2="' + r2(cx + Math.cos(a) * size / 2) + '" y2="' + r2(cy + Math.sin(a) * size / 2) +
+          '" stroke="' + bg + '" stroke-width="2"' + anim(o, 'bzc-a') + '/>';
+        at0 += n;
+      });
+    }
+    if (!pie && !o.hideValues) s += centre(o, th, cx, cy, size, sw, total);
     var lx = x0 + size + 22, rowH = Math.min(24, h / v.length), ly = cy - rowH * v.length / 2;
     v.forEach(function (n, i) {
       var y = ly + i * rowH + rowH / 2, pct = Math.round(n / total * 100);

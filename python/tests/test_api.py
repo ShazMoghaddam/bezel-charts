@@ -300,9 +300,9 @@ def test_unknown_columns_and_types():
     with pytest.raises(KeyError):
         bc.line(df, y="nope")
     with pytest.raises(ValueError, match="unknown chart type"):
-        bc.to_svg("pie")
+        bc.to_svg("sankey")
     with pytest.raises(AttributeError):
-        bc.pie  # noqa: B018
+        bc.sankey  # noqa: B018
 
 
 def test_chart_object(tmp_path):
@@ -648,3 +648,11 @@ def test_hide_values_from_python():
     assert texts(chart.svg) == ["PETS", "Cats", "Dogs", "Fish"] and "data-tip" not in chart.svg
     assert texts(bc.donut([5, 3, 2], labels=["A", "B", "C"], hide_values=True).svg) == ["A", "B", "C"]
     assert bc.bars([7, 12], hide_values=False).svg == bc.bars([7, 12]).svg
+
+
+def test_pie_from_python():
+    chart = bc.pie({"Cats": 7, "Dogs": 12, "Fish": 4}, heading="Pets")
+    assert chart.type == "pie"
+    assert texts(chart.svg) == ["PETS", "Cats", "30%", "Dogs", "52%", "Fish", "17%"], "no total in the middle"
+    assert chart.alt.startswith("Pets: total 23 across 3 parts")
+    assert texts(bc.pie(pd.Series([5, 3], index=["A", "B"]), hide_values=True).svg) == ["A", "B"]
