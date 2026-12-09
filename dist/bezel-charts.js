@@ -414,7 +414,7 @@ var THEMES = {
 };
 
 // src/render.js
-var NAMES = ["spark", "line", "area", "bars", "combo", "waterfall", "histogram", "boxplot", "scatter", "ring", "donut", "pie", "gauge", "progress", "bullet", "heatmap", "treemap", "matrix"];
+var NAMES = ["spark", "line", "area", "bars", "pictogram", "combo", "waterfall", "histogram", "boxplot", "scatter", "ring", "donut", "pie", "gauge", "progress", "bullet", "heatmap", "treemap", "matrix"];
 var TYPES = {};
 function register(type, fn) {
   TYPES[type] = fn;
@@ -424,6 +424,7 @@ var KINDS = {
   line: "line chart",
   area: "area chart",
   bars: "bar chart",
+  pictogram: "pictogram",
   combo: "bar and line chart",
   waterfall: "waterfall chart",
   histogram: "histogram",
@@ -557,7 +558,11 @@ var ATTRIBUTES = [
   "share",
   "axis",
   "step",
-  "hide-values"
+  "hide-values",
+  "per",
+  "icon",
+  "icon-path",
+  "key-label"
 ];
 var HOST_CSS = `:host{display:block;position:relative;max-width:100%}:host([hidden]){display:none}svg{display:block;max-width:100%;height:auto;overflow:visible}.tip{position:absolute;left:0;top:0;pointer-events:none;background:#0b0b10;color:#f2f1f7;font:600 12px/1.5 ${MONO};padding:7px 10px;border-radius:10px;white-space:pre;opacity:0;transform:translate(-50%,calc(-100% - 12px));transition:opacity .12s;z-index:3;border:1px solid #2a2935;box-shadow:0 8px 24px rgba(0,0,0,.35)}.tip.on{opacity:1}.c{outline:none}:host([clickable]) .bzc-hit{cursor:pointer}.c:focus-visible{outline:2px solid #fff;outline-offset:3px;box-shadow:0 0 0 7px #000}.k{stroke:currentColor;stroke-width:2;stroke-opacity:1}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}@media (forced-colors:active){.c:focus-visible{outline-color:Highlight}}`;
 var STEPS = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
@@ -920,14 +925,16 @@ function seriesTable(o, total2) {
   return { head: ["Label"].concat(head, total2 ? ["Total"] : []), rows };
 }
 
-// src/core/steps.js
-var MAX_STEPS = 20;
+// src/core/warn.js
 var warned = {};
 function warnOnce(msg) {
   if (warned[msg] || typeof console === "undefined") return;
   warned[msg] = true;
   console.warn("bezel-charts: " + msg);
 }
+
+// src/core/steps.js
+var MAX_STEPS = 20;
 function stepScale(lo, hi, step) {
   var st = +step;
   if (!(st > 0) || !isFinite(st)) {
@@ -1847,6 +1854,95 @@ function goalSpot(o, th, x1, x2, y, boxes) {
 // src/entries/bars.js
 register("bars", bars);
 define("bars");
+
+// src/charts/pictogram.js
+var ICONS = {
+  circle: "M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0Z",
+  square: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z",
+  star: "M12 2l2.94 6.26 6.86.84-5.06 4.7 1.32 6.8L12 17.27l-6.06 3.33 1.32-6.8L2.2 9.1l6.86-.84Z",
+  heart: "M12 21L3.6 12.6A5.5 5.5 0 0 1 12 5.6A5.5 5.5 0 0 1 20.4 12.6Z",
+  person: "M12 2.5a4 4 0 1 1 0 8a4 4 0 1 1 0-8ZM4 21.5c0-4.4 3.6-8 8-8s8 3.6 8 8Z",
+  tick: "M3.5 12.5l2.8-2.8 3.7 3.7 7.7-7.7 2.8 2.8L10 19Z"
+};
+var MAX_ICONS = 20;
+function pictogram(o, th) {
+  var v = nums(o.values), labels = list(o.labels), pal = palette(o, th), n = v.length;
+  var per = num(o.per, 1);
+  if (!(per > 0)) {
+    warnOnce('per="' + o.per + '" is not a positive number, so each icon stands for 1.');
+    per = 1;
+  }
+  var icons = list(o.icon), path = has(o.iconPath) ? String(o.iconPath) : "";
+  var iconOf = function(i) {
+    return path || ICONS[icons.length ? icons[i % icons.length] : "circle"] || ICONS.circle;
+  };
+  var counts = v.map(function(x) {
+    return ok(x) ? Math.max(0, x) / per : 0;
+  });
+  var most = Math.ceil(Math.max.apply(null, [0].concat(counts)) - 1e-9);
+  if (most > MAX_ICONS) warnOnce("the longest row needs " + most + ' icons. A bigger per, such as per="' + niceTen(per * most / 10) + '", keeps rows easy to count.');
+  var labelOf = function(i) {
+    return labels[i] || "#" + (i + 1);
+  };
+  var w0 = dims(o).w, showV = bool(o.showValues);
+  var labW = labels.length ? Math.min(w0 * 0.4, Math.max.apply(null, labels.map(function(l) {
+    return tw(l, 12);
+  })) + 12) : 0;
+  var valW = showV ? Math.max.apply(null, [0].concat(v.map(function(x) {
+    return tw(fmt(x, o), 11, true);
+  }))) + 10 : 0;
+  var size = Math.min(22, Math.max(6, (w0 - labW - valW) / Math.max(1, most * 1.25 - 0.25)));
+  var pitch = size * 1.25, rowH = Math.max(size, 16) + 10, keyH = 26;
+  var h = n ? n * rowH - 10 + keyH : 60;
+  return tile(o, th, h, function(x0, y0, w, h2) {
+    if (!real(v).length) return emptyState(th, x0, y0, w, h2);
+    var s = "", ix = x0 + labW, k = size / 24;
+    var icon = function(x, y, d, fill, extra) {
+      return '<path transform="translate(' + r2(x) + " " + r2(y) + ") scale(" + r2(k * 1e3) / 1e3 + ')" d="' + esc(d) + '" fill="' + fill + '"' + (extra || "") + "/>";
+    };
+    v.forEach(function(x, i) {
+      var ry = y0 + i * rowH, cy = ry + Math.max(size, 16) / 2, iy = cy - size / 2, c = pal[i % pal.length], d = iconOf(i);
+      if (labels.length) s += text(x0, cy + 4, trunc(labelOf(i), Math.floor(labW / 6.7)), 'fill="' + th.fg + '" font-family="' + SANS + '" font-size="12"');
+      if (!ok(x)) {
+        s += text(ix, cy + 4, "No data", small(th, 11));
+      } else {
+        var whole = Math.floor(counts[i] + 1e-9), part = counts[i] - whole;
+        if (part < 1e-9) part = 0;
+        for (var j = 0; j < whole; j++) s += icon(ix + j * pitch, iy, d, c, anim(o, "bzc-a", Math.min(0.8, (i * 4 + j) * 0.03)));
+        if (part) {
+          var px = ix + whole * pitch, cid = newId("c");
+          s += icon(px, iy, d, th.grid, ' fill-opacity=".9"') + '<clipPath id="' + cid + '"><rect x="' + r2(px) + '" y="' + r2(iy - 1) + '" width="' + r2(size * part) + '" height="' + r2(size + 2) + '"/></clipPath><g clip-path="url(#' + cid + ')">' + icon(px, iy, d, c, anim(o, "bzc-a", Math.min(0.8, (i * 4 + whole) * 0.03))) + "</g>";
+        }
+        if (showV) s += text(x0 + w, cy + 4, fmt(x, o), 'text-anchor="end" fill="' + th.fg + '" font-family="' + MONO + '" font-size="11" font-weight="600"');
+      }
+      s += hit(x0, ry - 5, w, rowH, labelOf(i) + ": " + fmtv(x, o), i, x);
+    });
+    var ky = y0 + n * rowH, kd = path || ICONS[icons[0]] || ICONS.circle, ks = 14;
+    s += '<path transform="translate(' + r2(x0) + " " + r2(ky) + ") scale(" + r2(ks / 24 * 1e3) / 1e3 + ')" d="' + esc(kd) + '" fill="' + th.muted + '"/>' + text(x0 + ks + 6, ky + 11, "= " + fmt(per, o) + (has(o.keyLabel) ? " " + o.keyLabel : ""), small(th, 11, "", th.fg));
+    return s;
+  }, {
+    stat: statOf(v, o, ""),
+    summary: !n ? "no data" : n + (n === 1 ? " row" : " rows") + ", each icon " + fmt(per, o) + (has(o.keyLabel) ? " " + o.keyLabel : "") + ", highest " + highest(v, labelOf, o) + gapNote(v)
+  });
+}
+pictogram.table = function(o) {
+  return seriesTable(o);
+};
+function highest(v, labelOf, o) {
+  var best = -1;
+  v.forEach(function(x, i) {
+    if (ok(x) && (best < 0 || x > v[best])) best = i;
+  });
+  return best < 0 ? "none" : labelOf(best) + " " + fmt(v[best], o);
+}
+function niceTen(x) {
+  var m = Math.pow(10, Math.floor(Math.log10(x))), e = x / m;
+  return (e <= 1 ? 1 : e <= 2 ? 2 : e <= 5 ? 5 : 10) * m;
+}
+
+// src/entries/pictogram.js
+register("pictogram", pictogram);
+define("pictogram");
 
 // src/charts/combo.js
 function combo(o, th) {

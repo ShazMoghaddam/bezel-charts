@@ -34,7 +34,7 @@ from .charts.waterfall import walk as _walk
 
 __version__ = "1.15.0"
 __all__ = [
-    "Chart", "area", "bars", "boxplot", "bullet", "combo", "histogram", "donut", "gauge", "heatmap", "line", "matrix", "pie", "progress", "render", "ring", "scatter", "spark", "themes", "treemap",
+    "Chart", "area", "bars", "boxplot", "bullet", "combo", "histogram", "donut", "gauge", "heatmap", "line", "matrix", "pictogram", "pie", "progress", "render", "ring", "scatter", "spark", "themes", "treemap",
     "to_spec", "to_svg", "types", "waterfall", "__version__",
 ]
 
@@ -96,7 +96,7 @@ class Chart:
         # With hide-values the alt text is the chart's neutral name only, like its title.
         if bool_(o.hideValues):
             return out
-        S = series(o.values) if self.type in ("spark", "line", "area", "bars", "donut", "pie", "progress", "bullet") else []
+        S = series(o.values) if self.type in ("spark", "line", "area", "bars", "pictogram", "donut", "pie", "progress", "bullet") else []
         if len(S) == 1:
             labels = lst(o.labels)
             parts = [(labels[i] + " " if i < len(labels) and labels[i] else "") + _fmtv(v, o) for i, v in enumerate(S[0])]
@@ -262,6 +262,19 @@ def bars(data: Any = None, *, x: Any = None, y: Any = None, x_format: str | None
         return Chart("bars", _options(options, None, None, None))
     values, names, lbls = _data.prepare(data, x, y, x_format)
     return Chart("bars", _options(options, values, names, lbls))
+
+
+def pictogram(data: Any = None, *, x: Any = None, y: Any = None, x_format: str | None = None, **options: Any) -> Chart:
+    """A pictogram: one row of icons per label, each icon standing for ``per`` of something (1 unless set).
+
+    A key underneath says what one icon is worth, such as "= 2 children" with ``key_label="children"``.
+    A leftover part is a cut icon, so 7 with ``per=2`` is three and a half icons. ``icon`` picks a
+    built-in icon (circle, square, star, heart, person or tick), one for all rows or a list with one per
+    row, and ``icon_path`` draws your own from an SVG path in a 24 by 24 box. Pass a list, a dict of name
+    to value, a Series (its index names the rows) or a DataFrame with ``y=`` for the values and ``x=``
+    for the names.
+    """
+    return _parts_chart("pictogram", data, x, y, x_format, options)
 
 
 def boxplot(data: Any = None, *, y: Any = None, by: Any = None, **options: Any) -> Chart:

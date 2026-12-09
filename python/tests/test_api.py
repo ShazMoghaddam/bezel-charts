@@ -656,3 +656,13 @@ def test_pie_from_python():
     assert texts(chart.svg) == ["PETS", "Cats", "30%", "Dogs", "52%", "Fish", "17%"], "no total in the middle"
     assert chart.alt.startswith("Pets: total 23 across 3 parts")
     assert texts(bc.pie(pd.Series([5, 3], index=["A", "B"]), hide_values=True).svg) == ["A", "B"]
+
+
+def test_pictogram_from_python():
+    chart = bc.pictogram({"Cats": 7, "Dogs": 12}, per=2, key_label="children", heading="Pets")
+    assert chart.type == "pictogram"
+    assert texts(chart.svg) == ["PETS", "Cats", "Dogs", "= 2 children"]
+    assert chart.alt.startswith("Pets: 2 rows, each icon 2 children, highest Dogs 12. Cats 7, Dogs 12")
+    assert bc.pictogram(pd.Series([3, 5], index=["A", "B"]), icon="star").svg.count('fill="') > 4
+    with pytest.warns(UserWarning, match="needs 24 icons"):
+        bc.pictogram([120, 45], per=5)

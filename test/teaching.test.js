@@ -78,7 +78,7 @@ test('step is ignored on a log scale', () => {
   assert.equal(render('line', { ...o, step: 5 }), render('line', o));
 });
 
-const TYPES = ['spark', 'line', 'area', 'bars', 'combo', 'waterfall', 'histogram', 'boxplot', 'scatter', 'ring', 'donut', 'gauge', 'progress', 'bullet', 'heatmap', 'treemap', 'matrix'];
+const TYPES = ['spark', 'line', 'area', 'bars', 'pictogram', 'combo', 'waterfall', 'histogram', 'boxplot', 'scatter', 'ring', 'donut', 'pie', 'gauge', 'progress', 'bullet', 'heatmap', 'treemap', 'matrix'];
 const RICH = {
   values: '7,12,4,9', labels: 'Cats,Dogs,Fish,Birds', heading: 'Pets', 'show-values': '', stat: 'total', line: '3,5,2,6', value: '7',
   x: '1,2,3,4', y: '7,12,4,9', trend: '', mark: 'mean', groups: 'A,A,B,B', rows: 'R1,R2', start: '2026-01-01',

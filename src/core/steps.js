@@ -1,15 +1,8 @@
 /** Axes that go up in a step you set. Only bars, line and area load this. */
+import { warnOnce } from './warn.js';
 
 /** The most steps a step you set may give an axis. More than that and the axis picks its own. */
 export var MAX_STEPS = 20;
-
-var warned = {};
-/** Says once in the console why an option was ignored, so a chart that redraws doesn't repeat it. */
-function warnOnce(msg) {
-  if (warned[msg] || typeof console === 'undefined') return;
-  warned[msg] = true;
-  console.warn('bezel-charts: ' + msg);
-}
 
 /**
  * An axis that goes up in a step you set, such as 2, 5 or 10. Its ends move out to the nearest multiples of the step, so

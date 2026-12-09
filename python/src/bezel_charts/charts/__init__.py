@@ -11,6 +11,7 @@ from .heatmap import heatmap
 from .histogram import histogram
 from .line import line
 from .matrix import matrix
+from .pictogram import pictogram
 from .pie import pie
 from .progress import progress
 from .ring import ring
@@ -21,7 +22,7 @@ from .waterfall import waterfall
 
 # Same order as NAMES in src/render.js.
 TYPES = {
-    "spark": spark, "line": line, "area": area, "bars": bars, "combo": combo, "waterfall": waterfall, "histogram": histogram, "boxplot": boxplot, "scatter": scatter, "ring": ring, "donut": donut, "pie": pie,
+    "spark": spark, "line": line, "area": area, "bars": bars, "pictogram": pictogram, "combo": combo, "waterfall": waterfall, "histogram": histogram, "boxplot": boxplot, "scatter": scatter, "ring": ring, "donut": donut, "pie": pie,
     "gauge": gauge, "progress": progress, "bullet": bullet, "heatmap": heatmap, "treemap": treemap, "matrix": matrix,
 }
 

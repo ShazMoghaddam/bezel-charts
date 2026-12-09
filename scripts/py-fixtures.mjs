@@ -245,6 +245,20 @@ export const CASES = {
     { values: long.slice(0, 30), labels: long.slice(0, 30).map((_, i) => `Category number ${i + 1}`), 'angle-labels': '', axis: '' },
     { values: '40,72,55', labels: 'a,b,c', horizontal: '', axis: '' },
   ],
+  // Pictograms (1.16.0).
+  pictogram: [
+    {},
+    { values: '7,12,4,9', labels: 'Cats,Dogs,Fish,Birds', heading: 'Pets', per: 2, 'key-label': 'children', color: '#7c6cff,#ff6b9a,#2ec4b6,#ffb703' },
+    { values: '3,5.5,1.25,0.1', labels: 'Mon,Tue,Wed,Thu', icon: 'square', 'show-values': '' },
+    { values: '5', icon: 'star' },
+    { values: '0,0' },
+    { values: '4,6,2,8', labels: 'A,B,C,D', icon: 'star,heart,person,tick', theme: 'light', frame: 'none' },
+    { values: '3,2', labels: 'Owl,Fox', 'icon-path': 'M4 4h16v16H4Z', per: 0.5, prefix: '£' },
+    { values: '120,45', labels: 'Long label for a row,B', per: 5, width: 300 },
+    { values: '-3,4', labels: 'Negative,Positive', stat: 'total', animate: true },
+    { values: '6,3', per: '-1' },
+    { values: '1,2', icon: 'nonsense', background: '#101010', height: 400, width: 640 },
+  ],
   scatter: [
     {},
     { x: '1,2,3,4,5', y: '2,4,5,4,6', trend: '', 'x-label': 'Hours', 'y-label': 'Score', notes: '4:Best' },
@@ -385,6 +399,7 @@ const GAPS = {
   scatter: [{ x: '1,2,,4,5', y: '3,,5,6,7', labels: 'a,b,c,d,e', notes: 'd:Last', trend: '' }, { x: '1,2|3,null', y: '1,2|3,4', series: 'A,B' }],
   ring: [{ values: '40,,70', labels: 'A,B,C' }, { values: '40,null', max: 200 }],
   donut: [{ values: '3,,2', labels: 'A,B,C' }, { values: '3,,2,1,1,1,1,1', labels: 'a,b,c,d,e,f,g,h' }],
+  pictogram: [{ values: '4,,6', labels: 'a,b,c' }, { values: ',2' }, { values: 'null' }],
   pie: [{ values: '3,,2', labels: 'A,B,C' }, { values: '3,,2,1,1,1,1,1', labels: 'a,b,c,d,e,f,g,h' }],
   gauge: [{ values: 'null' }, { values: '50', zones: '30,,70' }],
   progress: [{ values: '30,,20', labels: 'A,B,C' }, { values: 'null' }, { values: '30,null', max: 100, goal: 40 }],

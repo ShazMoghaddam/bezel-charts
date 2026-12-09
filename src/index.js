@@ -8,6 +8,7 @@ import './entries/spark.js';
 import './entries/line.js';
 import './entries/area.js';
 import './entries/bars.js';
+import './entries/pictogram.js';
 import './entries/combo.js';
 import './entries/waterfall.js';
 import './entries/histogram.js';

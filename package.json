@@ -11,6 +11,7 @@
     "./line": "./dist/charts/line.js",
     "./area": "./dist/charts/area.js",
     "./bars": "./dist/charts/bars.js",
+    "./pictogram": "./dist/charts/pictogram.js",
     "./combo": "./dist/charts/combo.js",
     "./waterfall": "./dist/charts/waterfall.js",
     "./histogram": "./dist/charts/histogram.js",
