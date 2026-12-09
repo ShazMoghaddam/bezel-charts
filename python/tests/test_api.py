@@ -666,3 +666,12 @@ def test_pictogram_from_python():
     assert bc.pictogram(pd.Series([3, 5], index=["A", "B"]), icon="star").svg.count('fill="') > 4
     with pytest.warns(UserWarning, match="needs 24 icons"):
         bc.pictogram([120, 45], per=5)
+
+
+def test_radar_from_python():
+    chart = bc.radar([8, 6, 9], labels=["Speed", "Strength", "Skill"], max=10, heading="Player")
+    assert chart.type == "radar"
+    assert texts(chart.svg) == ["PLAYER", "Speed", "Strength", "Skill", "5", "10"]
+    assert chart.alt.startswith("Player: 3 spokes, highest Skill 9. Speed 8, Strength 6, Skill 9")
+    df = pd.DataFrame({"skill": ["Speed", "Strength", "Skill"], "Ana": [8, 6, 9], "Ben": [5, 9, 6]})
+    assert "Ana" in texts(bc.radar(df, x="skill").svg)

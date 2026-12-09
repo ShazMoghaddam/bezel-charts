@@ -39,6 +39,7 @@ const GAPS = {
   scatter: [{ x: '1,2,,4', y: '3,,5,6', notes: '3:Last', trend: '' }, { x: 'null', y: '1' }],
   ring: [{ values: '40,,70' }, { values: 'null' }, { values: '40,null', max: 200 }],
   donut: [{ values: '3,,2' }, { values: '3,,2,1,1,1,1,1' }, { values: 'null' }],
+  radar: [{ values: '3,,2,4' }, { values: '1,2,3|,4,' }, { values: 'null' }],
   pictogram: [{ values: '3,,2' }, { values: ',2' }, { values: 'null' }],
   pie: [{ values: '3,,2' }, { values: '3,,2,1,1,1,1,1' }, { values: 'null' }],
   gauge: [{ values: 'null' }, { values: '50', zones: '30,,70' }],

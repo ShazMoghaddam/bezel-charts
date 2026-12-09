@@ -17,7 +17,7 @@ def _camel(key: str) -> str:
 # What each chart is called when hide-values leaves only a neutral name for screen readers.
 KINDS = {
     "spark": "sparkline", "line": "line chart", "area": "area chart", "bars": "bar chart", "pictogram": "pictogram", "combo": "bar and line chart",
-    "waterfall": "waterfall chart", "histogram": "histogram", "boxplot": "box plot", "scatter": "scatter chart", "ring": "ring chart",
+    "waterfall": "waterfall chart", "histogram": "histogram", "boxplot": "box plot", "scatter": "scatter chart", "radar": "radar chart", "ring": "ring chart",
     "donut": "donut chart", "pie": "pie chart", "gauge": "gauge", "progress": "progress bar", "bullet": "bullet chart", "heatmap": "calendar heatmap",
     "treemap": "treemap", "matrix": "matrix",
 }

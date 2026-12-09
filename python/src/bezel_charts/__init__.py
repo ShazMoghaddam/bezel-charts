@@ -34,7 +34,7 @@ from .charts.waterfall import walk as _walk
 
 __version__ = "1.15.0"
 __all__ = [
-    "Chart", "area", "bars", "boxplot", "bullet", "combo", "histogram", "donut", "gauge", "heatmap", "line", "matrix", "pictogram", "pie", "progress", "render", "ring", "scatter", "spark", "themes", "treemap",
+    "Chart", "area", "bars", "boxplot", "bullet", "combo", "histogram", "donut", "gauge", "heatmap", "line", "matrix", "pictogram", "pie", "progress", "radar", "render", "ring", "scatter", "spark", "themes", "treemap",
     "to_spec", "to_svg", "types", "waterfall", "__version__",
 ]
 
@@ -96,7 +96,7 @@ class Chart:
         # With hide-values the alt text is the chart's neutral name only, like its title.
         if bool_(o.hideValues):
             return out
-        S = series(o.values) if self.type in ("spark", "line", "area", "bars", "pictogram", "donut", "pie", "progress", "bullet") else []
+        S = series(o.values) if self.type in ("spark", "line", "area", "bars", "pictogram", "radar", "donut", "pie", "progress", "bullet") else []
         if len(S) == 1:
             labels = lst(o.labels)
             parts = [(labels[i] + " " if i < len(labels) and labels[i] else "") + _fmtv(v, o) for i, v in enumerate(S[0])]
@@ -262,6 +262,21 @@ def bars(data: Any = None, *, x: Any = None, y: Any = None, x_format: str | None
         return Chart("bars", _options(options, None, None, None))
     values, names, lbls = _data.prepare(data, x, y, x_format)
     return Chart("bars", _options(options, values, names, lbls))
+
+
+def radar(data: Any = None, *, x: Any = None, y: Any = None, x_format: str | None = None, **options: Any) -> Chart:
+    """A radar chart: one spoke per label, with each series drawn as a shape joining its values.
+
+    For comparing scores across several qualities, such as a player's skills or products' ratings.
+    Values start at 0 in the middle. Rings mark the scale like gridlines: ``step`` sets the gap between
+    them and ``max`` the top value, both rounded out to whole steps. Pass data as for :func:`bars`: one
+    column, list or Series for one shape, or several columns, a dict or a list of lists for one shape
+    each, with a legend.
+    """
+    if data is None:
+        return Chart("radar", _options(options, None, None, None))
+    values, names, lbls = _data.prepare(data, x, y, x_format)
+    return Chart("radar", _options(options, values, names, lbls))
 
 
 def pictogram(data: Any = None, *, x: Any = None, y: Any = None, x_format: str | None = None, **options: Any) -> Chart:

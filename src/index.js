@@ -14,6 +14,7 @@ import './entries/waterfall.js';
 import './entries/histogram.js';
 import './entries/boxplot.js';
 import './entries/scatter.js';
+import './entries/radar.js';
 import './entries/ring.js';
 import './entries/donut.js';
 import './entries/pie.js';

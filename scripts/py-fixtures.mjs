@@ -245,6 +245,21 @@ export const CASES = {
     { values: long.slice(0, 30), labels: long.slice(0, 30).map((_, i) => `Category number ${i + 1}`), 'angle-labels': '', axis: '' },
     { values: '40,72,55', labels: 'a,b,c', horizontal: '', axis: '' },
   ],
+  // Radar charts (1.16.0).
+  radar: [
+    {},
+    { values: '8,6,9,5,7', labels: 'Speed,Strength,Skill,Stamina,Teamwork', heading: 'Player', max: 10 },
+    { values: '8,6,9,5,7|5,9,6,8,6|7,7,5,9,8', series: 'Ana,Ben,Cara', labels: 'Speed,Strength,Skill,Stamina,Teamwork', step: 2, max: 10, color: '#7c6cff,#ff6b9a,#2ec4b6' },
+    { values: '42,,65,80,55,30', labels: 'Maths,English,Science,Art,Music,PE', theme: 'light', 'show-values': '' },
+    { values: '3,5' },
+    { values: '4' },
+    { values: '-2,5,3,1', labels: 'a,b,c,d', stat: 'total' },
+    { values: '1200,25000,18000,9000', prefix: '£', animate: true, width: 520, height: 320 },
+    { values: '0,0,0' },
+    { values: '0.2,0.8,0.5', max: 1, decimals: 1, frame: 'none', background: '#101010' },
+    { values: '3,4,5|5,4', series: 'Only one name', labels: 'A very long spoke label indeed,B,C' },
+    { values: '5,7,6', max: 'abc', step: 100 },
+  ],
   // Pictograms (1.16.0).
   pictogram: [
     {},
@@ -399,6 +414,7 @@ const GAPS = {
   scatter: [{ x: '1,2,,4,5', y: '3,,5,6,7', labels: 'a,b,c,d,e', notes: 'd:Last', trend: '' }, { x: '1,2|3,null', y: '1,2|3,4', series: 'A,B' }],
   ring: [{ values: '40,,70', labels: 'A,B,C' }, { values: '40,null', max: 200 }],
   donut: [{ values: '3,,2', labels: 'A,B,C' }, { values: '3,,2,1,1,1,1,1', labels: 'a,b,c,d,e,f,g,h' }],
+  radar: [{ values: '4,,6,5', labels: 'a,b,c,d' }, { values: '1,2,3|,4,', series: 'A,B' }, { values: 'null' }],
   pictogram: [{ values: '4,,6', labels: 'a,b,c' }, { values: ',2' }, { values: 'null' }],
   pie: [{ values: '3,,2', labels: 'A,B,C' }, { values: '3,,2,1,1,1,1,1', labels: 'a,b,c,d,e,f,g,h' }],
   gauge: [{ values: 'null' }, { values: '50', zones: '30,,70' }],

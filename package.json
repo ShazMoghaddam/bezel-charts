@@ -17,6 +17,7 @@
     "./histogram": "./dist/charts/histogram.js",
     "./boxplot": "./dist/charts/boxplot.js",
     "./scatter": "./dist/charts/scatter.js",
+    "./radar": "./dist/charts/radar.js",
     "./ring": "./dist/charts/ring.js",
     "./donut": "./dist/charts/donut.js",
     "./pie": "./dist/charts/pie.js",
