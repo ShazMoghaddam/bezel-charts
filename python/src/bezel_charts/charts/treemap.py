@@ -104,7 +104,7 @@ def _label_in(name, value, share, x, y, w, h, ink) -> str:
     if tw(nm, 13.2) > room:
         return ""
     s = text(x + 6, y + 15, nm, 'fill="' + ink + '" font-family="' + SANS + '" font-size="12" font-weight="600"')
-    if h >= 36:
+    if h >= 36 and value is not None:
         pct = value if share is None else to_string(share) + "%"
         both = value if share is None else value + " · " + pct
         line = both if tw(both, 11, True) <= room else pct if tw(pct, 11, True) <= room else ""
@@ -152,7 +152,7 @@ def treemap(o, th) -> str:
                     + anim(o, "bzc-a", min(0.6, k * 0.03)) + ' data-tip="' + esc(tip) + '"' + ref(it["i"], it["v"]) + "/>"
                 )
                 k += 1
-                s += _label_in(it["name"], fmt(it["v"], o, True), share, x, y, w0, h0, ink)
+                s += _label_in(it["name"], None if o.hideValues else fmt(it["v"], o, True), share, x, y, w0, h0, ink)
         return s
 
     n_items, n_groups = len(lay["items"]), len(lay["names"])

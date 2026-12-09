@@ -17,7 +17,7 @@ const flush = () => new Promise((r) => setTimeout(r, 0));
 test('importing one chart defines its tag and <bezel-chart>, and no others', () => {
   assert.ok(customElements.get('bezel-line'));
   assert.ok(customElements.get('bezel-chart'));
-  for (const t of ['spark', 'area', 'bars', 'combo', 'waterfall', 'histogram', 'boxplot', 'scatter', 'ring', 'donut', 'gauge', 'progress', 'bullet', 'heatmap', 'treemap']) assert.equal(customElements.get(`bezel-${t}`), undefined, t);
+  for (const t of ['spark', 'area', 'bars', 'pictogram', 'combo', 'waterfall', 'histogram', 'boxplot', 'scatter', 'radar', 'ring', 'donut', 'pie', 'gauge', 'progress', 'bullet', 'heatmap', 'treemap', 'matrix']) assert.equal(customElements.get(`bezel-${t}`), undefined, t);
 });
 
 test('the entry also exports render and toSVG for its chart', () => {
@@ -26,7 +26,7 @@ test('the entry also exports render and toSVG for its chart', () => {
 
 test('a chart that is not loaded says which import to add', async () => {
   assert.throws(() => line.render('bars', { values: '1,2' }), /the bars chart isn't loaded\. Add import 'bezel-charts\/bars'/);
-  assert.throws(() => line.render('pie', {}), /unknown chart type "pie"/);
+  assert.throws(() => line.render('sankey', {}), /unknown chart type "sankey"/);
   document.body.innerHTML = '<bezel-chart type="donut" values="1,2"></bezel-chart>';
   await flush();
   assert.match(document.querySelector('bezel-chart').shadowRoot.innerHTML, /donut chart isn't loaded/);
@@ -43,7 +43,7 @@ test('every chart has a built file, an export and a budget', () => {
   const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
   const size = readFileSync('scripts/size.mjs', 'utf8');
   const built = readdirSync('dist/charts');
-  for (const t of ['spark', 'line', 'area', 'bars', 'combo', 'waterfall', 'histogram', 'boxplot', 'scatter', 'ring', 'donut', 'gauge', 'progress', 'bullet', 'heatmap', 'treemap']) {
+  for (const t of ['spark', 'line', 'area', 'bars', 'pictogram', 'combo', 'waterfall', 'histogram', 'boxplot', 'scatter', 'radar', 'ring', 'donut', 'pie', 'gauge', 'progress', 'bullet', 'heatmap', 'treemap', 'matrix']) {
     assert.ok(built.includes(`${t}.js`), t);
     assert.equal(pkg.exports[`./${t}`], `./dist/charts/${t}.js`, t);
     assert.match(size, new RegExp(`\\b${t}: \\d+`), t);

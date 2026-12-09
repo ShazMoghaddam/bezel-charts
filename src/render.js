@@ -2,7 +2,7 @@
 import { THEMES } from './core/themes.js';
 import { bool, resetIds, stableIds } from './core/util.js';
 /** Every chart type, in the order the full bundle loads them. */
-export const NAMES = ['spark', 'line', 'area', 'bars', 'combo', 'waterfall', 'histogram', 'boxplot', 'scatter', 'ring', 'donut', 'gauge', 'progress', 'bullet', 'heatmap', 'treemap', 'matrix'];
+export const NAMES = ['spark', 'line', 'area', 'bars', 'pictogram', 'combo', 'waterfall', 'histogram', 'boxplot', 'scatter', 'radar', 'ring', 'donut', 'pie', 'gauge', 'progress', 'bullet', 'heatmap', 'treemap', 'matrix'];
 
 /** The renderers loaded so far. Each chart's entry file adds its own, so a page only loads the charts it uses. */
 export const TYPES = {};
@@ -11,6 +11,13 @@ export const TYPES = {};
 export function register(type, fn) {
   TYPES[type] = fn;
 }
+
+/** What each chart is called when hide-values leaves only a neutral name for screen readers. */
+export const KINDS = {
+  spark: 'sparkline', line: 'line chart', area: 'area chart', bars: 'bar chart', pictogram: 'pictogram', combo: 'bar and line chart', waterfall: 'waterfall chart',
+  histogram: 'histogram', boxplot: 'box plot', scatter: 'scatter chart', radar: 'radar chart', ring: 'ring chart', donut: 'donut chart', pie: 'pie chart', gauge: 'gauge',
+  progress: 'progress bar', bullet: 'bullet chart', heatmap: 'calendar heatmap', treemap: 'treemap', matrix: 'matrix',
+};
 
 const camel = (k) => k.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
 
@@ -35,8 +42,24 @@ export function render(type, options = {}) {
   o.animate = bool(o.animate);
   o.frame = o.frame === 'none' ? 'none' : 'bezel';
   const mode = o.theme === 'light' || o.theme === 'dark' ? o.theme : o.autoTheme || 'dark';
+  // hide-values draws the chart but none of its numbers: no value labels, headline or tooltips, and a neutral name.
+  const hide = bool(o.hideValues);
+  if (hide) {
+    o.hideValues = true;
+    o.showValues = false;
+    o.stat = 'none';
+    o.kind = KINDS[type] || 'chart';
+  } else {
+    delete o.hideValues;
+  }
   resetIds();
-  return stableIds(TYPES[type](o, THEMES[mode]), o.id);
+  const svg = stableIds(TYPES[type](o, THEMES[mode]), o.id);
+  return hide ? hideData(svg) : svg;
+}
+
+/** Takes out everything that holds a value: hover targets, tooltip text and the data attributes click events read. */
+function hideData(svg) {
+  return toStatic(svg).replace(/ data-(?:i|s|v|skip)="[^"]*"/g, '');
 }
 
 /**

@@ -20,12 +20,15 @@ const CHARTS = [
   { id: 'bars', tag: 'bars', name: 'Bars', icon: 'M6 20v-8M12 20V5M18 20v-11' },
   { id: 'combo', tag: 'combo', name: 'Bars and line', icon: 'M5 20v-7M10 20V9M15 20v-5M20 20V8M3 11l6-4 5 3 7-5' },
   { id: 'grouped', tag: 'bars', name: 'Grouped bars', icon: 'M4 20v-8M8 20V8M14 20V9M18 20v-6' },
+  { id: 'pictogram', tag: 'pictogram', name: 'Pictogram', icon: 'M5 7h.01M10 7h.01M15 7h.01M5 12h.01M10 12h.01M5 17h.01M10 17h.01M15 17h.01M19 17h.01' },
   { id: 'waterfall', tag: 'waterfall', name: 'Waterfall', icon: 'M4 20V8h3v12zM7 8h3v4M10 12h3v3M13 15h3v5M16 6h4v14h-4' },
   { id: 'boxplot', tag: 'boxplot', name: 'Box plot', icon: 'M6 4v4M6 16v4M3 8h6v8H3zM3 12h6M16 6v3M16 15v4M13 9h6v6h-6zM13 11h6' },
   { id: 'histogram', tag: 'histogram', name: 'Histogram', icon: 'M3 20v-5h4v5M7 20V9h4v11M11 20V5h4v15M15 20v-8h4v8' },
   { id: 'scatter', tag: 'scatter', name: 'Scatter', icon: 'M6 17h.01M9 12h.01M13 14h.01M17 8h.01M19 11h.01M8 7h.01' },
+  { id: 'radar', tag: 'radar', name: 'Radar', icon: 'M12 3l8.5 6.2-3.3 10H6.8L3.5 9.2zM12 8l4 3-1.5 4.5h-5L8 11z' },
   { id: 'ring', tag: 'ring', name: 'Rings', icon: 'M12 4a8 8 0 1 1-8 8M12 8a4 4 0 1 1-4 4' },
   { id: 'donut', tag: 'donut', name: 'Donut', icon: 'M12 3a9 9 0 0 1 9 9M19.4 17.2A9 9 0 1 1 12 3' },
+  { id: 'pie', tag: 'pie', name: 'Pie', icon: 'M12 3a9 9 0 1 0 9 9h-9zM15 2.5A8 8 0 0 1 21.5 9H15z' },
   { id: 'treemap', tag: 'treemap', name: 'Treemap', icon: 'M3 4h10v10H3zM15 4h6v6h-6zM15 12h6v8h-6zM3 16h10v4H3z' },
   { id: 'gauge', tag: 'gauge', name: 'Gauge', icon: 'M4 17a8 8 0 0 1 16 0M12 17l4-5' },
   { id: 'progress', tag: 'progress', name: 'Progress', icon: 'M4 10h16v4H4zM4 10h9v4H4z' },
@@ -50,6 +53,9 @@ const PRESETS = {
   scatter: { heading: 'Study hours vs exam score', x: '2,3,3.5,4,5,5.5,6,6.5,7,8,8.5,9,10,11,12', y: '48,52,61,55,63,58,70,66,72,75,71,82,80,88,91', 'x-label': 'Hours studied', 'y-label': 'Score', suffix: '%', trend: '' },
   ring: { heading: 'Today', values: '72,45,90', labels: 'Move,Focus,Sleep' },
   donut: { heading: 'Monthly budget', values: '1200,420,210,160,140', labels: 'Rent,Food,Bills,Travel,Fun', prefix: '£' },
+  pie: { heading: 'How we get to school', values: '12,8,5,3', labels: 'Walk,Car,Bus,Bike' },
+  pictogram: { heading: 'Favourite pets in Year 3', values: '7,12,4,9', labels: 'Cats,Dogs,Fish,Birds', per: '2', 'key-label': 'children' },
+  radar: { heading: 'Player ratings', values: '8,6,9,5,7|5,9,6,8,6', series: 'Ana,Ben', labels: 'Speed,Strength,Skill,Stamina,Teamwork', max: '10' },
   treemap: { heading: 'Portfolio by holding', values: '7.1,6.4,5.9,3.8,2.2,4.1,3.2,2.6,3.3,2.8,2.9,2.1,2.4,1.6', labels: 'Apple,Microsoft,Nvidia,Alphabet,Broadcom,JPMorgan,Visa,Mastercard,UnitedHealth,Eli Lilly,Amazon,Tesla,Exxon,Chevron', groups: 'Tech,Tech,Tech,Tech,Tech,Finance,Finance,Finance,Health,Health,Consumer,Consumer,Energy,Energy', suffix: '%', decimals: '1' },
   gauge: { heading: 'Server load', values: '63', labels: 'CPU', zones: '60,85' },
   progress: { heading: 'Sprint 14', values: '18,6,3', labels: 'Done,In review,Blocked', max: '34' },
@@ -57,11 +63,11 @@ const PRESETS = {
   matrix: { heading: 'Sales by region · £k', values: '42,38,45,51,58,61,66,64,55,49,47,70|31,29,35,40,44,52,57,55,46,39,36,58|25,27,30,33,36,40,43,41,35,30,28,45|38,35,41,47,53,57,60,59,50,45,43,64|18,17,20,24,27,31,34,33,27,22,21,36',
     rows: 'North,South,East,West,Scotland', labels: 'Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec', prefix: '£', 'show-values': '' },
 };
-const HEIGHTS = { spark: [40, 160, 64], line: [120, 360, 170], area: [120, 360, 170], histogram: [120, 360, 190], combo: [120, 360, 200], waterfall: [140, 400, 200], boxplot: [120, 360, 200], bars: [90, 320, 140], grouped: [90, 320, 140], scatter: [150, 400, 210], ring: [100, 260, 140], donut: [110, 260, 150], gauge: [90, 220, 130], treemap: [160, 480, 260] };
+const HEIGHTS = { spark: [40, 160, 64], line: [120, 360, 170], area: [120, 360, 170], histogram: [120, 360, 190], combo: [120, 360, 200], waterfall: [140, 400, 200], boxplot: [120, 360, 200], bars: [90, 320, 140], grouped: [90, 320, 140], scatter: [150, 400, 210], ring: [100, 260, 140], donut: [110, 260, 150], pie: [110, 260, 150], radar: [180, 420, 260], gauge: [90, 220, 130], treemap: [160, 480, 260] };
 // Look settings survive a change of chart type; data does not.
 const KEEP = ['theme', 'frame', 'corners', 'background', 'lang', 'static', 'no-tooltips'];
-const ORDER = ['heading', 'values', 'series', 'x', 'y', 'x-label', 'y-label', 'labels', 'rows', 'levels', 'groups', 'start', 'min', 'max', 'prefix', 'suffix', 'decimals', 'compact', 'lang', 'stat', 'delta',
-  'delta-label', 'goal', 'goal-label', 'notes', 'show-values', 'straight', 'fill', 'zero', 'horizontal', 'stacked', 'angle-labels', 'highlight', 'trend', 'bins', 'bin-width', 'mark', 'percent', 'whiskers', 'line', 'line-series', 'line-prefix', 'line-suffix', 'line-decimals', 'line-label', 'line-zero', 'dates', 'log', 'band-low', 'band-high', 'band-mid', 'band-series', 'dash', 'markers', 'patterns', 'zones', 'zone-labels', 'targets', 'totals',
+const ORDER = ['heading', 'values', 'series', 'x', 'y', 'x-label', 'y-label', 'labels', 'rows', 'levels', 'groups', 'start', 'per', 'key-label', 'icon', 'icon-path', 'min', 'max', 'axis', 'step', 'prefix', 'suffix', 'decimals', 'compact', 'lang', 'stat', 'delta',
+  'delta-label', 'goal', 'goal-label', 'notes', 'show-values', 'hide-values', 'straight', 'fill', 'zero', 'horizontal', 'stacked', 'angle-labels', 'highlight', 'trend', 'bins', 'bin-width', 'mark', 'percent', 'whiskers', 'line', 'line-series', 'line-prefix', 'line-suffix', 'line-decimals', 'line-label', 'line-zero', 'dates', 'log', 'band-low', 'band-high', 'band-mid', 'band-series', 'dash', 'markers', 'patterns', 'zones', 'zone-labels', 'targets', 'totals',
   'center-label', 'theme', 'frame', 'corners', 'height', 'color', 'background', 'no-tooltips', 'static'];
 
 const all = CHARTS.map((c) => c.id);
@@ -74,23 +80,23 @@ const effectiveStat = (ui, a) => a.stat || statDefault(ui);
 const FIELDS = [
   { tab: 'data', kind: 'import', only: all },
   { tab: 'data', key: 'heading', kind: 'text', label: 'Title', placeholder: 'e.g. Monthly sales', only: all },
-  { tab: 'data', kind: 'series', only: only('line', 'area', 'bars', 'grouped', 'histogram', 'boxplot', 'combo', 'matrix') },
+  { tab: 'data', kind: 'series', only: only('line', 'area', 'bars', 'grouped', 'histogram', 'boxplot', 'combo', 'matrix', 'radar') },
   { tab: 'data', key: 'dates', kind: 'text', label: 'Dates', placeholder: 'e.g. 2026-01-01, 2026-01-08, 2026-03-01', only: only('line', 'area'),
     hint: 'One per point, as YYYY-MM-DD. Points then sit where they fall in time, and the axis picks its own steps.' },
   { tab: 'data', key: 'line', kind: 'text', label: 'Line values', placeholder: 'e.g. 3.1, 3.4, 3.6', only: only('combo'),
     hint: 'Read against the right-hand axis. Separate several lines with |.' },
   { tab: 'data', key: 'line-series', kind: 'text', label: 'Line names', placeholder: 'e.g. Conversion', only: only('combo') },
   { tab: 'data', kind: 'groups', only: only('scatter') },
-  { tab: 'data', key: 'values', kind: 'numbers', only: only('spark', 'ring', 'donut', 'treemap', 'progress', 'heatmap'),
-    label: { spark: 'Values', ring: 'Values, one ring each', donut: 'Values, one slice each', treemap: 'Values, one tile each', progress: 'Values, one segment each', heatmap: 'Values, one per day' },
+  { tab: 'data', key: 'values', kind: 'numbers', only: only('spark', 'ring', 'donut', 'pie', 'pictogram', 'treemap', 'progress', 'heatmap'),
+    label: { spark: 'Values', ring: 'Values, one ring each', donut: 'Values, one slice each', pie: 'Values, one slice each', pictogram: 'Values, one row each', treemap: 'Values, one tile each', progress: 'Values, one segment each', heatmap: 'Values, one per day' },
     hint: 'Separate with commas, spaces or new lines. You can paste two columns from a spreadsheet to fill the labels as well.' },
   { tab: 'data', key: 'values', kind: 'number', label: 'Reading', only: only('gauge') },
   { tab: 'data', key: 'values', kind: 'numbers', label: 'Changes, in order', only: only('waterfall'),
     hint: 'Rises are positive and falls negative. For a total bar, put the opening amount for a start or 0 for a subtotal.' },
   { tab: 'data', key: 'values', kind: 'numbers', label: 'Values, one row each', only: only('bullet') },
   { tab: 'data', key: 'targets', kind: 'numbers', label: 'Targets', only: only('bullet'), hint: 'One per row, or one number for every row. Drawn as an upright line.' },
-  { tab: 'data', key: 'labels', kind: 'list', label: 'Labels', only: only('spark', 'line', 'area', 'bars', 'grouped', 'combo', 'waterfall', 'ring', 'donut', 'treemap', 'progress', 'bullet'),
-    hint: { treemap: 'One per tile, written on the tile when it fits.', waterfall: 'One per step, along the bottom.', bullet: 'One per row, on the left.', spark: 'One per value, shown in tooltips.', line: 'One per point, along the bottom.', area: 'One per point, along the bottom.', combo: 'One per column, along the bottom.', bars: 'One per bar, along the bottom.', grouped: 'One per group, along the bottom.', ring: 'One per ring.', donut: 'One per slice.', progress: 'One per segment.' } },
+  { tab: 'data', key: 'labels', kind: 'list', label: 'Labels', only: only('spark', 'line', 'area', 'bars', 'grouped', 'combo', 'waterfall', 'ring', 'donut', 'pie', 'pictogram', 'radar', 'treemap', 'progress', 'bullet'),
+    hint: { pie: 'One per slice.', pictogram: 'One per row, on the left.', radar: 'One per spoke, from the top going clockwise.', treemap: 'One per tile, written on the tile when it fits.', waterfall: 'One per step, along the bottom.', bullet: 'One per row, on the left.', spark: 'One per value, shown in tooltips.', line: 'One per point, along the bottom.', area: 'One per point, along the bottom.', combo: 'One per column, along the bottom.', bars: 'One per bar, along the bottom.', grouped: 'One per group, along the bottom.', ring: 'One per ring.', donut: 'One per slice.', progress: 'One per segment.' } },
   { tab: 'data', key: 'labels', kind: 'text', label: 'Caption', placeholder: 'e.g. CPU', only: only('gauge') },
   { tab: 'data', key: 'labels', kind: 'list', label: 'Point names (optional)', hint: 'Shown in tooltips, in the same order as the points.', only: only('scatter') },
   { tab: 'data', kind: 'pair', only: only('gauge'), fields: [{ key: 'min', kind: 'number', label: 'Lowest', placeholder: '0' }, { key: 'max', kind: 'number', label: 'Highest', placeholder: '100' }] },
@@ -100,6 +106,12 @@ const FIELDS = [
   { tab: 'data', key: 'max', kind: 'number', label: 'Out of', placeholder: 'Total', hint: 'The full length of the bar. Leave empty to use the total.', only: only('progress') },
   { tab: 'data', kind: 'pair', only: only('scatter'), fields: [{ key: 'x-label', kind: 'text', label: 'Across (x) title', placeholder: 'e.g. Hours' }, { key: 'y-label', kind: 'text', label: 'Up (y) title', placeholder: 'e.g. Score' }] },
   { tab: 'data', key: 'start', kind: 'date', label: 'First day', only: only('heatmap') },
+  { tab: 'data', kind: 'pair', only: only('pictogram'), fields: [{ key: 'per', kind: 'number', label: 'Each icon is worth', placeholder: '1' }, { key: 'key-label', kind: 'text', label: 'Counting', placeholder: 'e.g. children' }],
+    hint: 'The key under the chart says it, such as “= 2 children”. A leftover part is a cut icon, so 7 at 2 each is three and a half.' },
+  { tab: 'data', key: 'icon', kind: 'select', label: 'Icon', only: only('pictogram'),
+    options: [['', 'Circle'], ['square', 'Square'], ['star', 'Star'], ['heart', 'Heart'], ['person', 'Person'], ['tick', 'Tick']] },
+  { tab: 'data', kind: 'pair', only: only('radar'), fields: [{ key: 'max', kind: 'number', label: 'Scale up to', placeholder: 'Highest value' }, { key: 'step', kind: 'number', label: 'Rings every', placeholder: 'Auto' }],
+    hint: 'Both are rounded out to whole steps, like an axis.' },
   { tab: 'data', key: 'labels', kind: 'list', label: 'Column names', placeholder: 'e.g. Jan, Feb, Mar', only: only('matrix'), hint: 'One per column, along the top. They lean over when they don’t fit side by side.' },
   { tab: 'data', key: 'levels', kind: 'list', label: 'Levels (optional)', placeholder: 'e.g. Low, Medium, High', only: only('matrix'),
     hint: 'Names instead of numbers: 0 is the first level, 1 the second and so on, each in its own colour with a legend. Other values show as missing.' },
@@ -133,7 +145,10 @@ const FIELDS = [
   { tab: 'extras', key: 'max', kind: 'number', label: 'Scale up to', placeholder: 'Automatic', only: only('bullet'), hint: 'The same end for every row. Leave empty and each row fits its own numbers.' },
   { tab: 'extras', key: 'center-label', kind: 'text', label: 'Centre wording', placeholder: 'Total', only: only('donut') },
   { tab: 'data', key: 'groups', kind: 'list', label: 'Groups', placeholder: 'e.g. Tech, Tech, Finance', only: only('treemap'), hint: 'One per tile. Each group is a block in its own colour; leave empty for a colour per tile.' },
-  { tab: 'extras', key: 'show-values', kind: 'toggle', label: 'Show values on the chart', only: only('spark', 'line', 'area', 'bars', 'grouped') },
+  { tab: 'extras', key: 'show-values', kind: 'toggle', label: 'Show values on the chart', only: only('spark', 'line', 'area', 'bars', 'grouped', 'pictogram', 'radar'), when: (a) => !('hide-values' in a) },
+  { tab: 'extras', key: 'axis', kind: 'toggle', label: 'A value axis up the side', only: only('bars', 'grouped'), when: (a) => !('horizontal' in a) && !a.step },
+  { tab: 'extras', key: 'step', kind: 'number', label: 'Axis goes up in', placeholder: 'Auto, or e.g. 2, 5, 10', only: only('bars', 'grouped', 'line', 'area'), when: (a) => !('horizontal' in a),
+    hint: 'The gap between axis numbers and gridlines. The ends move out to whole steps. On bars it adds the axis.' },
   { tab: 'extras', key: 'show-values', kind: 'toggle', label: 'Write each value in its cell', only: only('matrix'), when: (a) => !a.levels },
   { tab: 'extras', key: 'horizontal', kind: 'toggle', label: 'Horizontal bars', only: only('bars', 'grouped') },
   { tab: 'extras', key: 'horizontal', kind: 'toggle', label: 'Lay the boxes on their side', only: only('boxplot') },
@@ -172,7 +187,9 @@ const FIELDS = [
   { tab: 'extras', key: 'dash', kind: 'toggle', label: 'A different dash for each line', only: only('line', 'area', 'combo'), when: (a, ui) => String((ui === 'combo' ? a.line : a.values) || '').includes('|') },
   { tab: 'extras', key: 'markers', kind: 'toggle', label: 'Shapes on the points', only: only('line', 'area', 'combo', 'scatter'), when: (a, ui) => ui !== 'scatter' || String(a.x || '').includes('|') },
   { tab: 'extras', key: 'patterns', kind: 'toggle', label: 'A different pattern for each series', only: only('grouped', 'area', 'histogram', 'combo'), when: (a, ui) => ui === 'grouped' || String(a.values || '').includes('|') },
-  { tab: 'extras', key: 'no-tooltips', kind: 'toggle', invert: true, label: 'Exact values on hover and with the keyboard', only: all },
+  { tab: 'extras', key: 'hide-values', kind: 'toggle', label: 'Hide every value, for quizzes', only: all,
+    hint: 'Keeps the scale, such as axis numbers or a key, and leaves out every value, tooltip and label that would give an answer away.' },
+  { tab: 'extras', key: 'no-tooltips', kind: 'toggle', invert: true, label: 'Exact values on hover and with the keyboard', only: all, when: (a) => !('hide-values' in a) },
   { tab: 'extras', key: 'static', kind: 'toggle', invert: true, label: 'Animate when it first appears', only: all },
 ];
 
@@ -369,7 +386,7 @@ export function createStudio(root) {
   function applyTable(t) {
     // Start from a clean sheet: words and units from the sample data don't belong to the user's file.
     for (const k of ['values', 'labels', 'series', 'rows', 'levels', 'x', 'y', 'x-label', 'y-label', 'notes', 'start', 'goal', 'goal-label', 'zones', 'max', 'min',
-      'color', 'prefix', 'suffix', 'delta-label', 'center-label'])
+      'color', 'prefix', 'suffix', 'delta-label', 'center-label', 'per', 'key-label'])
       delete attrs[k];
     const unitFrom = (c) => {
       if (c?.prefix) attrs.prefix = c.prefix;
@@ -402,7 +419,7 @@ export function createStudio(root) {
         attrs['line-series'] = (N[1].name || 'Line').replace(/,/g, ' ');
         return `${rows}.${from} bars from ${name(N[0])}, the line from ${name(N[1])}.`;
       }
-      case 'line': case 'area': case 'bars': case 'grouped': case 'histogram': case 'boxplot': {
+      case 'line': case 'area': case 'bars': case 'grouped': case 'histogram': case 'boxplot': case 'radar': {
         if (ui === 'histogram' || ui === 'boxplot') delete attrs.labels;
         // A date column spaces line and area points in time.
         if ((ui === 'line' || ui === 'area') && shortDate) {
@@ -661,9 +678,9 @@ export function createStudio(root) {
         const rows = seriesRows(), lines = String(attrs.line || '').split('|').filter((v) => v.trim()), names = listOf(attrs['line-series']);
         return rows.map((r, i) => r.name || (rows.length > 1 ? `Bars ${i + 1}` : 'Bars')).concat(lines.map((_, i) => names[i] || (lines.length > 1 ? `Line ${i + 1}` : 'Line')));
       }
-      case 'line': case 'area': case 'bars': case 'grouped': case 'histogram': case 'boxplot': {
+      case 'line': case 'area': case 'bars': case 'grouped': case 'histogram': case 'boxplot': case 'radar': {
         const rows = seriesRows();
-        return rows.length > 1 ? rows.map((r, i) => r.name || `Series ${i + 1}`) : [ui === 'line' ? 'Line' : ui === 'area' ? 'Area' : 'Bars'];
+        return rows.length > 1 ? rows.map((r, i) => r.name || `Series ${i + 1}`) : [ui === 'line' ? 'Line' : ui === 'area' ? 'Area' : ui === 'radar' ? 'Shape' : 'Bars'];
       }
       case 'scatter': {
         const rows = groupRows();
@@ -681,9 +698,9 @@ export function createStudio(root) {
         const groups = [...new Set(listOf(attrs.groups).map((g) => g || 'Other'))];
         return groups.length ? groups : Array.from({ length: Math.max(1, Math.min(8, valuesCount)) }, (_, i) => labels[i] || `#${i + 1}`);
       }
-      case 'ring': case 'donut': case 'progress': {
-        const n = Math.max(1, Math.min(ui === 'donut' ? 6 : 8, valuesCount));
-        return Array.from({ length: n }, (_, i) => (ui === 'donut' && valuesCount > 6 && i === 5 ? 'Other' : labels[i] || `#${i + 1}`));
+      case 'ring': case 'donut': case 'pie': case 'progress': case 'pictogram': {
+        const parts = ui === 'donut' || ui === 'pie', n = Math.max(1, Math.min(parts ? 6 : 8, valuesCount));
+        return Array.from({ length: n }, (_, i) => (parts && valuesCount > 6 && i === 5 ? 'Other' : labels[i] || `#${i + 1}`));
       }
       case 'waterfall':
         return ['Rise', 'Fall', 'Total'];

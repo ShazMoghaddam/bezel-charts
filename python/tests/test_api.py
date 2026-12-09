@@ -300,9 +300,9 @@ def test_unknown_columns_and_types():
     with pytest.raises(KeyError):
         bc.line(df, y="nope")
     with pytest.raises(ValueError, match="unknown chart type"):
-        bc.to_svg("pie")
+        bc.to_svg("sankey")
     with pytest.raises(AttributeError):
-        bc.pie  # noqa: B018
+        bc.sankey  # noqa: B018
 
 
 def test_chart_object(tmp_path):
@@ -621,3 +621,57 @@ def test_bullet_targets_from_a_column_a_list_or_one_number():
     one = bc.bullet([70, 90], target=80)
     assert ids(one.svg) == ids(bc.to_svg("bullet", values="70,90", targets="80"))
     assert "1 of 2 measures at or above target" in one.svg
+
+
+def test_bars_axis_from_python():
+    with_axis = bc.bars([7, 12, 4], labels=["Mon", "Tue", "Wed"], axis=True).svg
+    assert texts(with_axis)[:4] == ["0", "5", "10", "15"]
+    assert 'stroke-dasharray="2 4"' not in bc.bars([7, 12, 4], labels=["Mon", "Tue", "Wed"]).svg
+
+
+def test_step_from_python():
+    assert texts(bc.bars([3, 23, 11], step=5).svg)[:6] == ["0", "5", "10", "15", "20", "25"]
+    assert texts(bc.line([12, 18, 15], zero=True, step=5).svg)[:5] == ["0", "5", "10", "15", "20"]
+
+
+def test_an_unusable_step_warns_and_falls_back():
+    auto = bc.bars([1, 500], axis=True).svg
+    with pytest.warns(UserWarning, match=r'step="1" would draw 501 gridlines, more than 21'):
+        assert bc.bars([1, 500], step=1).svg == auto
+    with pytest.warns(UserWarning, match=r'step="-2" is not a positive number'):
+        bc.line([3, 8], step=-2)
+
+
+def test_hide_values_from_python():
+    chart = bc.bars([7, 12, 4], labels=["Cats", "Dogs", "Fish"], heading="Pets", show_values=True, hide_values=True)
+    assert chart.alt == "Pets: bar chart", "the alt text lists no values"
+    assert texts(chart.svg) == ["PETS", "Cats", "Dogs", "Fish"] and "data-tip" not in chart.svg
+    assert texts(bc.donut([5, 3, 2], labels=["A", "B", "C"], hide_values=True).svg) == ["A", "B", "C"]
+    assert bc.bars([7, 12], hide_values=False).svg == bc.bars([7, 12]).svg
+
+
+def test_pie_from_python():
+    chart = bc.pie({"Cats": 7, "Dogs": 12, "Fish": 4}, heading="Pets")
+    assert chart.type == "pie"
+    assert texts(chart.svg) == ["PETS", "Cats", "30%", "Dogs", "52%", "Fish", "17%"], "no total in the middle"
+    assert chart.alt.startswith("Pets: total 23 across 3 parts")
+    assert texts(bc.pie(pd.Series([5, 3], index=["A", "B"]), hide_values=True).svg) == ["A", "B"]
+
+
+def test_pictogram_from_python():
+    chart = bc.pictogram({"Cats": 7, "Dogs": 12}, per=2, key_label="children", heading="Pets")
+    assert chart.type == "pictogram"
+    assert texts(chart.svg) == ["PETS", "Cats", "Dogs", "= 2 children"]
+    assert chart.alt.startswith("Pets: 2 rows, each icon 2 children, highest Dogs 12. Cats 7, Dogs 12")
+    assert bc.pictogram(pd.Series([3, 5], index=["A", "B"]), icon="star").svg.count('fill="') > 4
+    with pytest.warns(UserWarning, match="needs 24 icons"):
+        bc.pictogram([120, 45], per=5)
+
+
+def test_radar_from_python():
+    chart = bc.radar([8, 6, 9], labels=["Speed", "Strength", "Skill"], max=10, heading="Player")
+    assert chart.type == "radar"
+    assert texts(chart.svg) == ["PLAYER", "Speed", "Strength", "Skill", "5", "10"]
+    assert chart.alt.startswith("Player: 3 spokes, highest Skill 9. Speed 8, Strength 6, Skill 9")
+    df = pd.DataFrame({"skill": ["Speed", "Strength", "Skill"], "Ana": [8, 6, 9], "Ben": [5, 9, 6]})
+    assert "Ana" in texts(bc.radar(df, x="skill").svg)

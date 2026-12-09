@@ -62,7 +62,7 @@ def ring(o, th) -> str:
                 + esc(label_of(i) + ": " + show(n) + ("" if auto or not ok(n) else " of " + fmt(mx, o))) + '"' + ref(i, n) + "/>"
             )
         if single:
-            s += text(
+            s += "" if o.hideValues else text(
                 cx, cy + size * 0.08, show(v[0]),
                 'text-anchor="middle" fill="' + th["fg"] + '" font-family="' + SANS + '" font-size="' + R(size * 0.22)
                 + '" font-weight="800"',
@@ -81,10 +81,10 @@ def ring(o, th) -> str:
                         lx + 14, y + 4, trunc(label_of(i), math.floor((x0 + w - lx - 60) / 6.7)),
                         'fill="' + th["fg"] + '" font-family="' + SANS + '" font-size="12"',
                     )
-                    + text(
+                    + ("" if o.hideValues else text(
                         x0 + w, y + 4, show(n),
                         'text-anchor="end" fill="' + th["fg"] + '" font-family="' + MONO + '" font-size="11" font-weight="600"',
-                    )
+                    ))
                 )
         return s
 

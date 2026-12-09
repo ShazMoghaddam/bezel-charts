@@ -27,14 +27,14 @@ from ._spec import to_spec as _to_spec
 from ._render import render as _render
 from ._render import to_svg as _to_svg
 from ._tile import THEMES as themes
-from ._util import Opts, fmt, lst, series
+from ._util import Opts, bool_, fmt, lst, series
 from ._util import fmtv as _fmtv
 from .charts import TYPES
 from .charts.waterfall import walk as _walk
 
-__version__ = "1.15.0"
+__version__ = "1.16.0"
 __all__ = [
-    "Chart", "area", "bars", "boxplot", "bullet", "combo", "histogram", "donut", "gauge", "heatmap", "line", "matrix", "progress", "render", "ring", "scatter", "spark", "themes", "treemap",
+    "Chart", "area", "bars", "boxplot", "bullet", "combo", "histogram", "donut", "gauge", "heatmap", "line", "matrix", "pictogram", "pie", "progress", "radar", "render", "ring", "scatter", "spark", "themes", "treemap",
     "to_spec", "to_svg", "types", "waterfall", "__version__",
 ]
 
@@ -93,7 +93,10 @@ class Chart:
         m = re.search(r'aria-label="([^"]*)"', self.svg)
         out = html.unescape(m.group(1)) if m else f"{self.type} chart"
         o = Opts({_camel(k): v for k, v in self.options.items()})
-        S = series(o.values) if self.type in ("spark", "line", "area", "bars", "donut", "progress", "bullet") else []
+        # With hide-values the alt text is the chart's neutral name only, like its title.
+        if bool_(o.hideValues):
+            return out
+        S = series(o.values) if self.type in ("spark", "line", "area", "bars", "pictogram", "radar", "donut", "pie", "progress", "bullet") else []
         if len(S) == 1:
             labels = lst(o.labels)
             parts = [(labels[i] + " " if i < len(labels) and labels[i] else "") + _fmtv(v, o) for i, v in enumerate(S[0])]
@@ -261,6 +264,34 @@ def bars(data: Any = None, *, x: Any = None, y: Any = None, x_format: str | None
     return Chart("bars", _options(options, values, names, lbls))
 
 
+def radar(data: Any = None, *, x: Any = None, y: Any = None, x_format: str | None = None, **options: Any) -> Chart:
+    """A radar chart: one spoke per label, with each series drawn as a shape joining its values.
+
+    For comparing scores across several qualities, such as a player's skills or products' ratings.
+    Values start at 0 in the middle. Rings mark the scale like gridlines: ``step`` sets the gap between
+    them and ``max`` the top value, both rounded out to whole steps. Pass data as for :func:`bars`: one
+    column, list or Series for one shape, or several columns, a dict or a list of lists for one shape
+    each, with a legend.
+    """
+    if data is None:
+        return Chart("radar", _options(options, None, None, None))
+    values, names, lbls = _data.prepare(data, x, y, x_format)
+    return Chart("radar", _options(options, values, names, lbls))
+
+
+def pictogram(data: Any = None, *, x: Any = None, y: Any = None, x_format: str | None = None, **options: Any) -> Chart:
+    """A pictogram: one row of icons per label, each icon standing for ``per`` of something (1 unless set).
+
+    A key underneath says what one icon is worth, such as "= 2 children" with ``key_label="children"``.
+    A leftover part is a cut icon, so 7 with ``per=2`` is three and a half icons. ``icon`` picks a
+    built-in icon (circle, square, star, heart, person or tick), one for all rows or a list with one per
+    row, and ``icon_path`` draws your own from an SVG path in a 24 by 24 box. Pass a list, a dict of name
+    to value, a Series (its index names the rows) or a DataFrame with ``y=`` for the values and ``x=``
+    for the names.
+    """
+    return _parts_chart("pictogram", data, x, y, x_format, options)
+
+
 def boxplot(data: Any = None, *, y: Any = None, by: Any = None, **options: Any) -> Chart:
     """Box plots: one box per group of raw values, with quartiles calculated the way pandas does.
 
@@ -404,6 +435,17 @@ def donut(data: Any = None, *, x: Any = None, y: Any = None, x_format: str | Non
     DataFrame with ``y=`` for the values and ``x=`` for the names.
     """
     return _parts_chart("donut", data, x, y, x_format, options)
+
+
+def pie(data: Any = None, *, x: Any = None, y: Any = None, x_format: str | None = None, **options: Any) -> Chart:
+    """A pie chart of parts of a whole, with percentages in the legend. Like :func:`donut` with no hole.
+
+    Slices start at the top and go clockwise, with thin lines between them. Beyond six parts, the five
+    largest are kept and the rest are added up as "Other". Negative values count as 0. Pass a list, a
+    dict of name to value, a Series such as ``value_counts()``, or a DataFrame with ``y=`` for the
+    values and ``x=`` for the names.
+    """
+    return _parts_chart("pie", data, x, y, x_format, options)
 
 
 def treemap(data: Any = None, *, x: Any = None, y: Any = None, by: Any = None, x_format: str | None = None, **options: Any) -> Chart:

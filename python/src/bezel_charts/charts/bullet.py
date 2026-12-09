@@ -119,7 +119,7 @@ def bullet(o, th) -> str:
                 s += '<line x1="' + R(X(t)) + '" x2="' + R(X(t)) + '" y1="' + R(cy - 8) + '" y2="' + R(cy + 8) + '" stroke="' + th["fg"] + '" stroke-width="2.5"/>'
             if i < len(labels):
                 s += text(x0, cy + 4, trunc(labels[i], math.floor(lab_w / 6.7)), 'fill="' + th["fg"] + '" font-family="' + SANS + '" font-size="12"')
-            s += text(x0 + w, cy + 4, fmt(val, o) if ok(val) else "–", 'text-anchor="end" fill="' + th["fg"] + '" font-family="' + MONO + '" font-size="11" font-weight="600"')
+            s += "" if o.hideValues else text(x0 + w, cy + 4, fmt(val, o) if ok(val) else "–", 'text-anchor="end" fill="' + th["fg"] + '" font-family="' + MONO + '" font-size="11" font-weight="600"')
             s += hit(x0, ry, w, row_h - 8, tip_of(i), i, val)
         return s
 

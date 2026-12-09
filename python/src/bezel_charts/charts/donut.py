@@ -8,7 +8,7 @@ from .._js import js_round
 from .._tile import tile
 from .._util import (
     ref, MONO, SANS, N, R, anim, empty_state, esc, fmt, has, ok, hit, jmax, jmin, lst, num, nums, palette, small, stat_of,
-    text, to_string, total, trunc, utf16_len,
+    text, to_string, total, trunc, truthy, utf16_len,
 )
 
 
@@ -68,6 +68,11 @@ def _centre(o, th, cx, cy, size, sw, tot) -> str:
 
 
 def donut(o, th) -> str:
+    return slices(o, th, False)
+
+
+def slices(o, th, pie) -> str:
+    """Parts of a whole: a donut, or with pie set a full pie with no hole. See slices in src/charts/donut.js."""
     # A missing part has no size to show, so it's left out of the ring and the legend.
     every = nums(o.values)
     keep0 = [i for i, n in enumerate(every) if ok(n)]
@@ -102,10 +107,12 @@ def donut(o, th) -> str:
         size = jmin(h, w * 0.5)
         cx = x0 + size / 2
         cy = y0 + h / 2
-        sw = size * 0.16
+        # A pie is a ring as wide as its radius: each slice is a stroke reaching from the centre to the edge.
+        sw = size / 2 if pie else size * 0.16
         r = (size - sw) / 2
         start = 0
-        gap = 0.9 if len([n for n in v if n]) > 1 else 0
+        many = len([n for n in v if n]) > 1
+        gap = 0.9 if many and not pie else 0
         for i, n in enumerate(v):
             length = n / tot * 100
             if length <= 0:
@@ -118,7 +125,20 @@ def donut(o, th) -> str:
                 + anim(o, "bzc-a", i * 0.08) + "/>"
             )
             start += length
-        s += _centre(o, th, cx, cy, size, sw, tot)
+        if pie and many:
+            bg = to_string(o.background if truthy(o.background) else th["tile"])
+            at0 = 0
+            for n in v:
+                if not (n > 0):
+                    continue
+                a = at0 / tot * 2 * math.pi - math.pi / 2
+                s += (
+                    '<line x1="' + R(cx) + '" y1="' + R(cy) + '" x2="' + R(cx + math.cos(a) * size / 2) + '" y2="'
+                    + R(cy + math.sin(a) * size / 2) + '" stroke="' + bg + '" stroke-width="2"' + anim(o, "bzc-a") + "/>"
+                )
+                at0 += n
+        if not pie and not o.hideValues:
+            s += _centre(o, th, cx, cy, size, sw, tot)
         lx = x0 + size + 22
         row_h = jmin(24, h / len(v))
         ly = cy - row_h * len(v) / 2
@@ -132,10 +152,10 @@ def donut(o, th) -> str:
                     lx + 14, y + 4, trunc(name(i), math.floor((x0 + w - lx - 50) / 6.7)),
                     'fill="' + th["fg"] + '" font-family="' + SANS + '" font-size="12"',
                 )
-                + text(
+                + ("" if o.hideValues else text(
                     x0 + w, y + 4, N(pct) + "%",
                     'text-anchor="end" fill="' + th["muted"] + '" font-family="' + MONO + '" font-size="11" font-weight="600"',
-                )
+                ))
                 + hit(lx, y - row_h / 2, x0 + w - lx, row_h, tip, i, n)
             )
         start = 0

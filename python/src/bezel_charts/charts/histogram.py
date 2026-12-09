@@ -127,7 +127,7 @@ def histogram(o, th) -> str:
                 v = mean(ser) if m == "mean" else median(ser)
                 lines.append({
                     "x": px + (v - lo) / span * pw, "c": pal[j % len(pal)] if multi else th["fg"],
-                    "t": (name_of(j) + " " if multi else "") + m + " " + fmt(v, o),
+                    "t": (name_of(j) + " " if multi else "") + m + ("" if o.hideValues else " " + fmt(v, o)),
                 })
         if lines:
             xs = [ln["x"] for ln in lines]

@@ -1,5 +1,6 @@
-import { newId, r2, num, has, list, series, tw, trunc, bool, fmt, fmtv, ok, real, gapNote, gapMark, text, small, hit, anim, palette, emptyState, goalLine, goalText, statOf, SANS, MONO, at, parseNotes } from '../core/util.js';
-import { legend, seriesTable, styleOf, pattern, PATTERNS } from '../core/series.js';
+import { newId, r2, num, has, list, series, tw, trunc, bool, fmt, fmtv, ok, real, gapNote, gapMark, text, small, hit, anim, palette, emptyState, goalLine, goalText, statOf, SANS, MONO, at, parseNotes, axisShort } from '../core/util.js';
+import { legend, seriesTable, styleOf, pattern, PATTERNS, niceScale, axisWidth } from '../core/series.js';
+import { stepScale } from '../core/steps.js';
 import { tile, dims } from '../core/tile.js';
 import { noteLayout, noteMarks } from '../core/notes.js';
 
@@ -9,6 +10,8 @@ var ANGLE = 40, ANGLE_MAX_CHARS = 24;
 /**
  * Bars, vertical or horizontal. Separate several series with "|" in values to get grouped bars:
  * values="4,9,6|3,7,8" series="2026,2025". Add `stacked` to pile the series into one bar instead.
+ * Upright bars take `axis` for a value axis with gridlines up the left, styled like the line chart's. `step` sets the gap
+ * between its numbers, such as step="5", and turns the axis on by itself.
  */
 export default function bars(o, th) {
   var S = series(o.values), names = list(o.series), labels = list(o.labels), pal = palette(o, th);
@@ -71,14 +74,15 @@ export default function bars(o, th) {
     if (horiz) {
       var labW = labels.length ? Math.min(w * 0.4, Math.max.apply(null, labels.map(function (l) { return tw(l, 12); })) + 10) : 0;
       var vals = stacked ? [totals.map(function (x) { return fmt(x, o); })] : S.map(function (s) { return s.map(function (x) { return fmt(x, o); }); });
-      var valW = Math.max.apply(null, [].concat.apply([], vals).map(function (t) { return tw(t, thin ? 10 : 11, true); })) + 10;
+      // With hide-values the numbers beside the bars go, and the bars take their room.
+      var valW = o.hideValues ? 4 : Math.max.apply(null, [].concat.apply([], vals).map(function (t) { return tw(t, thin ? 10 : 11, true); })) + 10;
       var bx = x0 + labW, bw = w - labW - valW, span = Math.max(hi, 0) || 1;
       for (var i = 0; i < n; i++) {
         var ry = top0 + i * rowH;
         if (labels[i] != null) s += text(x0, ry + (rowH - 6) / 2 + 4, trunc(labels[i], Math.floor(labW / 6.7)), 'fill="' + th.fg + '" font-family="' + SANS + '" font-size="12"');
         if (stacked) {
           s += stackRow(i, bx, ry + 5, bw, span);
-          s += text(x0 + w, ry + 5 + subH / 2 + 3.8, vals[0][i], 'text-anchor="end" fill="' + th.fg + '" font-family="' + MONO + '" font-size="11" font-weight="600"');
+          if (!o.hideValues) s += text(x0 + w, ry + 5 + subH / 2 + 3.8, vals[0][i], 'text-anchor="end" fill="' + th.fg + '" font-family="' + MONO + '" font-size="11" font-weight="600"');
         } else {
           S.forEach(function (ser, j) {
             if (i >= ser.length) return;
@@ -88,7 +92,7 @@ export default function bars(o, th) {
               s += '<rect x="' + r2(bx) + '" y="' + r2(by) + '" width="' + r2(Math.max(subH, len)) + '" height="' + subH + '" rx="' + subH / 2 + '" fill="' + colourOf(j, i) +
                 '" fill-opacity="' + opac(val) + '"' + anim(o, 'bzc-gx', i * 0.06 + j * 0.03) + '/>';
             }
-            s += text(x0 + w, by + subH / 2 + 3.8, vals[j][i], 'text-anchor="end" fill="' + th.fg + '" font-family="' + MONO + '" font-size="' + (grouped ? 10 : 11) + '" font-weight="600"');
+            if (!o.hideValues) s += text(x0 + w, by + subH / 2 + 3.8, vals[j][i], 'text-anchor="end" fill="' + th.fg + '" font-family="' + MONO + '" font-size="' + (grouped ? 10 : 11) + '" font-weight="600"');
           });
         }
         s += hit(x0, ry, w, rowH - 6, tipOf(i), i, at(S, i));
@@ -118,6 +122,15 @@ export default function bars(o, th) {
       return out;
     }
 
+    // The value axis runs from one round number to another, so its top line sits at or above the tallest bar.
+    var ticks = null, tickText = [], axisW = 0;
+    if (bool(o.axis) || has(o.step)) {
+      var sc = has(o.step) && stepScale(lo, hi, o.step) || niceScale(lo, hi, 4), sh;
+      lo = sc.lo; hi = sc.hi; ticks = sc.ticks; sh = axisShort(ticks);
+      tickText = ticks.map(function (t) { return fmt(t, o, sh); });
+      axisW = axisWidth(tickText);
+      x0 += axisW; w -= axisW;
+    }
     // Labels that won't fit side by side either take turns (the default) or lean over so every one shows.
     var labMax = labels.length ? Math.max.apply(null, labels.map(function (l) { return tw(l, 10, true); })) : 0;
     var every = labels.length ? Math.max(1, Math.ceil(n * (labMax + 8) / w)) : 1;
@@ -127,7 +140,8 @@ export default function bars(o, th) {
       // Room on the left for the first labels, which lean past the start of the chart.
       var slot0 = w / n, lead = 0;
       labels.forEach(function (l, c) { lead = Math.max(lead, Math.cos(rad) * tw(labText(l), 10, true) + 4 - (c + 0.5) * slot0); });
-      lead = Math.min(lead, w * 0.25);
+      // The axis numbers sit above the labels, so its strip is room the leaning labels can use too.
+      lead = Math.min(Math.max(0, lead - axisW), w * 0.25);
       x0 += lead; w -= lead; every = 1;
     }
     var negLab = bool(o.showValues) && lo < 0 ? 14 : 0;
@@ -144,7 +158,16 @@ export default function bars(o, th) {
     if (labels.length) boxes.push([x0, py + ph + negLab + 4, w, h - (py + ph + negLab + 4 - y0)]);
     var valueBox = function (cx, ty, str, size) { var vw = tw(str, size, true); boxes.push([cx - vw / 2, ty - 9, vw, 12]); };
     if (nl.rows) s += noteMarks(th, nl, top0, py + ph);
-    s += '<line x1="' + x0 + '" x2="' + (x0 + w) + '" y1="' + r2(Y0) + '" y2="' + r2(Y0) + '" stroke="' + th.grid + '"/>';
+    if (ticks) {
+      // Gridlines are dashed except at zero, where the bars stand, as on the line chart.
+      ticks.forEach(function (t, i) {
+        var ty = Y(t);
+        s += '<line x1="' + r2(x0) + '" x2="' + r2(x0 + w) + '" y1="' + r2(ty) + '" y2="' + r2(ty) + '" stroke="' + th.grid + '"' + (t === 0 ? '' : ' stroke-dasharray="2 4"') + '/>' +
+          text(x0 - 8, ty + 3.5, tickText[i], small(th, 10, 'text-anchor="end"'));
+      });
+    } else {
+      s += '<line x1="' + x0 + '" x2="' + (x0 + w) + '" y1="' + r2(Y0) + '" y2="' + r2(Y0) + '" stroke="' + th.grid + '"/>';
+    }
     for (var c = 0; c < n; c++) {
       var gx0 = x0 + c * slot + (slot - groupW) / 2;
       if (stacked) {

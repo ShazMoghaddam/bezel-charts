@@ -28,7 +28,7 @@ with sync_playwright() as p:
     code = lambda: pg.locator('#code').inner_text()
     svg_ok = lambda: pg.evaluate("(() => { const el = document.querySelector('#frame').firstElementChild; const s = el && el.shadowRoot && el.shadowRoot.querySelector('svg'); return !!s && !/NaN|undefined/.test(el.shadowRoot.innerHTML) })()")
 
-    ids = ['spark','line','bars','grouped','waterfall','scatter','ring','donut','treemap','gauge','progress','bullet','heatmap','matrix']
+    ids = ['spark','line','bars','grouped','pictogram','waterfall','scatter','radar','ring','donut','pie','treemap','gauge','progress','bullet','heatmap','matrix']
     for cid in ids:
         pg.click(f'[data-ui="{cid}"]'); pg.wait_for_timeout(250)
         check(svg_ok(), f'{cid}: preview renders')
@@ -330,7 +330,26 @@ with sync_playwright() as p:
     check(inner("return r.querySelectorAll('table tbody tr').length") == 7, 'hidden table has a row per bar')
     check(inner("const t = r.querySelector('table').parentElement.getBoundingClientRect(); return t.width <= 1 && t.height <= 1 && getComputedStyle(r.querySelector('table').parentElement).overflow === 'hidden'"), 'the table is visually hidden')
 
-    # per-chart imports: a page that loads only the line and bar chart files
+    # 1.16.0: the axis step on bars, the quiz toggle, and the pictogram's icon and key
+    pg.goto(URL + '#studio'); pg.wait_for_timeout(800)
+    pg.click('[data-ui="bars"]'); pg.wait_for_timeout(250)
+    pg.click('#tab-extras'); pg.wait_for_timeout(80)
+    step_in = pg.locator('#pane-extras [data-key="step"]')
+    step_in.fill('2'); step_in.dispatch_event('input'); pg.wait_for_timeout(200)
+    check('step="2"' in code() and svg_ok(), 'bars: step lands in the code')
+    axis_nums = pg.evaluate("[...document.querySelector('#frame').firstElementChild.shadowRoot.querySelectorAll('text[text-anchor=end]')].map(t => t.textContent)")
+    check(axis_nums[:3] == ['0', '2', '4'], f'bars: axis goes up in 2s: {axis_nums}')
+    pg.locator('#pane-extras [data-toggle="hide-values"]').locator('xpath=..').click(); pg.wait_for_timeout(200)
+    check('hide-values' in code() and svg_ok(), 'bars: hide-values lands in the code')
+    hidden = pg.evaluate("(() => { const r = document.querySelector('#frame').firstElementChild.shadowRoot; return { tips: r.querySelectorAll('[data-tip]').length, table: !!r.querySelector('table') } })()")
+    check(hidden == {'tips': 0, 'table': False}, f'bars: hide-values leaves no tooltips or table: {hidden}')
+    check(not pg.locator('#pane-extras [data-toggle="no-tooltips"]').is_visible(), 'bars: the tooltip toggle hides while values are hidden')
+    pg.click('[data-ui="pictogram"]'); pg.wait_for_timeout(250)
+    pg.click('#tab-data'); pg.wait_for_timeout(80)
+    icon = pg.locator('#pane-data select[data-key="icon"]')
+    icon.select_option('star'); pg.wait_for_timeout(150)
+    check('icon="star"' in code() and 'per="2"' in code() and 'key-label="children"' in code() and svg_ok(), 'pictogram: icon, per and key in the code')
+
     requested = []
     pg.on('request', lambda r: requested.append(r.url))
     pg.goto(f'http://localhost:{PORT}/test/browser/per-chart.html'); pg.wait_for_timeout(800)

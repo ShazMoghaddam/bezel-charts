@@ -156,7 +156,7 @@ def waterfall(o, th) -> str:
                 s += '<line x1="' + R(x + bwid) + '" x2="' + R(x + slot) + '" y1="' + R(Y(st["to"])) + '" y2="' + R(Y(st["to"])) + '" stroke="' + th["muted"] + '" stroke-dasharray="2 2"/>'
             if show_tags:
                 below = jmax(st["from"], st["to"]) <= 0 and jmin(st["from"], st["to"]) < 0
-                s += text(x + bwid / 2, yB + 12 if below else yA - 5, tags[i], small(th, 10, 'text-anchor="middle" font-weight="600"', th["fg"]))
+                s += "" if o.hideValues else text(x + bwid / 2, yB + 12 if below else yA - 5, tags[i], small(th, 10, 'text-anchor="middle" font-weight="600"', th["fg"]))
             if i < len(labels) and i % every == 0:
                 s += text(x + bwid / 2, py + ph + neg_tag + 15, labels[i], small(th, 10, 'text-anchor="middle"'))
         if has(o.goal):

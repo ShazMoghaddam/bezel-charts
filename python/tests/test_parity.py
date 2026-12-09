@@ -17,7 +17,7 @@ from bezel_charts._js import js_str
 from bezel_charts._util import Opts, fmt, nice_scale
 
 FIXTURES = Path(__file__).parent / "fixtures"
-CHART_TYPES = ["spark", "line", "area", "bars", "combo", "waterfall", "histogram", "boxplot", "scatter", "ring", "donut", "gauge", "progress", "bullet", "heatmap", "treemap", "matrix"]
+CHART_TYPES = ["spark", "line", "area", "bars", "pictogram", "combo", "waterfall", "histogram", "boxplot", "scatter", "radar", "ring", "donut", "pie", "gauge", "progress", "bullet", "heatmap", "treemap", "matrix"]
 
 
 def load(name: str):

@@ -79,7 +79,7 @@ def gauge(o, th) -> str:
                 '<line x1="' + R(g1[0]) + '" y1="' + R(g1[1]) + '" x2="' + R(g2[0]) + '" y2="' + R(g2[1]) + '" stroke="'
                 + th["fg"] + '" stroke-width="2" stroke-linecap="round"/>'
             )
-        s += text(
+        s += "" if o.hideValues else text(
             cx, cy - Rr * 0.12, show(val),
             'text-anchor="middle" fill="' + th["fg"] + '" font-family="' + SANS + '" font-size="' + R(Rr * 0.34)
             + '" font-weight="800"',

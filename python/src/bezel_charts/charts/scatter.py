@@ -161,7 +161,7 @@ def scatter(o, th) -> str:
                     + '" y2="' + R(clamp(PY(yb), top, top + ph)) + '" stroke="' + c
                     + '" stroke-width="2" stroke-dasharray="6 4" stroke-linecap="round" stroke-opacity=".9"/>'
                 )
-                s += text(
+                s += "" if o.hideValues else text(
                     jmin(PX(xb), px + pw) - 2, clamp(PY(yb), top + 10, top + ph) - 7, "r = " + to_fixed(f["r"], 2),
                     small(th, 10, 'text-anchor="end" font-weight="600"', c),
                 )

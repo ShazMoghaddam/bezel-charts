@@ -80,6 +80,17 @@ export const CASES = {
     { values: '1,5,9', max: 7 },
     { values: '1,2', min: 5, max: 1 },
     { values: '1,10,100', log: '', min: 5, max: 500 },
+    // A step you set (1.16.0).
+    { values: '3,23,11', labels: 'a,b,c', zero: '', step: 5 },
+    { values: '0.3,0.45,0.2', step: '0.1', decimals: 1 },
+    { values: '-7,4,12', step: '2' },
+    { values: '40,90,60', min: 50, max: 80, step: 10 },
+    { values: '40,90,60', min: 45, step: 20 },
+    { values: '1,500', step: 1 },
+    { values: '3,8', step: '-2' },
+    { values: '3,8', step: 'abc' },
+    { values: '1,10,100', log: '', step: 5 },
+    { values: '1200,25000,18000', step: 5000, goal: 30000 },
   ],
   area: [
     {},
@@ -102,6 +113,9 @@ export const CASES = {
     { values: '3,4,6,5,7,8,6,9,11,10,12,13,12,14', dates: '2026-01-01,2026-01-08,2026-01-15,2026-01-22,2026-01-29,2026-02-05,2026-02-12,2026-02-19,2026-02-26,2026-03-05,2026-03-12,2026-03-19,2026-03-26,2026-04-02' },
     { values: '1,3,2|2,2,4', stacked: '', dates: '2026-01-01,2026-03-01,2026-03-02', min: -5, max: 10 },
     { values: '62,77', min: 50 },
+    // A step you set (1.16.0).
+    { values: '4,9,6|3,7,8', stacked: '', step: 2 },
+    { values: '12,18,15', step: 5, zero: '' },
   ],
   combo: [
     {},
@@ -215,6 +229,50 @@ export const CASES = {
     // Stable ids, worked out from the chart or named with id (1.11.0).
     { values: '4,9,6|3,7,8', series: 'A,B', patterns: 'dots,stripes', id: 'oldest trees' },
     { values: '4,9,6|3,7,8', series: 'A,B', patterns: 'dots,stripes', id: '2026' },
+    // A value axis on upright bars (1.16.0), and a step you set.
+    { values: '7,12,4,9', labels: 'Mon,Tue,Wed,Thu', step: 2 },
+    { values: '3,23,11', step: '5', axis: '' },
+    { values: '4,-3,6', step: 3, 'show-values': '' },
+    { values: '1,500', step: 1, axis: '' },
+    { values: '1,5', step: 0 },
+    { values: '40,72,55', labels: 'a,b,c', horizontal: '', step: 10 },
+    { values: '7,12,4,9', labels: 'Mon,Tue,Wed,Thu', axis: '', heading: 'Pets' },
+    { values: '4,-3,6|2,5,-1', series: 'A,B', labels: 'x,y,z', axis: '', goal: 5, 'show-values': '' },
+    { values: '12000,25000,18000', labels: 'Q1,Q2,Q3', axis: '', prefix: '£' },
+    { values: '4,9,6|3,7,8', series: 'X,Y', labels: 'a,b,c', stacked: '', axis: '', theme: 'light' },
+    { values: '0,0,0', axis: '' },
+    { values: '0.2,0.35,0.15', axis: '', suffix: '%', decimals: 2, notes: '1:Peak' },
+    { values: long.slice(0, 30), labels: long.slice(0, 30).map((_, i) => `Category number ${i + 1}`), 'angle-labels': '', axis: '' },
+    { values: '40,72,55', labels: 'a,b,c', horizontal: '', axis: '' },
+  ],
+  // Radar charts (1.16.0).
+  radar: [
+    {},
+    { values: '8,6,9,5,7', labels: 'Speed,Strength,Skill,Stamina,Teamwork', heading: 'Player', max: 10 },
+    { values: '8,6,9,5,7|5,9,6,8,6|7,7,5,9,8', series: 'Ana,Ben,Cara', labels: 'Speed,Strength,Skill,Stamina,Teamwork', step: 2, max: 10, color: '#7c6cff,#ff6b9a,#2ec4b6' },
+    { values: '42,,65,80,55,30', labels: 'Maths,English,Science,Art,Music,PE', theme: 'light', 'show-values': '' },
+    { values: '3,5' },
+    { values: '4' },
+    { values: '-2,5,3,1', labels: 'a,b,c,d', stat: 'total' },
+    { values: '1200,25000,18000,9000', prefix: '£', animate: true, width: 520, height: 320 },
+    { values: '0,0,0' },
+    { values: '0.2,0.8,0.5', max: 1, decimals: 1, frame: 'none', background: '#101010' },
+    { values: '3,4,5|5,4', series: 'Only one name', labels: 'A very long spoke label indeed,B,C' },
+    { values: '5,7,6', max: 'abc', step: 100 },
+  ],
+  // Pictograms (1.16.0).
+  pictogram: [
+    {},
+    { values: '7,12,4,9', labels: 'Cats,Dogs,Fish,Birds', heading: 'Pets', per: 2, 'key-label': 'children', color: '#7c6cff,#ff6b9a,#2ec4b6,#ffb703' },
+    { values: '3,5.5,1.25,0.1', labels: 'Mon,Tue,Wed,Thu', icon: 'square', 'show-values': '' },
+    { values: '5', icon: 'star' },
+    { values: '0,0' },
+    { values: '4,6,2,8', labels: 'A,B,C,D', icon: 'star,heart,person,tick', theme: 'light', frame: 'none' },
+    { values: '3,2', labels: 'Owl,Fox', 'icon-path': 'M4 4h16v16H4Z', per: 0.5, prefix: '£' },
+    { values: '120,45', labels: 'Long label for a row,B', per: 5, width: 300 },
+    { values: '-3,4', labels: 'Negative,Positive', stat: 'total', animate: true },
+    { values: '6,3', per: '-1' },
+    { values: '1,2', icon: 'nonsense', background: '#101010', height: 400, width: 640 },
   ],
   scatter: [
     {},
@@ -270,6 +328,17 @@ export const CASES = {
     { values: '12500000000,3', prefix: '£', 'center-label': 'Revenue across all regions and years', height: 110 },
     { values: '123456789012,3', decimals: 2, 'center-label': 'x' },
     { values: '5,3', 'center-label': 'Pounds 🍰 per slice of the cake', height: 90, width: 300 },
+  ],
+  // A pie: a donut with no hole (1.16.0).
+  pie: [
+    {},
+    { values: '7,12,4,9', labels: 'Cats,Dogs,Fish,Birds', heading: 'Pets', color: '#7c6cff,#ff6b9a,#2ec4b6,#ffb703' },
+    { values: '10' },
+    { values: '0,0' },
+    { values: '9,8,7,6,5,4,3,2', prefix: '£', theme: 'light' },
+    { values: '5,0,5', labels: 'A,Zero,B', background: '#101010', frame: 'none' },
+    { values: '1,2,3', animate: true, height: 220, width: 480 },
+    { values: '-4,6', labels: 'Negative,Positive', stat: 'total' },
   ],
   gauge: [
     {},
@@ -345,12 +414,16 @@ const GAPS = {
   scatter: [{ x: '1,2,,4,5', y: '3,,5,6,7', labels: 'a,b,c,d,e', notes: 'd:Last', trend: '' }, { x: '1,2|3,null', y: '1,2|3,4', series: 'A,B' }],
   ring: [{ values: '40,,70', labels: 'A,B,C' }, { values: '40,null', max: 200 }],
   donut: [{ values: '3,,2', labels: 'A,B,C' }, { values: '3,,2,1,1,1,1,1', labels: 'a,b,c,d,e,f,g,h' }],
+  radar: [{ values: '4,,6,5', labels: 'a,b,c,d' }, { values: '1,2,3|,4,', series: 'A,B' }, { values: 'null' }],
+  pictogram: [{ values: '4,,6', labels: 'a,b,c' }, { values: ',2' }, { values: 'null' }],
+  pie: [{ values: '3,,2', labels: 'A,B,C' }, { values: '3,,2,1,1,1,1,1', labels: 'a,b,c,d,e,f,g,h' }],
   gauge: [{ values: 'null' }, { values: '50', zones: '30,,70' }],
   progress: [{ values: '30,,20', labels: 'A,B,C' }, { values: 'null' }, { values: '30,null', max: 100, goal: 40 }],
   bullet: [{ values: '182,,7.4', targets: '200,60,', labels: 'Revenue,Margin,NPS', zones: '150,180|40,,55|6,7', 'zone-labels': 'Poor,Fair,Good' }],
   heatmap: [{ values: Array.from({ length: 70 }, (_, i) => (i % 9 === 4 ? null : i % 5)), start: '2026-01-05' }, { values: '1,,3,0', start: '2026-01-01', theme: 'light' }],
 };
 for (const [type, cases] of Object.entries(GAPS)) CASES[type].push(...cases);
+
 
 // fill (1.12.0): shading under the first line, every line or none.
 CASES.line.push(
@@ -467,6 +540,26 @@ CASES.matrix = [
   { values: '1,2|3,4', labels: ',b', rows: ',second' },
   { values: 'null,null|null' },
 ];
+
+// hide-values (1.16.0): every chart again with its numbers taken out. The second case of each type, which shows
+// values in most of them, plus a few that test what is left behind.
+for (const [type, cases] of Object.entries(CASES)) {
+  const base = cases[1] || cases[0];
+  cases.push({ ...base, 'hide-values': '' }, { ...base, 'hide-values': 'false' });
+}
+CASES.bars.push(
+  { values: '7,12,4,9', labels: 'Cats,Dogs,Fish,Birds', heading: 'Pets', 'show-values': '', stat: 'total', axis: '', 'hide-values': '' },
+  { values: '40,72,55', labels: 'a,b,c', horizontal: '', 'hide-values': '' },
+  { values: '4,7|3,9', series: 'A,B', horizontal: '', stacked: '', 'hide-values': '' },
+);
+CASES.donut.push({ values: '5,3,2', labels: 'Red,Blue,Green', heading: 'Votes', 'center-label': 'Votes', 'hide-values': '' });
+CASES.pie.push({ values: '5,3,2', labels: 'Red,Blue,Green', heading: 'Votes', 'hide-values': '' });
+CASES.ring.push({ values: '64', labels: 'Done', 'hide-values': '' }, { values: '64,30', labels: 'A,B', 'hide-values': '' });
+CASES.treemap.push({ values: '31,22,18,9', labels: 'A,B,C,D', groups: 'X,X,Y,Y', height: 220, 'hide-values': '' });
+CASES.histogram.push({ values: '1,2,2,3,3,3,4,4,5,9', mark: 'mean,median', 'hide-values': '' });
+CASES.scatter.push({ x: '1,2,3,4,5', y: '2,4,5,4,6', trend: '', 'hide-values': '' });
+CASES.progress.push({ values: '3,5', labels: 'A,B', max: 10, 'hide-values': '' });
+CASES.matrix.push({ values: '1,2|3,4', labels: 'a,b', rows: 'x,y', 'show-values': '', 'hide-values': '' });
 
 for (const [type, cases] of Object.entries(CASES)) {
   const rows = cases.map((options) => ({

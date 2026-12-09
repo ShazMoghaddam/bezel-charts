@@ -14,6 +14,15 @@ def _camel(key: str) -> str:
     return re.sub(r"[-_]([a-z])", lambda m: m.group(1).upper(), key)
 
 
+# What each chart is called when hide-values leaves only a neutral name for screen readers.
+KINDS = {
+    "spark": "sparkline", "line": "line chart", "area": "area chart", "bars": "bar chart", "pictogram": "pictogram", "combo": "bar and line chart",
+    "waterfall": "waterfall chart", "histogram": "histogram", "boxplot": "box plot", "scatter": "scatter chart", "radar": "radar chart", "ring": "ring chart",
+    "donut": "donut chart", "pie": "pie chart", "gauge": "gauge", "progress": "progress bar", "bullet": "bullet chart", "heatmap": "calendar heatmap",
+    "treemap": "treemap", "matrix": "matrix",
+}
+
+
 def render(type: str, options: dict | None = None) -> str:
     """Renders a chart to an SVG string, hover targets included, exactly like render() in JavaScript."""
     if type not in TYPES:
@@ -26,8 +35,23 @@ def render(type: str, options: dict | None = None) -> str:
     mode = o.theme if o.theme in ("light", "dark") else (o.autoTheme or "dark")
     if mode not in THEMES:
         raise ValueError(f'bezel_charts: theme must be "light" or "dark", not "{mode}".')
+    # hide-values draws the chart but none of its numbers: no value labels, headline or tooltips, and a neutral name.
+    hide = bool_(o.hideValues)
+    if hide:
+        o.hideValues = True
+        o.showValues = False
+        o.stat = "none"
+        o.kind = KINDS.get(type, "chart")
+    else:
+        o.hideValues = None
     reset_ids()
-    return stable_ids(TYPES[type](o, THEMES[mode]), o.id)
+    svg = stable_ids(TYPES[type](o, THEMES[mode]), o.id)
+    return _hide_data(svg) if hide else svg
+
+
+def _hide_data(svg: str) -> str:
+    """Takes out everything that holds a value: hover targets, tooltip text and the data attributes click events read."""
+    return re.sub(r' data-(?:i|s|v|skip)="[^"]*"', "", to_static(svg))
 
 
 def to_static(svg: str) -> str:

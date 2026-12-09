@@ -1,5 +1,18 @@
 # Changelog (Python package)
 
+## 1.16.0 (2026-12-09)
+
+**Changes chart output:** no. Every existing chart draws exactly the same SVG as in 1.15.0 unless you use a new option, matching the JavaScript package byte for byte.
+
+- **Pie:** `bc.pie()`, a donut with no hole, taking the same data as `bc.donut()`.
+- **Pictogram:** `bc.pictogram(data, per=2, key_label="children")`, rows of icons each worth `per`, with a key. Part icons are cut to the exact leftover. `icon=` picks a built-in icon (one, or a list with one per row) and `icon_path=` takes your own SVG path. A row needing more than 20 icons raises a `UserWarning` suggesting a bigger `per`.
+- **Radar:** `bc.radar(df, x="skill")`, one spoke per label and one shape per column, as with grouped bars. `max=` sets the top of the scale.
+- **`axis` and `step`:** `axis=True` gives upright bars a value axis, and `step=5` sets the gap between axis numbers on bars, line, area and radar charts, with the ends moved out to whole steps. A step that isn't positive, or would draw more than 21 gridlines, raises a `UserWarning` and is ignored.
+- **`hide_values`:** draws any chart without its values, for quizzes and worksheets, keeping the scales. `chart.alt` gives just the neutral name, such as "Pets: bar chart".
+- That makes twenty-one charts, and `bc.types` lists twenty types.
+- **Docs:** README sections and example charts for the pie, pictogram and radar, the bars' value axis and hiding values.
+- Tests: parity cases for every new option and chart and for `hide_values` on every chart, and API tests for each.
+
 ## 1.15.0 (2026-12-03)
 
 **Changes chart output:** yes, in two places, matching the JavaScript package byte for byte.

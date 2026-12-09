@@ -7,7 +7,7 @@ import math
 from .._notes import note_layout, note_marks
 from .._tile import dims, tile
 from .._util import (
-    at, MONO, PATTERNS, SANS, N, R, anim, bool_, empty_state, fmt, fmtv, gap_note, goal_line, ok, real, goal_text, has, hit, jmax, jmin, legend, lst, new_id, parse_notes,
+    at, axis_short, nice_scale, step_scale, MONO, PATTERNS, SANS, N, R, anim, bool_, empty_state, fmt, fmtv, gap_note, goal_line, ok, real, goal_text, has, hit, jmax, jmin, legend, lst, new_id, parse_notes,
     num, palette, pattern, series, small, stat_of, style_of, text, to_number, to_string, trunc, truthy, tw,
 )
 
@@ -141,7 +141,8 @@ def bars(o, th) -> str:
         if horiz:
             lab_w = jmin(w * 0.4, jmax(*[tw(lb, 12) for lb in labels]) + 10) if labels else 0
             vals = [[fmt(x, o) for x in totals]] if stacked else [[fmt(x, o) for x in ser] for ser in S]
-            val_w = jmax(*[tw(t, 10 if thin else 11, True) for row in vals for t in row]) + 10
+            # With hide-values the numbers beside the bars go, and the bars take their room.
+            val_w = 4 if o.hideValues else jmax(*[tw(t, 10 if thin else 11, True) for row in vals for t in row]) + 10
             bx = x0 + lab_w
             bw = w - lab_w - val_w
             span = jmax(hi, 0)
@@ -155,7 +156,7 @@ def bars(o, th) -> str:
                     )
                 if stacked:
                     s += stack_row(i, bx, ry + 5, bw, span)
-                    s += text(
+                    s += "" if o.hideValues else text(
                         x0 + w, ry + 5 + sub_h / 2 + 3.8, vals[0][i],
                         'text-anchor="end" fill="' + th["fg"] + '" font-family="' + MONO
                         + '" font-size="11" font-weight="600"',
@@ -177,7 +178,7 @@ def bars(o, th) -> str:
                             + N(sub_h) + '" rx="' + N(sub_h / 2) + '" fill="' + colour_of(j, i) + '" fill-opacity="'
                             + N(opac(val)) + '"' + anim(o, "bzc-gx", i * 0.06 + j * 0.03) + "/>"
                         )
-                    s += text(
+                    s += "" if o.hideValues else text(
                         x0 + w, by + sub_h / 2 + 3.8, vals[j][i],
                         'text-anchor="end" fill="' + th["fg"] + '" font-family="' + MONO + '" font-size="'
                         + N(10 if grouped else 11) + '" font-weight="600"',
@@ -196,6 +197,21 @@ def bars(o, th) -> str:
                 )
             return s
 
+        # The value axis runs from one round number to another, so its top line sits at or above the tallest bar.
+        ticks = None
+        tick_text = []
+        axis_w = 0
+        if bool_(o.axis) or has(o.step):
+            sc = (step_scale(lo, hi, o.step) if has(o.step) else None) or nice_scale(lo, hi, 4)
+            lo = sc.lo
+            hi = sc.hi
+            ticks = sc.ticks
+            sh = axis_short(ticks)
+            tick_text = [fmt(t, o, sh) for t in ticks]
+            axis_w = jmax(*[tw(t, 10, True) for t in tick_text]) + 10
+            x0 = x0 + axis_w
+            w = w - axis_w
+
         # Labels that won't fit side by side either take turns (the default) or lean over so every one shows.
         lab_max = jmax(*[tw(lb, 10, True) for lb in labels]) if labels else 0
         every = int(jmax(1, math.ceil(n * (lab_max + 8) / w))) if labels else 1
@@ -211,7 +227,8 @@ def bars(o, th) -> str:
             lead = 0
             for c, lb in enumerate(labels):
                 lead = jmax(lead, math.cos(rad) * tw(lab_text(lb), 10, True) + 4 - (c + 0.5) * slot0)
-            lead = jmin(lead, w * 0.25)
+            # The axis numbers sit above the labels, so its strip is room the leaning labels can use too.
+            lead = jmin(jmax(0, lead - axis_w), w * 0.25)
             x0 = x0 + lead
             w = w - lead
             every = 1
@@ -293,10 +310,20 @@ def bars(o, th) -> str:
 
         if nl["rows"]:
             s += note_marks(th, nl, top0, py + ph)
-        s += (
-            '<line x1="' + N(x0) + '" x2="' + N(x0 + w) + '" y1="' + R(Y0) + '" y2="' + R(Y0) + '" stroke="'
-            + th["grid"] + '"/>'
-        )
+        if ticks is not None:
+            # Gridlines are dashed except at zero, where the bars stand, as on the line chart.
+            for i, t in enumerate(ticks):
+                ty = Y(t)
+                s += (
+                    '<line x1="' + R(x0) + '" x2="' + R(x0 + w) + '" y1="' + R(ty) + '" y2="' + R(ty) + '" stroke="'
+                    + th["grid"] + '"' + ("" if t == 0 else ' stroke-dasharray="2 4"') + "/>"
+                    + text(x0 - 8, ty + 3.5, tick_text[i], small(th, 10, 'text-anchor="end"'))
+                )
+        else:
+            s += (
+                '<line x1="' + N(x0) + '" x2="' + N(x0 + w) + '" y1="' + R(Y0) + '" y2="' + R(Y0) + '" stroke="'
+                + th["grid"] + '"/>'
+            )
         for c in range(n):
             gx0 = x0 + c * slot + (slot - group_w) / 2
             if stacked:

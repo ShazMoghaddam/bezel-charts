@@ -71,7 +71,7 @@ test('toSVG returns a clean static image', async () => {
 });
 
 test('a bad type shows an error message instead of throwing', async () => {
-  const el = mount('<bezel-chart type="pie" values="1"></bezel-chart>');
+  const el = mount('<bezel-chart type="sankey" values="1"></bezel-chart>');
   await flush();
   assert.match(el.shadowRoot.innerHTML, /unknown chart type/);
 });
@@ -306,4 +306,19 @@ test('clickable only changes the cursor and the hint; clicks fire either way', a
   const got = clicks(el);
   click(el, 1);
   assert.deepEqual([got[0].index, got[0].value, got[0].text], [1, -4, 'Step 2\nChange −4\nRunning total 6']);
+});
+
+test('hide-values takes out the table, the tab stop and every value in the page (1.16.0)', async () => {
+  const el = mount('<bezel-bars heading="Pets" values="7,12,4" labels="Cats,Dogs,Fish" hide-values></bezel-bars>');
+  await flush();
+  const root = el.shadowRoot, box = root.querySelector('.c');
+  assert.equal(root.querySelector('table'), null, 'no hidden data table');
+  assert.equal(box.getAttribute('tabindex'), null, 'no arrow keys to step through values');
+  assert.equal(box.getAttribute('aria-label'), 'Pets: bar chart');
+  assert.equal(root.querySelectorAll('[data-tip], [data-v]').length, 0);
+  assert.deepEqual([...root.querySelectorAll('text')].map((t) => t.textContent), ['PETS', 'Cats', 'Dogs', 'Fish'], 'only names, no values');
+  el.setAttribute('hide-values', 'false');
+  await flush();
+  assert.ok(root.querySelector('table'), 'hide-values="false" brings it all back');
+  assert.equal(box.getAttribute('tabindex'), '0');
 });

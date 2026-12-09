@@ -55,7 +55,7 @@ def progress(o, th) -> str:
         cid = new_id("c")
         if single and label_of(0):
             s += text(x0, y0 + 11, labels[0], 'fill="' + th["fg"] + '" font-family="' + SANS + '" font-size="12"')
-        s += text(
+        s += "" if o.hideValues else text(
             x0 + w, y0 + 11, head_text,
             'text-anchor="end" fill="' + th["fg"] + '" font-family="' + MONO + '" font-size="11" font-weight="600"',
         )
@@ -106,8 +106,9 @@ def progress(o, th) -> str:
             s += (
                 '<circle cx="' + R(lx + 4) + '" cy="' + R(ly) + '" r="4" fill="' + pal[i % len(pal)] + '"/>'
                 + '<text x="' + R(lx + 14) + '" y="' + R(ly + 4) + '" fill="' + th["fg"] + '" font-family="' + SANS
-                + '" font-size="12">' + esc(it["l"]) + '<tspan dx="6" fill="' + th["muted"] + '" font-family="' + MONO
-                + '" font-size="11">' + esc(fmt(v[i], o) if ok(v[i]) else "No data") + "</tspan></text>"
+                + '" font-size="12">' + esc(it["l"])
+                + ("" if o.hideValues else '<tspan dx="6" fill="' + th["muted"] + '" font-family="' + MONO
+                   + '" font-size="11">' + esc(fmt(v[i], o) if ok(v[i]) else "No data") + "</tspan>") + "</text>"
             )
         return s
 
