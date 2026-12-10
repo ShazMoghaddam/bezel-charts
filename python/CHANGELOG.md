@@ -1,5 +1,11 @@
 # Changelog (Python package)
 
+## 1.16.2 (2026-12-10)
+
+**Changes chart output:** no. Every chart draws exactly the same SVG as in 1.16.1, matching the JavaScript package byte for byte.
+
+- Version bump to stay in step with the JavaScript package, whose 1.16.2 updates its npm description and a test-only dependency. No changes to the Python package itself.
+
 ## 1.16.1 (2026-12-10)
 
 **Changes chart output:** yes, for `bc.pie()` only, matching the JavaScript package byte for byte. Every other chart, `bc.donut()` included, is unchanged.

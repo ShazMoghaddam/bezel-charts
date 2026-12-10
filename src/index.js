@@ -29,6 +29,6 @@ import { THEMES } from './core/themes.js';
 import { BezelChart } from './element.js';
 import { toSpec } from './spec.js';
 
-export const version = '1.16.1';
+export const version = '1.16.2';
 export const types = NAMES.slice();
 export { render, toSVG, toSpec, BezelChart, THEMES as themes };

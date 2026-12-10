@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.16.2 (2026-12-10)
+
+A docs and dependencies release, so the npm page lists every chart.
+
+**Changes chart output:** no. Every chart draws exactly the same SVG as in 1.16.1, and every parity fixture is unchanged.
+
+### Docs
+
+- **npm page:** the package description lists all 20+ chart types, including pies, radar charts, pictograms, scatter plots and matrices, and the keywords add `pie-chart`, `radar-chart`, `pictogram` and `scatter-plot` ([#46](https://github.com/ShazMoghaddam/bezel-charts/pull/46)).
+- **README:** the note on size budgets no longer quotes an old 28 kB figure. It points to `scripts/size.mjs` and the size table, so it stays right as budgets change ([#46](https://github.com/ShazMoghaddam/bezel-charts/pull/46)).
+- **README:** version pins in the examples move to 1.16.2.
+
+### Dependencies
+
+- **css-what 8.0.0 to 8.1.0** (dev only, through linkedom), fixing a Dependabot alert: GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942 and GHSA-9j36-46c5-8qff. It's used in tests and isn't shipped, so nothing users install is affected ([#47](https://github.com/ShazMoghaddam/bezel-charts/pull/47)).
+
 ## 1.16.1 (2026-12-10)
 
 A fix for pie charts drawn in Chrome.
