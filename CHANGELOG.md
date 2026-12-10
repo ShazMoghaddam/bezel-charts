@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.16.1 (2026-12-10)
+
+A fix for pie charts drawn in Chrome.
+
+**Changes chart output:** yes, for the pie only. Every other chart, the donut included, draws exactly the same SVG as in 1.16.0, and every other parity fixture is unchanged.
+
+### Fixed
+
+- **Pie slices:** each slice was drawn as a dashed circle stroke as wide as the radius. At some sizes Chrome drew that badly, leaving a stray square at a slice edge, such as under the bottom-left slice of four equal quarters. Each slice is now a filled wedge (`<path>`) from the centre round to the edge, so the shape no longer depends on how a browser draws dashes. A pie with a single slice is a filled circle. Slices still fade in one after another when animated, and the thin lines between slices are unchanged.
+- **Hover areas:** the invisible hover area on each pie slice is the same wedge, so tooltips line up exactly with the slice.
+- **Static SVG:** `toSVG()` (and `hide-values`) now strip hover wedges as well as hover circles, so a saved pie carries no invisible shapes.
+
+### Docs
+
+- The README describes Bezel Charts as 20+ customisable SVG charts, so the count doesn't need changing with each new chart.
+
+### Tests
+
+- New pie tests: four equal quarters meet at the centre and at each quarter point with no gaps or overlaps, a single slice is a circle, a slice over half takes the long arc, and the static SVG keeps no hover wedges.
+- Pie parity fixtures regenerated and checked in Python against the JavaScript SVG.
+- Checked in Chromium: four equal quarters at widths from 320 to 360 px, 340 px included, in light and dark tiles. 1.16.0 showed the stray square; 1.16.1 doesn't.
+
 ## 1.16.0 (2026-12-09)
 
 Charts people read values from, made for teaching: a value axis on bars, axes in steps you choose, a way to hide every value for quizzes, and three new charts: pie, pictogram and radar. Built for the Statistics strand of [Mathling](https://github.com/ShazMoghaddam/mathling), a KS2 maths app, and useful anywhere.

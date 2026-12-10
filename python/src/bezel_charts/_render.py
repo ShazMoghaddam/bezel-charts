@@ -57,7 +57,7 @@ def _hide_data(svg: str) -> str:
 def to_static(svg: str) -> str:
     """Strips hover targets and tooltip data so the SVG is a clean static image."""
     svg = re.sub(r'<rect class="bzc-hit"[^>]*/>', "", svg)
-    svg = re.sub(r'<circle[^>]* class="bzc-hit"[^>]*/>', "", svg)
+    svg = re.sub(r'<(?:circle|path)[^>]* class="bzc-hit"[^>]*/>', "", svg)
     return re.sub(r' data-tip="[^"]*"', "", svg)
 
 

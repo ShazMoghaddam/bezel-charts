@@ -1,4 +1,4 @@
-/*! Bezel Charts v1.16.0 | MIT | github.com/ShazMoghaddam/bezel-charts */
+/*! Bezel Charts v1.16.1 | MIT | github.com/ShazMoghaddam/bezel-charts */
 
 // src/core/util.js
 var SANS = "ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
@@ -475,7 +475,7 @@ function table(type, options = {}) {
   return TYPES[type].table(prepare(type, options));
 }
 function toStatic(svg) {
-  return svg.replace(/<rect class="bzc-hit"[^>]*\/>/g, "").replace(/<circle[^>]* class="bzc-hit"[^>]*\/>/g, "").replace(/ data-tip="[^"]*"/g, "");
+  return svg.replace(/<rect class="bzc-hit"[^>]*\/>/g, "").replace(/<(?:circle|path)[^>]* class="bzc-hit"[^>]*\/>/g, "").replace(/ data-tip="[^"]*"/g, "");
 }
 function toSVG(type, options = {}) {
   return toStatic(render(type, { ...options, animate: false }));
@@ -3051,6 +3051,10 @@ function centre(o, th, cx, cy, size, sw, total2) {
 function donut(o, th) {
   return slices(o, th, false);
 }
+function wedge(cx, cy, R, a, b, whole) {
+  if (whole) return '<circle cx="' + r2(cx) + '" cy="' + r2(cy) + '" r="' + r2(R) + '"';
+  return '<path d="M' + r2(cx) + " " + r2(cy) + "L" + r2(cx + Math.cos(a) * R) + " " + r2(cy + Math.sin(a) * R) + "A" + r2(R) + " " + r2(R) + " 0 " + (b - a > Math.PI ? 1 : 0) + " 1 " + r2(cx + Math.cos(b) * R) + " " + r2(cy + Math.sin(b) * R) + 'Z"';
+}
 function slices(o, th, pie2) {
   var all = nums(o.values), keep0 = all.map(function(n, i) {
     return i;
@@ -3091,9 +3095,17 @@ function slices(o, th, pie2) {
     if (!total2) return emptyState(th, x0, y0, w, h2);
     var s = "", size = Math.min(h2, w * 0.5), cx = x0 + size / 2, cy = y0 + h2 / 2;
     var sw = pie2 ? size / 2 : size * 0.16, r = (size - sw) / 2, start = 0, many = v.filter(Boolean).length > 1, gap = many && !pie2 ? 0.9 : 0;
+    var ang = function(at3) {
+      return at3 / total2 * 2 * Math.PI - Math.PI / 2;
+    }, at2 = 0;
     v.forEach(function(n, i) {
       var len = n / total2 * 100;
       if (len <= 0) return;
+      if (pie2) {
+        s += wedge(cx, cy, size / 2, ang(at2), ang(at2 + n), !many) + ' fill="' + pal[i % pal.length] + '"' + anim(o, "bzc-a", i * 0.08) + "/>";
+        at2 += n;
+        return;
+      }
       var seg = Math.max(0.01, len - gap);
       s += '<circle cx="' + r2(cx) + '" cy="' + r2(cy) + '" r="' + r2(r) + '" fill="none" stroke="' + pal[i % pal.length] + '" stroke-width="' + r2(sw) + '" pathLength="100" stroke-dasharray="' + r2(seg) + " " + r2(100 - seg) + '" stroke-dashoffset="' + r2(-start) + '" transform="rotate(-90 ' + r2(cx) + " " + r2(cy) + ')"' + anim(o, "bzc-a", i * 0.08) + "/>";
       start += len;
@@ -3115,11 +3127,13 @@ function slices(o, th, pie2) {
       s += '<circle cx="' + r2(lx + 4) + '" cy="' + r2(y) + '" r="4" fill="' + pal[i % pal.length] + '"/>' + text(lx + 14, y + 4, trunc(labels[i] || "#" + (i + 1), Math.floor((x0 + w - lx - 50) / 6.7)), 'fill="' + th.fg + '" font-family="' + SANS + '" font-size="12"') + (o.hideValues ? "" : text(x0 + w, y + 4, pct + "%", 'text-anchor="end" fill="' + th.muted + '" font-family="' + MONO + '" font-size="11" font-weight="600"')) + hit(lx, y - rowH / 2, x0 + w - lx, rowH, tip, i, n);
     });
     start = 0;
+    at2 = 0;
     v.forEach(function(n, i) {
       var len = n / total2 * 100;
       if (len <= 0) return;
-      s += '<circle cx="' + r2(cx) + '" cy="' + r2(cy) + '" r="' + r2(r) + '" fill="none" stroke="#000" stroke-opacity="0" stroke-width="' + r2(sw) + '" pathLength="100" stroke-dasharray="' + r2(len) + " " + r2(100 - len) + '" stroke-dashoffset="' + r2(-start) + '" transform="rotate(-90 ' + r2(cx) + " " + r2(cy) + ')" class="bzc-hit" data-skip="" data-tip="' + esc((labels[i] || "#" + (i + 1)) + ": " + fmt(n, o) + " (" + Math.round(len) + "%)") + '"' + ref(i, n) + "/>";
+      s += (pie2 ? wedge(cx, cy, size / 2, ang(at2), ang(at2 + n), !many) + ' fill="#000" fill-opacity="0"' : '<circle cx="' + r2(cx) + '" cy="' + r2(cy) + '" r="' + r2(r) + '" fill="none" stroke="#000" stroke-opacity="0" stroke-width="' + r2(sw) + '" pathLength="100" stroke-dasharray="' + r2(len) + " " + r2(100 - len) + '" stroke-dashoffset="' + r2(-start) + '" transform="rotate(-90 ' + r2(cx) + " " + r2(cy) + ')"') + ' class="bzc-hit" data-skip="" data-tip="' + esc((labels[i] || "#" + (i + 1)) + ": " + fmt(n, o) + " (" + Math.round(len) + "%)") + '"' + ref(i, n) + "/>";
       start += len;
+      at2 += n;
     });
     return s;
   }, { stat: st, summary: "total " + fmt(total2, o) + " across " + v.length + " parts" + (missing ? ", " + missing + " missing" : "") });
@@ -3858,7 +3872,7 @@ function toSpec(type, options = {}) {
 }
 
 // src/index.js
-var version = "1.16.0";
+var version = "1.16.1";
 var types = NAMES.slice();
 export {
   BezelChart,

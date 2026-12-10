@@ -1,5 +1,14 @@
 # Changelog (Python package)
 
+## 1.16.1 (2026-12-10)
+
+**Changes chart output:** yes, for `bc.pie()` only, matching the JavaScript package byte for byte. Every other chart, `bc.donut()` included, is unchanged.
+
+- **Pie slices:** each slice is now a filled wedge instead of a dashed circle stroke as wide as the radius, which Chrome could draw with a stray square at a slice edge. A single slice is a filled circle.
+- **Static SVG:** `to_svg()` and `hide_values` strip the pie's hover wedges too, so a saved pie carries no invisible shapes.
+- **Docs:** the README describes the package as 20+ charts.
+- Tests: pie parity fixtures regenerated.
+
 ## 1.16.0 (2026-12-09)
 
 **Changes chart output:** no. Every existing chart draws exactly the same SVG as in 1.15.0 unless you use a new option, matching the JavaScript package byte for byte.
