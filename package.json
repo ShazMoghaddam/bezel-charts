@@ -1,7 +1,7 @@
 {
   "name": "bezel-charts",
   "version": "1.16.1",
-  "description": "Small, polished charts as zero-dependency web components. Sparklines, lines, areas, bars, bar and line combos, waterfalls, histograms, box plots, rings, donuts, gauges, progress bars, bullet charts, heatmaps and treemaps, with fan charts, shaded spans and one-click static SVG export for READMEs.",
+  "description": "Small, polished charts as zero-dependency web components: 20+ chart types, from sparklines, lines, areas, bars and bar and line combos to waterfalls, histograms, box plots, scatter plots, radar charts, pictograms, pies, donuts, rings, gauges, progress bars, bullet charts, heatmaps, treemaps and matrices, with fan charts, shaded spans and one-click static SVG export for READMEs.",
   "type": "module",
   "main": "dist/bezel-charts.js",
   "module": "dist/bezel-charts.js",
@@ -58,6 +58,10 @@
     "waterfall",
     "bullet-chart",
     "treemap",
+    "pie-chart",
+    "radar-chart",
+    "pictogram",
+    "scatter-plot",
     "fan-chart",
     "forecast"
   ],

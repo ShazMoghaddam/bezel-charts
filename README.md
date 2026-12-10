@@ -944,7 +944,7 @@ docs/          the README image and social preview, with the pages that render t
 test/          node:test suites, plus a Playwright browser test
 ```
 
-Each chart is a pure function that takes its options and a theme and returns an SVG string, which keeps them easy to test and lets the same code run in Node. The full bundle has a 28 kB gzip budget and each chart file its own, checked in CI by `npm run size`. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Each chart is a pure function that takes its options and a theme and returns an SVG string, which keeps them easy to test and lets the same code run in Node. The full bundle and each chart file have their own gzip budget, set in `scripts/size.mjs` and checked in CI by `npm run size`, and the [size table](#load-only-the-charts-you-use) above shows the current figures. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Security
 
