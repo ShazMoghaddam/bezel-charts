@@ -1,0 +1,2 @@
+/*! Bezel Charts v1.16.2 | MIT | github.com/ShazMoghaddam/bezel-charts */
+import{a}from"./shared-2FVPUQFD.js";var u=20;function h(l,p,s){var t=+s;if(!(t>0)||!isFinite(t))return a('step="'+s+'" is not a positive number, so the axis picks its own steps.'),null;var r=Math.floor(l/t+1e-9)*t,o=Math.ceil(p/t-1e-9)*t;o<=r&&(o=r+t);var i=Math.round((o-r)/t),e=[];if(i>u)return a('step="'+s+'" would draw '+(i+1)+" gridlines, more than "+(u+1)+", so the axis picks its own steps."),null;for(var n=0;n<=i;n++)e.push(+(r+n*t).toFixed(10));return{lo:e[0],hi:e[i],ticks:e}}export{h as a};
