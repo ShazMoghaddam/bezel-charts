@@ -71,6 +71,17 @@ def donut(o, th) -> str:
     return slices(o, th, False)
 
 
+def _wedge(cx, cy, rad, a, b, whole) -> str:
+    """One pie slice as a filled wedge, or a plain circle when it's the whole pie. See wedge in src/charts/donut.js."""
+    if whole:
+        return '<circle cx="' + R(cx) + '" cy="' + R(cy) + '" r="' + R(rad) + '"'
+    return (
+        '<path d="M' + R(cx) + " " + R(cy) + "L" + R(cx + math.cos(a) * rad) + " " + R(cy + math.sin(a) * rad)
+        + "A" + R(rad) + " " + R(rad) + " 0 " + ("1" if b - a > math.pi else "0") + " 1 "
+        + R(cx + math.cos(b) * rad) + " " + R(cy + math.sin(b) * rad) + 'Z"'
+    )
+
+
 def slices(o, th, pie) -> str:
     """Parts of a whole: a donut, or with pie set a full pie with no hole. See slices in src/charts/donut.js."""
     # A missing part has no size to show, so it's left out of the ring and the legend.
@@ -107,15 +118,25 @@ def slices(o, th, pie) -> str:
         size = jmin(h, w * 0.5)
         cx = x0 + size / 2
         cy = y0 + h / 2
-        # A pie is a ring as wide as its radius: each slice is a stroke reaching from the centre to the edge.
+        # A donut slice is a dashed stroke round the ring. A pie slice is a filled wedge: a stroke as wide as the radius
+        # left stray squares at slice edges in Chrome. Angles start at twelve o'clock and run clockwise.
         sw = size / 2 if pie else size * 0.16
         r = (size - sw) / 2
         start = 0
         many = len([n for n in v if n]) > 1
         gap = 0.9 if many and not pie else 0
+
+        def ang(x):
+            return x / tot * 2 * math.pi - math.pi / 2
+
+        at = 0
         for i, n in enumerate(v):
             length = n / tot * 100
             if length <= 0:
+                continue
+            if pie:
+                s += _wedge(cx, cy, size / 2, ang(at), ang(at + n), not many) + ' fill="' + pal[i % len(pal)] + '"' + anim(o, "bzc-a", i * 0.08) + "/>"
+                at += n
                 continue
             seg = jmax(0.01, length - gap)
             s += (
@@ -159,18 +180,22 @@ def slices(o, th, pie) -> str:
                 + hit(lx, y - row_h / 2, x0 + w - lx, row_h, tip, i, n)
             )
         start = 0
+        at = 0
         for i, n in enumerate(v):
             length = n / tot * 100
             if length <= 0:
                 continue
+            # The hover area matches the slice: a wedge on a pie, a band of the ring on a donut.
             s += (
-                '<circle cx="' + R(cx) + '" cy="' + R(cy) + '" r="' + R(r) + '" fill="none" stroke="#000" stroke-opacity="0"'
-                + ' stroke-width="' + R(sw) + '" pathLength="100" stroke-dasharray="' + R(length) + " " + R(100 - length)
-                + '" stroke-dashoffset="' + R(-start) + '" transform="rotate(-90 ' + R(cx) + " " + R(cy)
-                + ')" class="bzc-hit" data-skip="" data-tip="' + esc(name(i) + ": " + fmt(n, o) + " (" + N(js_round(length)) + "%)")
+                (_wedge(cx, cy, size / 2, ang(at), ang(at + n), not many) + ' fill="#000" fill-opacity="0"' if pie else
+                 '<circle cx="' + R(cx) + '" cy="' + R(cy) + '" r="' + R(r) + '" fill="none" stroke="#000" stroke-opacity="0"'
+                 + ' stroke-width="' + R(sw) + '" pathLength="100" stroke-dasharray="' + R(length) + " " + R(100 - length)
+                 + '" stroke-dashoffset="' + R(-start) + '" transform="rotate(-90 ' + R(cx) + " " + R(cy) + ')"')
+                + ' class="bzc-hit" data-skip="" data-tip="' + esc(name(i) + ": " + fmt(n, o) + " (" + N(js_round(length)) + "%)")
                 + '"' + ref(i, n) + "/>"
             )
             start += length
+            at += n
         return s
 
     return tile(o, th, h, draw, {

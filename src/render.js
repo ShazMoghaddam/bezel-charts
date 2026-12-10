@@ -74,7 +74,7 @@ export function table(type, options = {}) {
 export function toStatic(svg) {
   return svg
     .replace(/<rect class="bzc-hit"[^>]*\/>/g, '')
-    .replace(/<circle[^>]* class="bzc-hit"[^>]*\/>/g, '')
+    .replace(/<(?:circle|path)[^>]* class="bzc-hit"[^>]*\/>/g, '')
     .replace(/ data-tip="[^"]*"/g, '');
 }
 

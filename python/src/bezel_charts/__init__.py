@@ -32,7 +32,7 @@ from ._util import fmtv as _fmtv
 from .charts import TYPES
 from .charts.waterfall import walk as _walk
 
-__version__ = "1.16.0"
+__version__ = "1.16.1"
 __all__ = [
     "Chart", "area", "bars", "boxplot", "bullet", "combo", "histogram", "donut", "gauge", "heatmap", "line", "matrix", "pictogram", "pie", "progress", "radar", "render", "ring", "scatter", "spark", "themes", "treemap",
     "to_spec", "to_svg", "types", "waterfall", "__version__",

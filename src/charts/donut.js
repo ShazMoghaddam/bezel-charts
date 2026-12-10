@@ -46,6 +46,16 @@ export default function donut(o, th) { return slices(o, th, false); }
  * Parts of a whole: a donut, or with pie set a full pie with no hole. A pie has no total in the middle, and thin lines
  * in the tile colour between its slices, so they read apart without the gaps narrowing to the centre.
  */
+/**
+ * One pie slice as a filled wedge, from the centre out to the edge and round the arc between two angles (radians,
+ * 0 at three o'clock). A single whole slice is a plain circle, as an arc can't start and end at the same point.
+ */
+function wedge(cx, cy, R, a, b, whole) {
+  if (whole) return '<circle cx="' + r2(cx) + '" cy="' + r2(cy) + '" r="' + r2(R) + '"';
+  return '<path d="M' + r2(cx) + ' ' + r2(cy) + 'L' + r2(cx + Math.cos(a) * R) + ' ' + r2(cy + Math.sin(a) * R) +
+    'A' + r2(R) + ' ' + r2(R) + ' 0 ' + (b - a > Math.PI ? 1 : 0) + ' 1 ' + r2(cx + Math.cos(b) * R) + ' ' + r2(cy + Math.sin(b) * R) + 'Z"';
+}
+
 export function slices(o, th, pie) {
   // A missing part has no size to show, so it's left out of the ring and the legend, and listed in the data table.
   var all = nums(o.values), keep0 = all.map(function (n, i) { return i; }).filter(function (i) { return ok(all[i]); });
@@ -64,11 +74,18 @@ export function slices(o, th, pie) {
   return tile(o, th, h, function (x0, y0, w, h) {
     if (!total) return emptyState(th, x0, y0, w, h);
     var s = '', size = Math.min(h, w * 0.5), cx = x0 + size / 2, cy = y0 + h / 2;
-    // A pie is a ring as wide as its radius: each slice is a stroke reaching from the centre to the edge.
+    // A donut slice is a dashed stroke round the ring. A pie slice is a filled wedge: a stroke as wide as the radius
+    // left stray squares at slice edges in Chrome. Angles start at twelve o'clock and run clockwise.
     var sw = pie ? size / 2 : size * 0.16, r = (size - sw) / 2, start = 0, many = v.filter(Boolean).length > 1, gap = many && !pie ? 0.9 : 0;
+    var ang = function (at) { return at / total * 2 * Math.PI - Math.PI / 2; }, at = 0;
     v.forEach(function (n, i) {
       var len = n / total * 100;
       if (len <= 0) return;
+      if (pie) {
+        s += wedge(cx, cy, size / 2, ang(at), ang(at + n), !many) + ' fill="' + pal[i % pal.length] + '"' + anim(o, 'bzc-a', i * 0.08) + '/>';
+        at += n;
+        return;
+      }
       var seg = Math.max(0.01, len - gap);
       s += '<circle cx="' + r2(cx) + '" cy="' + r2(cy) + '" r="' + r2(r) + '" fill="none" stroke="' + pal[i % pal.length] + '" stroke-width="' + r2(sw) +
         '" pathLength="100" stroke-dasharray="' + r2(seg) + ' ' + r2(100 - seg) + '" stroke-dashoffset="' + r2(-start) +
@@ -95,14 +112,16 @@ export function slices(o, th, pie) {
         (o.hideValues ? '' : text(x0 + w, y + 4, pct + '%', 'text-anchor="end" fill="' + th.muted + '" font-family="' + MONO + '" font-size="11" font-weight="600"')) +
         hit(lx, y - rowH / 2, x0 + w - lx, rowH, tip, i, n);
     });
-    start = 0;
+    start = 0; at = 0;
     v.forEach(function (n, i) {
       var len = n / total * 100;
       if (len <= 0) return;
-      s += '<circle cx="' + r2(cx) + '" cy="' + r2(cy) + '" r="' + r2(r) + '" fill="none" stroke="#000" stroke-opacity="0" stroke-width="' + r2(sw) +
-        '" pathLength="100" stroke-dasharray="' + r2(len) + ' ' + r2(100 - len) + '" stroke-dashoffset="' + r2(-start) + '" transform="rotate(-90 ' + r2(cx) + ' ' + r2(cy) +
-        ')" class="bzc-hit" data-skip="" data-tip="' + esc((labels[i] || '#' + (i + 1)) + ': ' + fmt(n, o) + ' (' + Math.round(len) + '%)') + '"' + ref(i, n) + '/>';
-      start += len;
+      // The hover area matches the slice: a wedge on a pie, a band of the ring on a donut.
+      s += (pie ? wedge(cx, cy, size / 2, ang(at), ang(at + n), !many) + ' fill="#000" fill-opacity="0"'
+        : '<circle cx="' + r2(cx) + '" cy="' + r2(cy) + '" r="' + r2(r) + '" fill="none" stroke="#000" stroke-opacity="0" stroke-width="' + r2(sw) +
+        '" pathLength="100" stroke-dasharray="' + r2(len) + ' ' + r2(100 - len) + '" stroke-dashoffset="' + r2(-start) + '" transform="rotate(-90 ' + r2(cx) + ' ' + r2(cy) + ')"') +
+        ' class="bzc-hit" data-skip="" data-tip="' + esc((labels[i] || '#' + (i + 1)) + ': ' + fmt(n, o) + ' (' + Math.round(len) + '%)') + '"' + ref(i, n) + '/>';
+      start += len; at += n;
     });
     return s;
   }, { stat: st, summary: 'total ' + fmt(total, o) + ' across ' + v.length + ' parts' + (missing ? ', ' + missing + ' missing' : '') });

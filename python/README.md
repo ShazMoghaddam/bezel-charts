@@ -59,7 +59,7 @@ Then in your README, with `chart.alt` as the alt text:
 ![Monthly revenue: latest £79k. £42k, £48k, £45k, £53k, £61k, £58k, £66k, £72k, £79k](docs/revenue.svg)
 ```
 
-## The twenty-one charts
+## The 20+ charts
 
 | Function | What it draws |
 | --- | --- |
@@ -84,7 +84,7 @@ Then in your README, with `chart.alt` as the alt text:
 | `bc.progress(data)` | A progress bar, single or stacked with a legend. |
 | `bc.bullet(data, target=)` | Bullet charts: each measure's value against its target, with bands for poor, fair and good. |
 
-Grouped bars are `bc.bars()` with several series, which makes twenty-one. They are the same twenty-one as the web components, and `bc.types` lists their twenty types.
+Grouped bars are `bc.bars()` with several series. They are the same 20+ charts as the web components, and `bc.types` lists every type.
 
 ### Dates
 
