@@ -8,7 +8,7 @@ import re
 from .._js import finite, to_fixed
 from .._tile import tile
 from .._util import (
-    axis_short, SHAPES, N, Opts, R, bool_, clamp, empty_state, fmt, goal_line, has, hit, jmax, jmin, legend, lst, marker,
+    axis_short, SHAPES, N, Opts, R, Scale, bool_, clamp, empty_state, fmt, goal_line, has, hit, jmax, jmin, legend, lst, marker,
     nice_scale, num, palette, parse_notes, series, small, style_of, text, to_number, to_string, truthy, tw,
 )
 
@@ -37,6 +37,27 @@ def fit(xs, ys):
 
 def _axis_width(ticks) -> float:
     return jmax(*[tw(t, 10, True) for t in ticks]) + 10
+
+
+def year_scale(mn, mx) -> Scale:
+    """An x axis of years: it spans the data rather than rounding out to whole steps (1963 to 2023, not 1960 to
+    2040), and its ticks are whole years."""
+    if mn == mx:
+        mn -= 1
+        mx += 1
+    s = nice_scale(mn, mx, 5)
+    step = max(1, s.ticks[1] - s.ticks[0])
+    ticks = []
+    t = math.ceil(mn / step) * step
+    while t <= mx:
+        ticks.append(t)
+        t += step
+    return Scale(mn, mx, ticks)
+
+
+def year_text(v) -> str:
+    """A year as text: whole, with no thousands separator."""
+    return str(int(math.floor(v + 0.5)))
 
 
 _YESC = {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}
@@ -72,6 +93,11 @@ def scatter(o, th) -> str:
         return names[j] if j < len(names) and names[j] else "Group " + str(j + 1)
 
     xo = Opts({"decimals": o.decimals, "compact": o.compact, "lang": o.lang})
+    years = bool_(o.xYears)
+
+    def fx(v, short=False):
+        return year_text(v) if years else fmt(v, xo, short)
+
     # Each group can have its own point shape; "none" in the list keeps that group's circles.
     mark_of = style_of(o.markers, SHAPES, "circle")
 
@@ -104,7 +130,7 @@ def scatter(o, th) -> str:
             ymin = jmin(0, ymin)
             ymax = jmax(0, ymax)
         sy = nice_scale(ymin, ymax, 4)
-        sx = nice_scale(jmin(*ax), jmax(*ax), 5)
+        sx = (year_scale(jmin(*ax), jmax(*ax)) if years else nice_scale(jmin(*ax), jmax(*ax), 5))
         shy, shx = axis_short(sy.ticks), axis_short(sx.ticks)
         tly = [fmt(t, o, shy) for t in sy.ticks]
         axis_w = _axis_width(tly) + (14 if has(o.yLabel) else 0)
@@ -133,7 +159,7 @@ def scatter(o, th) -> str:
             s += (
                 '<line x1="' + R(x) + '" x2="' + R(x) + '" y1="' + R(top) + '" y2="' + R(top + ph) + '" stroke="'
                 + th["grid"] + '" stroke-dasharray="2 4"/>'
-                + text(x, top + ph + 15, fmt(t, xo, shx), small(th, 10, 'text-anchor="middle"'))
+                + text(x, top + ph + 15, fx(t, shx), small(th, 10, 'text-anchor="middle"'))
             )
         if has(o.xLabel):
             s += text(px + pw / 2, top + ph + 32, o.xLabel, small(th, 10, 'text-anchor="middle" font-weight="600"'))
@@ -179,7 +205,7 @@ def scatter(o, th) -> str:
                     labels[idx] + "\n" if idx < len(labels) and labels[idx]
                     else name_of(j) + "\n" if multi else ""
                 )
-                tip = lead + x_name + ": " + fmt(xv, xo) + "\n" + y_name + ": " + fmt(gr["ys"][i], o)
+                tip = lead + x_name + ": " + fx(xv) + "\n" + y_name + ": " + fmt(gr["ys"][i], o)
                 s += marker(
                     shape_of(j), cx, cy, r,
                     ' fill="' + c + '" fill-opacity=".85" stroke="' + stroke + '" stroke-width="1.5"'

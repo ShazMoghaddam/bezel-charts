@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.17.0 (2026-12-15)
+
+Years on a scatter plot's x axis. Found while charting films by year and running time for [taste-in-charts](https://github.com/ShazMoghaddam/taste-in-charts).
+
+**Changes chart output:** no. Every existing chart draws exactly the same SVG as in 1.16.2 unless you use the new option, and every existing parity fixture is unchanged.
+
+### New
+
+- **`x-years` on scatter plots:** the x values are years. Ticks are whole years with no thousands separator (`1980`, `2000`, `2020`, where before they read `1,960` to `2,040`), and the axis spans the data instead of rounding out past it to whole steps. Tooltips and the data table write each year the same way, and `decimals`, `compact` and `lang` don't apply to x. If every point is in the same year, the axis runs from the year before to the year after. See [`<bezel-scatter>`](README.md#bezel-scatter).
+- **Studio:** a "The x values are years" toggle for scatter plots.
+- **Python:** `x_years=True` on `bc.scatter()`, drawing the same SVG byte for byte. See the [Python changelog](python/CHANGELOG.md).
+
+### Docs
+
+- README: what `x-years` changes, with an example, in both READMEs.
+- README: version pins in the examples move to 1.17.0.
+
+### Tests
+
+- New parity cases for `x-years` (a spread of years with a trend line, three years in a row, and every point in one year), checked in Python against the JavaScript SVG.
+- `test/scatter-years.test.js` checks the ticks, tooltips and data table, and that charts without the option are unchanged.
+
 ## 1.16.2 (2026-12-10)
 
 A docs and dependencies release, so the npm page lists every chart.

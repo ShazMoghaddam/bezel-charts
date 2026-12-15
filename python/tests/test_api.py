@@ -675,3 +675,11 @@ def test_radar_from_python():
     assert chart.alt.startswith("Player: 3 spokes, highest Skill 9. Speed 8, Strength 6, Skill 9")
     df = pd.DataFrame({"skill": ["Speed", "Strength", "Skill"], "Ana": [8, 6, 9], "Ben": [5, 9, 6]})
     assert "Ana" in texts(bc.radar(df, x="skill").svg)
+
+
+def test_x_years_from_python():
+    films = {"x": [1963, 1988, 1997, 2007, 2023], "y": [165, 128, 194, 158, 140]}
+    assert [t for t in texts(bc.scatter(**films, x_years=True).svg) if t.isdigit() and len(t) == 4] == [
+        "1980", "2000", "2020",
+    ]
+    assert "1,960" in texts(bc.scatter(**films).svg)

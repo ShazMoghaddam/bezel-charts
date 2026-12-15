@@ -52,7 +52,7 @@ A sibling of [Bezel](https://github.com/ShazMoghaddam/bezel), the clock, calenda
 <bezel-bars heading="Commits this week" values="4,9,6,3,8,5,3" labels="M,T,W,T,F,S,S" stat="total"></bezel-bars>
 ```
 
-`@1` always loads the latest 1.x release, so you get fixes without changing anything. To pin an exact version, use `@v1.16.2` instead.
+`@1` always loads the latest 1.x release, so you get fixes without changing anything. To pin an exact version, use `@v1.17.0` instead.
 
 That's all. Charts fill the width of whatever they sit in and redraw when it changes, so they work in a sidebar, a card grid or a full-width section without extra CSS.
 
@@ -397,12 +397,20 @@ How two measures move together. Pass matching `x` and `y` lists; separate groups
 | `series`      | group names for the legend                                     |         |
 | `labels`      | point names, shown in tooltips                                 |         |
 | `x-label`, `y-label` | axis titles                                             |         |
+| `x-years`     | boolean, the x values are years. See below                     | off     |
 | `trend`       | boolean, a least-squares line per group with Pearson's r      | off     |
 | `markers`     | a point shape per group: `circle`, `square`, `triangle`, `diamond`. On its own, gives each group the next shape | circles |
 | `zero`        | boolean, start the y axis at zero                              | off     |
 | `height`      | chart height in px                                             | `210`   |
 
 `prefix`, `suffix` apply to y. Notes point at a point by its position, counting from 0 across all groups, or by its label.
+
+**Years on the x axis.** Without `x-years`, x is an amount, so years read as `1,960` and `2,040`, and the axis rounds out past the data to whole steps. With `x-years`, the axis spans the data (1963 to 2023), its ticks are whole years with no separator (`1980`, `2000`, `2020`), and tooltips and the data table write each point's year the same way. `decimals`, `compact` and `lang` don't apply to x then. If every point is in the same year, the axis runs from the year before to the year after.
+
+```html
+<bezel-scatter heading="Year against running time" x="1963,1988,1997,2007,2023" y="165,128,194,158,140"
+  x-label="Year" y-label="Minutes" x-years trend></bezel-scatter>
+```
 
 ### `<bezel-radar>`
 
@@ -751,7 +759,7 @@ If your project commits its charts and CI checks they match the code, a new Beze
 - A **patch** release (1.12.0 to 1.12.1) never changes how a chart looks. It's checked before every patch release, against the SVGs the charts draw for a wide set of inputs.
 - A **minor** release (1.12 to 1.13) may change how some charts look. Each changelog entry says so under **Changes chart output**.
 
-**Pin the exact version**, so a new release can't fail an unrelated pull request: `bezel-charts==1.16.2` in `requirements.txt`, or an exact version in `package.json` (or a lockfile with `npm ci`). Let Dependabot bring new versions as pull requests of their own:
+**Pin the exact version**, so a new release can't fail an unrelated pull request: `bezel-charts==1.17.0` in `requirements.txt`, or an exact version in `package.json` (or a lockfile with `npm ci`). Let Dependabot bring new versions as pull requests of their own:
 
 ```yaml
 # .github/dependabot.yml
@@ -785,7 +793,7 @@ concurrency:
 
 jobs:
   redraw:
-    uses: ShazMoghaddam/bezel-charts/.github/workflows/redraw-charts.yml@v1.16.2
+    uses: ShazMoghaddam/bezel-charts/.github/workflows/redraw-charts.yml@v1.17.0
     permissions:
       contents: write # to commit the redrawn charts
       actions: write # to run your checks on that commit
@@ -820,7 +828,7 @@ The `.spec.json` file holds the chart's type and the exact options and data it w
 
 **When to expect the pull request.** Dependabot waits until a release is three days old before it opens a version update, to give time for a bad release to be caught. So a new Bezel Charts version shows up on your next scheduled check at least three days after it's published, not straight away. To check sooner once those three days have passed, open **Insights**, then **Dependency graph**, then **Dependabot**, and press **Check for updates**.
 
-It's safe to use: the job that runs your code and the new packages can only read the repository, and the job that commits runs none of them. It checks again that only the charts changed, and no data snapshot, before committing. Keep `@v1.16.2` pinned to a release, and Dependabot's `github-actions` updates will move it forward with each release.
+It's safe to use: the job that runs your code and the new packages can only read the repository, and the job that commits runs none of them. It checks again that only the charts changed, and no data snapshot, before committing. Keep `@v1.17.0` pinned to a release, and Dependabot's `github-actions` updates will move it forward with each release.
 
 ## JavaScript API
 

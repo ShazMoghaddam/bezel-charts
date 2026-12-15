@@ -1,5 +1,13 @@
 # Changelog (Python package)
 
+## 1.17.0 (2026-12-15)
+
+**Changes chart output:** no. Every existing chart draws exactly the same SVG as in 1.16.2 unless you use the new option, matching the JavaScript package byte for byte.
+
+- **`x_years=True` on `bc.scatter()`:** the x values are years. Ticks are whole years with no separator (`2020`, not `2,020`), the axis spans the data instead of rounding out past it, and tooltips write each year the same way.
+- **Docs:** the option in the options table and the scatter section.
+- Tests: parity fixtures for the new option, and an API test.
+
 ## 1.16.2 (2026-12-10)
 
 **Changes chart output:** no. Every chart draws exactly the same SVG as in 1.16.1, matching the JavaScript package byte for byte.
