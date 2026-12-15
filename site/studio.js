@@ -67,7 +67,7 @@ const HEIGHTS = { spark: [40, 160, 64], line: [120, 360, 170], area: [120, 360, 
 // Look settings survive a change of chart type; data does not.
 const KEEP = ['theme', 'frame', 'corners', 'background', 'lang', 'static', 'no-tooltips'];
 const ORDER = ['heading', 'values', 'series', 'x', 'y', 'x-label', 'y-label', 'labels', 'rows', 'levels', 'groups', 'start', 'per', 'key-label', 'icon', 'icon-path', 'min', 'max', 'axis', 'step', 'prefix', 'suffix', 'decimals', 'compact', 'lang', 'stat', 'delta',
-  'delta-label', 'goal', 'goal-label', 'notes', 'show-values', 'hide-values', 'straight', 'fill', 'zero', 'horizontal', 'stacked', 'angle-labels', 'highlight', 'trend', 'bins', 'bin-width', 'mark', 'percent', 'whiskers', 'line', 'line-series', 'line-prefix', 'line-suffix', 'line-decimals', 'line-label', 'line-zero', 'dates', 'log', 'band-low', 'band-high', 'band-mid', 'band-series', 'dash', 'markers', 'patterns', 'zones', 'zone-labels', 'targets', 'totals',
+  'delta-label', 'goal', 'goal-label', 'notes', 'show-values', 'hide-values', 'straight', 'fill', 'zero', 'horizontal', 'stacked', 'angle-labels', 'highlight', 'trend', 'bins', 'bin-width', 'mark', 'percent', 'whiskers', 'line', 'line-series', 'line-prefix', 'line-suffix', 'line-decimals', 'line-label', 'line-zero', 'dates', 'log', 'band-low', 'band-high', 'band-mid', 'band-series', 'x-years', 'dash', 'markers', 'patterns', 'zones', 'zone-labels', 'targets', 'totals',
   'center-label', 'theme', 'frame', 'corners', 'height', 'color', 'background', 'no-tooltips', 'static'];
 
 const all = CHARTS.map((c) => c.id);
@@ -176,6 +176,7 @@ const FIELDS = [
   { tab: 'extras', key: 'band-mid', kind: 'text', label: 'Band middle lines', placeholder: 'e.g. , , , 52, 52, 53', only: only('line'), hint: 'Optional, drawn dashed.' },
   { tab: 'extras', key: 'band-series', kind: 'list', label: 'Band names', placeholder: 'e.g. Bad, Middling, Good', only: only('line') },
   { tab: 'extras', key: 'trend', kind: 'toggle', label: 'Trend line with its r value', only: only('scatter') },
+  { tab: 'extras', key: 'x-years', kind: 'toggle', label: 'The x values are years', only: only('scatter'), hint: 'Whole years with no separator, such as 2020, on an axis that spans the data.' },
   { tab: 'extras', kind: 'pair', only: only('histogram'), fields: [{ key: 'bins', kind: 'number', label: 'About how many ranges', placeholder: 'Auto' }, { key: 'bin-width', kind: 'number', label: 'Or each range’s width', placeholder: 'Auto' }] },
   { tab: 'extras', key: 'mark', kind: 'select', label: 'Lines for', only: only('histogram'),
     options: [['', 'Nothing'], ['mean', 'The mean'], ['median', 'The median'], ['mean,median', 'The mean and the median']] },

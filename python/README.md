@@ -246,6 +246,8 @@ bc.scatter(study, x="Hours studied", y="Exam score", trend=True, heading="Study 
 
 `trend=True` draws the least-squares line and labels it with Pearson's r. `by="team"` splits the points into coloured groups, each with its own trend line, and `label="name"` names each point so `notes={"Ada": "Top scorer"}` can point at it. The column names become the axis titles unless you set `x_label` and `y_label`. Rows with a missing x or y are left out, with a warning. Without a DataFrame, pass the values: `bc.scatter(x=[1, 2, 3], y=[4, 6, 5])`.
 
+When x is a year, add `x_years=True`: `bc.scatter(films, x="Year", y="Minutes", x_years=True)`. The ticks are whole years with no separator (`1980`, `2000`, `2020`, not `1,960` to `2,040`), the axis spans the data, and tooltips write each year the same way.
+
 ### Heatmap
 
 ```python
@@ -396,6 +398,7 @@ Every option from the [web components](https://github.com/ShazMoghaddam/bezel-ch
 | `highlight` | `highlight="none"` | Stop the highest bar standing out (bars). |
 | `trend` | `trend=True` | Least-squares trend line with Pearson's r (scatter). |
 | `x_label`, `y_label` | `x_label="Hours"` | Axis titles (scatter). |
+| `x_years` | `x_years=True` | The x values are years: whole-year ticks with no separator (`2020`, not `2,020`), and an axis that spans the data instead of rounding out past it (scatter). |
 | `start` | `start="2026-01-01"` | The first day (heatmap). |
 | `max` | `max=8` | What a full ring means (ring), or the top of the scale (radar). |
 | `center_label` | `center_label="Spent"` | The words under the total (donut). Long ones shrink, wrap onto two lines, then shorten to fit. |

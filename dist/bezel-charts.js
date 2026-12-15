@@ -1,4 +1,4 @@
-/*! Bezel Charts v1.16.2 | MIT | github.com/ShazMoghaddam/bezel-charts */
+/*! Bezel Charts v1.17.0 | MIT | github.com/ShazMoghaddam/bezel-charts */
 
 // src/core/util.js
 var SANS = "ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
@@ -521,6 +521,7 @@ var ATTRIBUTES = [
   "y",
   "x-label",
   "y-label",
+  "x-years",
   "trend",
   "static",
   "no-tooltips",
@@ -2691,6 +2692,18 @@ function fit2(xs, ys) {
   var slope = sxy / sxx;
   return { slope, intercept: my - slope * mx, r: syy ? sxy / Math.sqrt(sxx * syy) : 0 };
 }
+function yearScale(min, max) {
+  if (min === max) {
+    min -= 1;
+    max += 1;
+  }
+  var s = niceScale(min, max, 5), step = Math.max(1, s.ticks[1] - s.ticks[0]), ticks = [];
+  for (var t = Math.ceil(min / step) * step; t <= max; t += step) ticks.push(t);
+  return { lo: min, hi: max, ticks };
+}
+function yearText(v) {
+  return String(Math.round(v));
+}
 function scatter(o, th) {
   var X = series(o.x), Y = series(o.y), names = list(o.series), labels = list(o.labels), pal = palette(o, th);
   var groups = [], seen = 0;
@@ -2715,7 +2728,10 @@ function scatter(o, th) {
   var nameOf = function(j) {
     return names[j] || "Group " + (j + 1);
   };
-  var xo = { decimals: o.decimals, compact: o.compact, lang: o.lang };
+  var xo = { decimals: o.decimals, compact: o.compact, lang: o.lang }, years = bool(o.xYears);
+  var fx = function(v, short) {
+    return years ? yearText(v) : fmt(v, xo, short);
+  };
   var notes = parseNotes(o, labels).filter(function(nt) {
     return nt.j == null;
   });
@@ -2752,7 +2768,7 @@ function scatter(o, th) {
       ymin = Math.min(0, ymin);
       ymax = Math.max(0, ymax);
     }
-    var sy = niceScale(ymin, ymax, 4), sx = niceScale(Math.min.apply(null, ax), Math.max.apply(null, ax), 5);
+    var sy = niceScale(ymin, ymax, 4), sx = (years ? yearScale : niceScale)(Math.min.apply(null, ax), Math.max.apply(null, ax), 5);
     var shy = axisShort(sy.ticks), shx = axisShort(sx.ticks), tly = sy.ticks.map(function(t) {
       return fmt(t, o, shy);
     });
@@ -2773,7 +2789,7 @@ function scatter(o, th) {
     sx.ticks.forEach(function(t, i2) {
       if (i2 % every) return;
       var x = PX(t);
-      s += '<line x1="' + r2(x) + '" x2="' + r2(x) + '" y1="' + r2(top) + '" y2="' + r2(top + ph) + '" stroke="' + th.grid + '" stroke-dasharray="2 4"/>' + text(x, top + ph + 15, fmt(t, xo, shx), small(th, 10, 'text-anchor="middle"'));
+      s += '<line x1="' + r2(x) + '" x2="' + r2(x) + '" y1="' + r2(top) + '" y2="' + r2(top + ph) + '" stroke="' + th.grid + '" stroke-dasharray="2 4"/>' + text(x, top + ph + 15, fx(t, shx), small(th, 10, 'text-anchor="middle"'));
     });
     if (has(o.xLabel)) s += text(px + pw / 2, top + ph + 32, o.xLabel, small(th, 10, 'text-anchor="middle" font-weight="600"'));
     if (has(o.yLabel)) {
@@ -2799,7 +2815,7 @@ function scatter(o, th) {
       var c = pal[j % pal.length];
       gr2.xs.forEach(function(xv, i2) {
         var idx = gr2.ix[i2], cx = PX(xv), cy2 = PY(gr2.ys[i2]);
-        var tip = (labels[idx] ? labels[idx] + "\n" : multi ? nameOf(j) + "\n" : "") + (has(o.xLabel) ? o.xLabel : "x") + ": " + fmt(xv, xo) + "\n" + (has(o.yLabel) ? o.yLabel : "y") + ": " + fmt(gr2.ys[i2], o);
+        var tip = (labels[idx] ? labels[idx] + "\n" : multi ? nameOf(j) + "\n" : "") + (has(o.xLabel) ? o.xLabel : "x") + ": " + fx(xv) + "\n" + (has(o.yLabel) ? o.yLabel : "y") + ": " + fmt(gr2.ys[i2], o);
         s += marker(shapeOf(j), cx, cy2, r, ' fill="' + c + '" fill-opacity=".85" stroke="' + bg + '" stroke-width="1.5"' + (o.animate ? ' class="bzc-a" style="animation-delay:' + r2(Math.min(0.8, idx * 0.012)) + 's"' : ""));
         s += hit(cx - 8, cy2 - 8, 16, 16, tip, idx, [xv, gr2.ys[i2]], j);
       });
@@ -2821,10 +2837,13 @@ function scatter(o, th) {
 scatter.table = function(o) {
   var X = series(o.x), Y = series(o.y), names = list(o.series), labels = list(o.labels), multi = X.length > 1 || names.length > 0;
   var xo = { decimals: o.decimals, compact: o.compact, lang: o.lang }, rows = [], idx = 0;
+  var fx = function(v) {
+    return bool(o.xYears) ? yearText(v) : fmt(v, xo);
+  };
   X.forEach(function(xs, g) {
     var ys = Y[g] || [];
     for (var i = 0; i < Math.min(xs.length, ys.length); i++, idx++) {
-      rows.push([labels[idx] || "#" + (idx + 1)].concat(multi ? [names[g] || "Group " + (g + 1)] : [], [fmt(xs[i], xo), fmt(ys[i], o)]));
+      rows.push([labels[idx] || "#" + (idx + 1)].concat(multi ? [names[g] || "Group " + (g + 1)] : [], [fx(xs[i]), fmt(ys[i], o)]));
     }
   });
   return { head: ["Point"].concat(multi ? ["Group"] : [], [has(o.xLabel) ? o.xLabel : "x", has(o.yLabel) ? o.yLabel : "y"]), rows };
@@ -3872,7 +3891,7 @@ function toSpec(type, options = {}) {
 }
 
 // src/index.js
-var version = "1.16.2";
+var version = "1.17.0";
 var types = NAMES.slice();
 export {
   BezelChart,

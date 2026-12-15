@@ -558,6 +558,9 @@ CASES.ring.push({ values: '64', labels: 'Done', 'hide-values': '' }, { values: '
 CASES.treemap.push({ values: '31,22,18,9', labels: 'A,B,C,D', groups: 'X,X,Y,Y', height: 220, 'hide-values': '' });
 CASES.histogram.push({ values: '1,2,2,3,3,3,4,4,5,9', mark: 'mean,median', 'hide-values': '' });
 CASES.scatter.push({ x: '1,2,3,4,5', y: '2,4,5,4,6', trend: '', 'hide-values': '' });
+// Years on the x axis: whole-year ticks with no separators, an axis that spans the data, and a single year.
+CASES.scatter.push({ x: '1963,1988,1997,2007,2023', y: '165,128,194,158,140', 'x-years': '', trend: '', 'x-label': 'Year' },
+  { x: '2019,2020,2021', y: '3,5,4', 'x-years': '' }, { x: '2020,2020', y: '1,2', 'x-years': '', labels: 'a,b' });
 CASES.progress.push({ values: '3,5', labels: 'A,B', max: 10, 'hide-values': '' });
 CASES.matrix.push({ values: '1,2|3,4', labels: 'a,b', rows: 'x,y', 'show-values': '', 'hide-values': '' });
 
