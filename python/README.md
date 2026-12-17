@@ -405,10 +405,22 @@ Every option from the [web components](https://github.com/ShazMoghaddam/bezel-ch
 | `min`, `zones` | `min=10, zones=[60, 85]` | The scale and coloured bands (gauge). |
 | `labels`, `series` | `labels=["Q1", "Q2"]` | Set labels and series names by hand. |
 | `color` | `color=["#ff6600", "#0066ff"]` | Series colours. |
-| `theme` | `theme="light"` | `dark` (the default) or `light`. |
+| `theme` | `theme="light"` or `theme={"tile": "#0b0b0d"}` | `dark` (the default) or `light`, or a dict of your own colours. See [Custom themes](#custom-themes). |
 | `width`, `height` | `width=560` | Size in pixels. The tile grows to fit its heading and headline. |
 | `frame`, `corners`, `background` | `frame="none"` | Drop the bezel, change the corner radius or the tile colour. |
 | `id` | `id="sales"` | Names the chart's gradient, pattern and clip path ids (`sales-g1`). Without it, they're worked out from the chart. |
+
+<a id="custom-themes"></a>**Custom themes.** To match your own page, pass `theme` a dict. It starts from `"dark"` (or `"light"` with `"base": "light"`) and replaces only the colours you set:
+
+```python
+board = {"tile": "#0b0b0d", "fg": "#f4efe6", "muted": "#9a948a", "grid": "#26231f",
+         "palette": ["#ffb000", "#f4efe6", "#ff6b5b"]}
+bc.bars(gates, x="terminal", stacked=True, heading="Departures today", suffix="%", theme=board)
+```
+
+![A stacked bar chart of departures today by terminal, on time, delayed and cancelled, in amber, cream and coral on a black tile](https://raw.githubusercontent.com/ShazMoghaddam/bezel-charts/main/python/docs/custom-theme.svg)
+
+The keys are `base`, `tile`, `bezel`, `fg`, `muted`, `grid`, `up`, `down` and `palette`. Colours are `#rgb` or `#rrggbb`, and `palette` is a list of at least one. A key it doesn't know or a colour it can't use raises a `ValueError` naming the key. The [web components README](https://github.com/ShazMoghaddam/bezel-charts#custom-themes) lists what each key colours and its default in each theme. The same theme draws the same SVG as in JavaScript, byte for byte.
 
 <a id="hiding-values"></a>**Hiding values.** `hide_values=True` works on every chart. It leaves out value labels, the headline number, tooltips and each chart's own numbers (such as a donut's total and percentages), and names the chart for what it is rather than what it shows, so `chart.alt` is just "Pets: bar chart". It keeps the scales, which are what a reader works from: axis numbers, radar rings, the pictogram's key, the gauge's range and the matrix's colour key. It wins over `show_values` and `stat`. The [web components README](https://github.com/ShazMoghaddam/bezel-charts#hiding-values) lists everything it takes out.
 
@@ -428,7 +440,7 @@ bc.to_svg("line", {"values": "1,2,3|3,2,1", "series": "A,B", "show-values": ""})
 
 ## How it stays in step with the JavaScript
 
-`scripts/py-fixtures.mjs` in the main repository runs the real JavaScript charts over a wide set of inputs (empty data, single values, negatives, huge and tiny numbers, notes, goals, both themes) and saves the SVG they draw. The Python tests render the same inputs and check the output is identical, ids included. CI regenerates the fixtures on every pull request, so a change to one version that isn't made to the other fails the build.
+`scripts/py-fixtures.mjs` in the main repository runs the real JavaScript charts over a wide set of inputs (empty data, single values, negatives, huge and tiny numbers, notes, goals, both themes and custom ones) and saves the SVG they draw. The Python tests render the same inputs and check the output is identical, ids included. CI regenerates the fixtures on every pull request, so a change to one version that isn't made to the other fails the build.
 
 ## Development
 

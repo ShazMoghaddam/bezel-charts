@@ -101,3 +101,13 @@ by_region = {
 sales = pd.DataFrame([{"region": r, "month": m, "revenue": v} for r, vs in by_region.items() for m, v in zip(months, vs)])
 bc.matrix(sales, x="month", y="region", value="revenue", heading="Sales by region · £k", prefix="£", show_values=True,
           width=640, theme="dark").save(here / "matrix.svg")
+
+# A custom theme (1.18.0): black and amber, like an airport departures board. Example figures.
+board = {
+    "base": "dark", "tile": "#0b0b0d", "bezel": "#000000", "fg": "#f4efe6", "muted": "#9a948a", "grid": "#26231f",
+    "up": "#7bd88f", "down": "#ff6b5b", "palette": ["#ffb000", "#f4efe6", "#ff6b5b"],
+}
+gates = pd.DataFrame({"terminal": ["T1", "T2", "T3", "T4", "T5"],
+                      "On time": [82, 76, 88, 71, 91], "Delayed": [14, 19, 9, 24, 7], "Cancelled": [4, 5, 3, 5, 2]})
+bc.bars(gates, x="terminal", stacked=True, heading="Departures today", suffix="%", width=560,
+        theme=board).save(here / "custom-theme.svg")

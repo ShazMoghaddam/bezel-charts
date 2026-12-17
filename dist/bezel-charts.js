@@ -1,4 +1,4 @@
-/*! Bezel Charts v1.17.0 | MIT | github.com/ShazMoghaddam/bezel-charts */
+/*! Bezel Charts v1.18.0 | MIT | github.com/ShazMoghaddam/bezel-charts */
 
 // src/core/util.js
 var SANS = "ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
@@ -3957,7 +3957,7 @@ function toSpec(type, options = {}) {
 }
 
 // src/index.js
-var version = "1.17.0";
+var version = "1.18.0";
 var types = NAMES.slice();
 export {
   BezelChart,

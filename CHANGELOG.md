@@ -1,5 +1,37 @@
 # Changelog
 
+## 1.18.0 (2026-12-17)
+
+Custom themes, so charts can match the page they sit on. Built for the black-and-amber "departures board" look of [Global Aviation in Charts](https://github.com/ShazMoghaddam/global-aviation-in-charts).
+
+**Changes chart output:** no. Every existing chart draws exactly the same SVG as in 1.17.0 unless you pass a custom theme, and every existing parity fixture is unchanged.
+
+### New
+
+- **Custom themes:** `theme` takes an object as well as `"light"`, `"dark"` and `"auto"`. It starts from `base` (`"dark"` when left out) and replaces any of `tile`, `bezel`, `fg`, `muted`, `grid`, `up`, `down` and `palette`. See [Custom themes](README.md#custom-themes).
+- **Checked up front:** colours must be `#rgb` or `#rrggbb`, and `palette` a list of at least one. An unknown key, a bad base, a bad colour or invalid JSON raises a clear error naming the key, worded the same in JavaScript and Python.
+- **Web component:** the `theme` attribute takes the theme as JSON, and the new `chart.theme` property reads it back as an object or sets one. A theme set before the element's script loads is kept, and `data.theme` works too. A custom theme stays as set when the viewer switches dark mode or the page changes `data-theme`, and `resolvedTheme` gives its base. Focus outlines take the theme's text colour.
+- **Python:** `theme={...}` on every chart, drawing the same SVG byte for byte. See the [Python changelog](python/CHANGELOG.md).
+
+### Fixes
+
+- **Gauge zones:** the default middle zone no longer assumes a palette of six colours, so a short custom palette can't leave it without one. Built-in themes draw exactly as before.
+
+### Docs
+
+- README: a "Custom themes" section listing every key, what it colours and its default in dark and light, how partial overrides work, and a departures-board example, in both READMEs.
+- README: the size table shows the new figures, and version pins in the examples move to 1.18.0.
+
+### Size
+
+- The theme code adds about 0.5 kB gzipped to each chart file. Budgets for the full bundle, line, area, histogram, scatter, radar and treemap go up by 1 kB, following the rule in `scripts/size.mjs`.
+
+### Tests
+
+- New parity cases draw every chart type in a custom theme, plus a light base, JSON text, `color` and `background` over a theme, an empty theme, a one-colour palette on gauge zones, waterfall rises and falls, and text on a custom tile in treemaps and matrices. Python matches the JavaScript SVG byte for byte.
+- `test/themes.test.js` and `python/tests/test_themes.py` check the merging, the errors, that the built-in themes are never changed, and that a theme with no overrides draws exactly like its base on every chart.
+- Element tests for the JSON attribute, the `theme` property, `data.theme`, errors and a theme set before the element loads. Snapshot tests check a custom theme is saved with its keys sorted.
+
 ## 1.17.0 (2026-12-15)
 
 Years on a scatter plot's x axis. Found while charting films by year and running time for [taste-in-charts](https://github.com/ShazMoghaddam/taste-in-charts).
