@@ -1,5 +1,13 @@
 # Changelog (Python package)
 
+## 1.18.1 (2026-12-17)
+
+**Changes chart output:** yes, for horizontal bars with a value below 0 only, matching the JavaScript package byte for byte. Those used to draw an empty track for every negative value. Every other chart, horizontal bars with no negative values included, is unchanged.
+
+- **Fixed: negative values on horizontal bars.** With `horizontal=True` and any value below 0, the scale runs from the lowest value to the highest through 0, with a zero line. Positive bars grow right from it and negative bars grow left, each drawn to its true length. Tracks still span the full width, and a goal uses the same scale, so `goal=0` sits on the zero line. Works for single, grouped and stacked bars.
+- **Docs:** how horizontal bars show negative values, in the bars section and the options table.
+- Tests: parity fixtures for all-negative, mixed, grouped mixed and stacked horizontal bars, goals at 0 and below 0, missing values and animation.
+
 ## 1.18.0 (2026-12-17)
 
 **Changes chart output:** no. Every existing chart draws exactly the same SVG as in 1.17.0 unless you pass a custom theme, matching the JavaScript package byte for byte.

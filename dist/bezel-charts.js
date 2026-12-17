@@ -1,4 +1,4 @@
-/*! Bezel Charts v1.18.0 | MIT | github.com/ShazMoghaddam/bezel-charts */
+/*! Bezel Charts v1.18.1 | MIT | github.com/ShazMoghaddam/bezel-charts */
 
 // src/core/util.js
 var SANS = "ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
@@ -1667,6 +1667,7 @@ function bars(o, th) {
   }
   var scale = stacked ? ups.concat(downs) : all;
   var top = scale.length ? Math.max.apply(null, scale) : 0;
+  var neg = horiz && scale.length > 0 && Math.min.apply(null, scale) < 0;
   var nameOf = function(j) {
     return names[j] || "Series " + (j + 1);
   };
@@ -1686,6 +1687,10 @@ function bars(o, th) {
   var opac = function(val) {
     return grouped || many || o.highlight === "none" || val === top ? 1 : 0.5;
   };
+  var growX = function(val, delay) {
+    if (!o.animate || !(val < 0)) return anim(o, "bzc-gx", delay);
+    return ' class="bzc-gx" style="transform-origin:100% 50%' + (delay ? ";animation-delay:" + r2(delay) + "s" : "") + '"';
+  };
   var labelOf = function(i) {
     return labels[i] || "#" + (i + 1);
   };
@@ -1702,7 +1707,7 @@ function bars(o, th) {
   var rows = stacked ? 1 : k, thin = grouped && !stacked;
   var subH = thin ? 10 : 14, subGap = 3;
   var rowH = horiz ? rows * subH + (rows - 1) * subGap + (thin ? 14 : 16) : 0;
-  var goalH = horiz && n && has(o.goal) && +o.goal > 0 ? 16 : 0;
+  var goalH = horiz && n && has(o.goal) && (+o.goal > 0 || neg) ? 16 : 0;
   var h = horiz ? legendH + goalH + Math.max(1, n) * rowH - 6 : num(o.height, 140) + legendH;
   var best = v0.indexOf(Math.max.apply(null, real(v0).length ? real(v0) : [0]));
   return tile(o, th, h, function(x0, y0, w, h2) {
@@ -1735,19 +1740,28 @@ function bars(o, th) {
       var valW = o.hideValues ? 4 : Math.max.apply(null, [].concat.apply([], vals).map(function(t2) {
         return tw(t2, thin ? 10 : 11, true);
       })) + 10;
-      var bx = x0 + labW, bw = w - labW - valW, span = Math.max(hi, 0) || 1;
+      var bx = x0 + labW, bw = w - labW - valW, span = Math.max(hi, 0) || 1, zx = bx;
+      if (neg) {
+        span = hi - lo;
+        zx = bx + (0 - lo) / span * bw;
+      }
       for (var i = 0; i < n; i++) {
         var ry = top0 + i * rowH;
         if (labels[i] != null) s += text(x0, ry + (rowH - 6) / 2 + 4, trunc(labels[i], Math.floor(labW / 6.7)), 'fill="' + th.fg + '" font-family="' + SANS + '" font-size="12"');
         if (stacked) {
-          s += stackRow(i, bx, ry + 5, bw, span);
+          s += neg ? stackRowNeg(i, bx, ry + 5, bw, span, zx) : stackRow(i, bx, ry + 5, bw, span);
           if (!o.hideValues) s += text(x0 + w, ry + 5 + subH / 2 + 3.8, vals[0][i], 'text-anchor="end" fill="' + th.fg + '" font-family="' + MONO + '" font-size="11" font-weight="600"');
         } else {
           S.forEach(function(ser, j) {
             if (i >= ser.length) return;
             var val = ser[i], by = ry + (grouped ? 2 : 5) + j * (subH + subGap), len = Math.max(0, val) / span * bw;
             if (!grouped) s += '<rect x="' + r2(bx) + '" y="' + r2(by) + '" width="' + r2(bw) + '" height="' + subH + '" rx="' + subH / 2 + '" fill="' + th.grid + '" fill-opacity=".6"/>';
-            if (len > 0) {
+            if (neg) {
+              len = Math.abs(val) / span * bw;
+              if (len > 0) {
+                s += '<rect x="' + r2(val < 0 ? zx - len : zx) + '" y="' + r2(by) + '" width="' + r2(len) + '" height="' + subH + '" rx="' + r2(Math.min(subH / 2, len / 2)) + '" fill="' + colourOf(j, i) + '" fill-opacity="' + opac(val) + '"' + growX(val, i * 0.06 + j * 0.03) + "/>";
+              }
+            } else if (len > 0) {
               s += '<rect x="' + r2(bx) + '" y="' + r2(by) + '" width="' + r2(Math.max(subH, len)) + '" height="' + subH + '" rx="' + subH / 2 + '" fill="' + colourOf(j, i) + '" fill-opacity="' + opac(val) + '"' + anim(o, "bzc-gx", i * 0.06 + j * 0.03) + "/>";
             }
             if (!o.hideValues) s += text(x0 + w, by + subH / 2 + 3.8, vals[j][i], 'text-anchor="end" fill="' + th.fg + '" font-family="' + MONO + '" font-size="' + (grouped ? 10 : 11) + '" font-weight="600"');
@@ -1755,8 +1769,9 @@ function bars(o, th) {
         }
         s += hit(x0, ry, w, rowH - 6, tipOf(i), i, at(S, i));
       }
+      if (neg) s += '<line x1="' + r2(zx) + '" x2="' + r2(zx) + '" y1="' + r2(top0) + '" y2="' + r2(y0 + h2) + '" stroke="' + th.muted + '" stroke-opacity=".7"/>';
       if (goalH) {
-        var gx = bx + +o.goal / span * bw, glab = goalText(o), gw = tw(glab, 10, true);
+        var gx = neg ? bx + (+o.goal - lo) / span * bw : bx + +o.goal / span * bw, glab = goalText(o), gw = tw(glab, 10, true);
         var glx = Math.max(bx + gw / 2, Math.min(bx + bw - gw / 2, gx));
         s += text(glx, top0 - goalH + 10, glab, small(th, 10, 'text-anchor="middle"'));
         s += '<line x1="' + r2(gx) + '" x2="' + r2(gx) + '" y1="' + r2(top0 - 2) + '" y2="' + r2(y0 + h2 + 2) + '" stroke="' + th.fg + '" stroke-opacity=".55" stroke-dasharray="3 3"/>';
@@ -1772,6 +1787,20 @@ function bars(o, th) {
         var gapL = at2 > 0 ? 1.5 : 0;
         out += '<rect x="' + r2(bx2 + at2 + gapL) + '" y="' + r2(by) + '" width="' + r2(Math.max(2, len - gapL)) + '" height="' + subH + '" rx="' + r2(Math.min(3, len / 2)) + '" fill="' + colourOf(j, i2) + '"' + anim(o, "bzc-gx", i2 * 0.06 + j * 0.03) + "/>";
         at2 += len;
+      });
+      return out;
+    }
+    function stackRowNeg(i2, bx2, by, bw2, span2, zx2) {
+      var out = '<rect x="' + r2(bx2) + '" y="' + r2(by) + '" width="' + r2(bw2) + '" height="' + subH + '" rx="' + subH / 2 + '" fill="' + th.grid + '" fill-opacity=".6"/>';
+      var right = 0, left = 0;
+      S.forEach(function(ser, j) {
+        var val = i2 < ser.length ? ser[i2] : 0, len = Math.abs(val) / span2 * bw2;
+        if (!(len > 0)) return;
+        var done = val < 0 ? left : right, gapL = done > 0 ? 1.5 : 0;
+        var x = val < 0 ? zx2 - done - len : zx2 + done + gapL;
+        out += '<rect x="' + r2(x) + '" y="' + r2(by) + '" width="' + r2(Math.max(2, len - gapL)) + '" height="' + subH + '" rx="' + r2(Math.min(3, len / 2)) + '" fill="' + colourOf(j, i2) + '"' + growX(val, i2 * 0.06 + j * 0.03) + "/>";
+        if (val < 0) left += len;
+        else right += len;
       });
       return out;
     }
@@ -3957,7 +3986,7 @@ function toSpec(type, options = {}) {
 }
 
 // src/index.js
-var version = "1.18.0";
+var version = "1.18.1";
 var types = NAMES.slice();
 export {
   BezelChart,

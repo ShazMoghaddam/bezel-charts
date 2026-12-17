@@ -21,7 +21,7 @@ Bezel Charts is a set of free, open-source web components: 20+ customisable SVG 
 - **Data science friendly.** Scatter plots with a least-squares trend line and Pearson's r, fan charts for forecasts and percentile ranges, histograms, box plots, waterfalls, treemaps, matrix heatmaps such as correlation matrices, bullet charts, grouped series, goal lines, notes and shaded spans, and missing values shown as gaps, never as 0.
 - **Made for teaching.** Value axes that go up in 2s, 5s or 10s, pictograms with a key, pie charts, and `hide-values`, which draws a chart without giving its numbers away, for quizzes and worksheets.
 - **Speaks your language.** Numbers and dates follow any locale, including Persian.
-- **Light.** About 38 kB gzipped for all 20+ charts, or 9 to 16 kB for a page that loads just one. No dependencies and no build step.
+- **Light.** About 39 kB gzipped for all 20+ charts, or 9 to 16 kB for a page that loads just one. No dependencies and no build step.
 - **Accessible.** Tab to any chart and step through its values with the arrow keys. Screen readers hear each value and get a hidden table of the data. Dashes, shapes and patterns tell series apart without relying on colour, and animation respects reduced-motion settings.
 - **Python too.** `pip install bezel-charts` draws the same charts straight from a pandas DataFrame, for notebooks, reports and READMEs.
 
@@ -53,7 +53,7 @@ A sibling of [Bezel](https://github.com/ShazMoghaddam/bezel), the clock, calenda
 <bezel-bars heading="Commits this week" values="4,9,6,3,8,5,3" labels="M,T,W,T,F,S,S" stat="total"></bezel-bars>
 ```
 
-`@1` always loads the latest 1.x release, so you get fixes without changing anything. To pin an exact version, use `@v1.18.0` instead.
+`@1` always loads the latest 1.x release, so you get fixes without changing anything. To pin an exact version, use `@v1.18.1` instead.
 
 That's all. Charts fill the width of whatever they sit in and redraw when it changes, so they work in a sidebar, a card grid or a full-width section without extra CSS.
 
@@ -89,10 +89,10 @@ import { toSVG } from 'bezel-charts/line'; // render and toSVG work for every ch
 | --- | --- |
 | One sparkline, ring, donut, pie, gauge, progress bar or calendar heatmap | 9.5 to 10.5 kB |
 | One bullet, pictogram, box plot, radar, scatter, treemap, histogram, waterfall or matrix | 11.4 to 12.5 kB |
-| One bar or bars-and-line chart | 13.8 to 14.5 kB |
+| One bar or bars-and-line chart | 13.8 to 14.8 kB |
 | One line or area chart | 16.2 to 17.0 kB |
-| A line and a bar chart | 20.6 kB |
-| Every chart: the full bundle | 38.8 kB |
+| A line and a bar chart | 20.9 kB |
+| Every chart: the full bundle | 39.2 kB |
 
 Once a page needs four or five different charts, load the full bundle instead. `<bezel-chart type="…">` works with whichever charts are loaded, and tells you which file to add if its type isn't one of them. The classic `iife.js` script always has every chart, because a classic script can't load the shared file.
 
@@ -242,7 +242,7 @@ Bars, vertical or horizontal. Give it more than one series and you get **grouped
 | `values`      | numbers, series separated by `\|`                        |         |
 | `series`      | series names for the legend                              |         |
 | `labels`      | one per bar or group                                     |         |
-| `horizontal`  | boolean, bars run left to right with labels beside them  | off     |
+| `horizontal`  | boolean, bars run left to right with labels beside them. Negative values grow left from a zero line | off |
 | `stacked`     | boolean, with several series, piles them into one bar per group | off |
 | `angle-labels` | boolean, slants labels under vertical bars when they don't fit side by side, so every one shows | off |
 | `patterns`    | with several series, a fill per series: `solid`, `stripes`, `dots`, `grid`. On its own, gives each series the next pattern | off |
@@ -261,6 +261,13 @@ With a single series and several colours in `color`, each bar takes its own colo
 ```
 
 Stacked bars put positive parts above zero and negative parts below it. The tooltip lists every part and the total, and `show-values` writes the total at the end of each bar. Horizontal stacked bars always show the total.
+
+**Negative values on horizontal bars.** When any value is below 0, the scale runs from the lowest value to the highest, through 0, and a solid zero line marks where 0 falls. Positive bars grow right from the line and negative bars grow left, each drawn to its true length. Each row's track still spans the full width, and a goal uses the same scale, so `goal="0"` sits on the zero line. Stacked horizontal bars work the same way: positive parts run right from the line and negative parts left. When every value is 0 or more, horizontal bars start at the left edge as before, with no zero line.
+
+```html
+<bezel-bars heading="Change in temperature" values="40,-15,-29" labels="Doha,Hong Kong,Beijing"
+  horizontal show-values></bezel-bars>
+```
 
 ```html
 <bezel-bars heading="Land in a flood zone" values="18.4,16.6,0.1|6.6,24.8,33"
@@ -810,7 +817,7 @@ If your project commits its charts and CI checks they match the code, a new Beze
 - A **patch** release (1.12.0 to 1.12.1) never changes how a chart looks. It's checked before every patch release, against the SVGs the charts draw for a wide set of inputs.
 - A **minor** release (1.12 to 1.13) may change how some charts look. Each changelog entry says so under **Changes chart output**.
 
-**Pin the exact version**, so a new release can't fail an unrelated pull request: `bezel-charts==1.18.0` in `requirements.txt`, or an exact version in `package.json` (or a lockfile with `npm ci`). Let Dependabot bring new versions as pull requests of their own:
+**Pin the exact version**, so a new release can't fail an unrelated pull request: `bezel-charts==1.18.1` in `requirements.txt`, or an exact version in `package.json` (or a lockfile with `npm ci`). Let Dependabot bring new versions as pull requests of their own:
 
 ```yaml
 # .github/dependabot.yml
@@ -844,7 +851,7 @@ concurrency:
 
 jobs:
   redraw:
-    uses: ShazMoghaddam/bezel-charts/.github/workflows/redraw-charts.yml@v1.18.0
+    uses: ShazMoghaddam/bezel-charts/.github/workflows/redraw-charts.yml@v1.18.1
     permissions:
       contents: write # to commit the redrawn charts
       actions: write # to run your checks on that commit
@@ -879,7 +886,7 @@ The `.spec.json` file holds the chart's type and the exact options and data it w
 
 **When to expect the pull request.** Dependabot waits until a release is three days old before it opens a version update, to give time for a bad release to be caught. So a new Bezel Charts version shows up on your next scheduled check at least three days after it's published, not straight away. To check sooner once those three days have passed, open **Insights**, then **Dependency graph**, then **Dependabot**, and press **Check for updates**.
 
-It's safe to use: the job that runs your code and the new packages can only read the repository, and the job that commits runs none of them. It checks again that only the charts changed, and no data snapshot, before committing. Keep `@v1.18.0` pinned to a release, and Dependabot's `github-actions` updates will move it forward with each release.
+It's safe to use: the job that runs your code and the new packages can only read the repository, and the job that commits runs none of them. It checks again that only the charts changed, and no data snapshot, before committing. Keep `@v1.18.1` pinned to a release, and Dependabot's `github-actions` updates will move it forward with each release.
 
 ## JavaScript API
 
