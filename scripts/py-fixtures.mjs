@@ -564,6 +564,25 @@ CASES.scatter.push({ x: '1963,1988,1997,2007,2023', y: '165,128,194,158,140', 'x
 CASES.progress.push({ values: '3,5', labels: 'A,B', max: 10, 'hide-values': '' });
 CASES.matrix.push({ values: '1,2|3,4', labels: 'a,b', rows: 'x,y', 'show-values': '', 'hide-values': '' });
 
+// Custom themes (1.18.0): every chart in a departures-board theme, then the edges. Added after hide-values so
+// they aren't doubled by it, and only ever appended, so the cases before them keep their exact output.
+const BOARD = {
+  base: 'dark', tile: '#0b0b0d', bezel: '#000000', fg: '#f4efe6', muted: '#9a948a', grid: '#26231f',
+  up: '#7bd88f', down: '#ff6b5b', palette: ['#ffb000', '#f4efe6', '#ff6b5b', '#6fc3df'],
+};
+for (const [type, cases] of Object.entries(CASES)) cases.push({ ...(cases[1] || cases[0]), theme: BOARD });
+CASES.line.push(
+  { values: '1,3,2|2,2,4|3,1,1', series: 'A,B,C', theme: { base: 'light', grid: '#ddd', palette: ['#B45309'] } },
+  { values: '1,3,2', labels: 'a,b,c', theme: JSON.stringify({ tile: '#0b0b0d', fg: '#FFF' }) },
+  { values: '1,3,2', color: '#123456', background: '#abcdef', theme: BOARD },
+  { values: '1,3,2', theme: {} },
+);
+CASES.gauge.push({ values: '50', zones: '30,70', theme: { palette: ['#ffb000'] } }, { values: '80', zones: '30,70', theme: { base: 'light', up: '#0a0', down: '#a00' } });
+CASES.waterfall.push({ values: '120,30,-12,-25,0', labels: 'Start,Sales,Costs,Tax,Profit', totals: 'Start,Profit', theme: BOARD });
+CASES.treemap.push({ ...holdings, theme: { base: 'light', tile: '#1a1a1a', palette: ['#ffb000', '#fff2cc', '#333'] } });
+CASES.matrix.push({ values: '1,-2|3,4', labels: 'a,b', rows: 'x,y', 'show-values': '', theme: { tile: '#f4efe6', palette: ['#ffb000', '#6fc3df'] } });
+CASES.heatmap.push({ values: '1,2,3,0,4,5,6,2', start: '2026-01-01', theme: { base: 'light', palette: ['#ffb000'] } });
+
 for (const [type, cases] of Object.entries(CASES)) {
   const rows = cases.map((options) => ({
     options,
@@ -582,6 +601,9 @@ const specCases = [
   ['line', { bands: [{ name: 'Good', low: [1, 2], high: [3, 4], mid: [2, 3], color: '#00ff00' }], 'band-series': '' }],
   ['donut', {}],
   ['gauge', { value: 42, empty: [], nested: { b: [], a: {} } }],
+  // A custom theme is saved as given: an object stays an object, JSON text stays text (1.18.0).
+  ['bars', { values: [1, 2], theme: { palette: ['#ffb000', '#f4efe6'], base: 'dark', tile: '#0b0b0d' } }],
+  ['line', { values: [1, 2], theme: '{"tile":"#0b0b0d"}' }],
 ];
 const specs = specCases.map(([type, options]) => ({ type, options, spec: toSpec(type, options) }));
 writeFileSync(new URL('specs.json', out), JSON.stringify(specs, null, 1) + '\n');

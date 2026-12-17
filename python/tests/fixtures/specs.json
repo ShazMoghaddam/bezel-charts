@@ -85,5 +85,34 @@
    }
   },
   "spec": "{\n  \"options\": {\n    \"empty\": [],\n    \"nested\": {\n      \"a\": {},\n      \"b\": []\n    },\n    \"value\": 42\n  },\n  \"spec\": \"bezel-charts/1\",\n  \"type\": \"gauge\"\n}\n"
+ },
+ {
+  "type": "bars",
+  "options": {
+   "values": [
+    1,
+    2
+   ],
+   "theme": {
+    "palette": [
+     "#ffb000",
+     "#f4efe6"
+    ],
+    "base": "dark",
+    "tile": "#0b0b0d"
+   }
+  },
+  "spec": "{\n  \"options\": {\n    \"theme\": {\n      \"base\": \"dark\",\n      \"palette\": [\n        \"#ffb000\",\n        \"#f4efe6\"\n      ],\n      \"tile\": \"#0b0b0d\"\n    },\n    \"values\": [\n      1,\n      2\n    ]\n  },\n  \"spec\": \"bezel-charts/1\",\n  \"type\": \"bars\"\n}\n"
+ },
+ {
+  "type": "line",
+  "options": {
+   "values": [
+    1,
+    2
+   ],
+   "theme": "{\"tile\":\"#0b0b0d\"}"
+  },
+  "spec": "{\n  \"options\": {\n    \"theme\": \"{\\\"tile\\\":\\\"#0b0b0d\\\"}\",\n    \"values\": [\n      1,\n      2\n    ]\n  },\n  \"spec\": \"bezel-charts/1\",\n  \"type\": \"line\"\n}\n"
  }
 ]

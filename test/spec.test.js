@@ -32,3 +32,9 @@ test('the same inputs always give the same text, ending in a newline', () => {
 test('something that is not data is refused, saying where it is', () => {
   assert.throws(() => toSpec('bars', { values: [1, new Map()] }), /values\[1\]/);
 });
+
+test('a custom theme is saved in the snapshot, keys sorted, so changing it counts as a data change (1.18.0)', () => {
+  const spec = JSON.parse(toSpec('bars', { values: [1, 2], theme: { tile: '#0b0b0d', base: 'dark', palette: ['#ffb000'] } }));
+  assert.deepEqual(Object.keys(spec.options.theme), ['base', 'palette', 'tile']);
+  assert.notEqual(toSpec('bars', { values: [1, 2], theme: { tile: '#0b0b0d' } }), toSpec('bars', { values: [1, 2], theme: { tile: '#0b0b0e' } }));
+});
