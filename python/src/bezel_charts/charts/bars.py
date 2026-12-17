@@ -48,6 +48,8 @@ def bars(o, th) -> str:
     totals = [ups[i] + downs[i] if whole(i) else math.nan for i in range(n)] if stacked else []
     scale = ups + downs if stacked else all_
     top = jmax(*scale) if scale else 0
+    # Horizontal bars with a value below 0 get a scale through 0, with a zero line the bars grow left and right from.
+    neg = horiz and len(scale) > 0 and jmin(*scale) < 0
 
     def name_of(j):
         return names[j] if j < len(names) and names[j] else "Series " + str(j + 1)
@@ -75,6 +77,13 @@ def bars(o, th) -> str:
     def opac(val):
         return 1 if grouped or many or o.highlight == "none" or val == top else 0.5
 
+    # Sideways bars grow out from 0: rightwards for positive values, leftwards for negative ones. The origin goes inline so
+    # the shared animation CSS, and every other chart's SVG, stays the same.
+    def grow_x(val, delay):
+        if not o.animate or not val < 0:
+            return anim(o, "bzc-gx", delay)
+        return ' class="bzc-gx" style="transform-origin:100% 50%' + (";animation-delay:" + R(delay) + "s" if truthy(delay) else "") + '"'
+
     def label_of(i):
         return labels[i] if i < len(labels) and labels[i] else "#" + str(i + 1)
 
@@ -94,7 +103,7 @@ def bars(o, th) -> str:
     sub_gap = 3
     row_h = rows * sub_h + (rows - 1) * sub_gap + (14 if thin else 16) if horiz else 0
     # Horizontal bars put the goal's label in a strip above the first row.
-    goal_h = 16 if horiz and n and has(o.goal) and to_number(o.goal) > 0 else 0
+    goal_h = 16 if horiz and n and has(o.goal) and (to_number(o.goal) > 0 or neg) else 0
 
     h = legend_h + goal_h + jmax(1, n) * row_h - 6 if horiz else num(o.height, 140) + legend_h
     best_val = jmax(*(real(v0) if real(v0) else [0]))
@@ -138,6 +147,34 @@ def bars(o, th) -> str:
                 at += length
             return out
 
+        # A horizontal stack on a scale through 0: positive parts laid end to end rightwards from the zero line, negative
+        # parts leftwards, each with a hairline gap on the side nearest 0.
+        def stack_row_neg(i, bx, by, bw, span, zx):
+            out = (
+                '<rect x="' + R(bx) + '" y="' + R(by) + '" width="' + R(bw) + '" height="' + N(sub_h) + '" rx="'
+                + N(sub_h / 2) + '" fill="' + th["grid"] + '" fill-opacity=".6"/>'
+            )
+            right = 0
+            left = 0
+            for j, ser in enumerate(S):
+                val = ser[i] if i < len(ser) else 0
+                length = abs(val) / span * bw
+                if not length > 0:
+                    continue
+                done = left if val < 0 else right
+                gap_l = 1.5 if done > 0 else 0
+                x = zx - done - length if val < 0 else zx + done + gap_l
+                out += (
+                    '<rect x="' + R(x) + '" y="' + R(by) + '" width="' + R(jmax(2, length - gap_l))
+                    + '" height="' + N(sub_h) + '" rx="' + R(jmin(3, length / 2)) + '" fill="' + colour_of(j, i)
+                    + '"' + grow_x(val, i * 0.06 + j * 0.03) + "/>"
+                )
+                if val < 0:
+                    left += length
+                else:
+                    right += length
+            return out
+
         if horiz:
             lab_w = jmin(w * 0.4, jmax(*[tw(lb, 12) for lb in labels]) + 10) if labels else 0
             vals = [[fmt(x, o) for x in totals]] if stacked else [[fmt(x, o) for x in ser] for ser in S]
@@ -147,6 +184,11 @@ def bars(o, th) -> str:
             bw = w - lab_w - val_w
             span = jmax(hi, 0)
             span = span if truthy(span) else 1
+            zx = bx
+            # With a negative value the scale runs from the lowest value (or goal) to the highest, and zx is where 0 falls.
+            if neg:
+                span = hi - lo
+                zx = bx + (0 - lo) / span * bw
             for i in range(n):
                 ry = top0 + i * row_h
                 if i < len(labels):
@@ -155,7 +197,7 @@ def bars(o, th) -> str:
                         'fill="' + th["fg"] + '" font-family="' + SANS + '" font-size="12"',
                     )
                 if stacked:
-                    s += stack_row(i, bx, ry + 5, bw, span)
+                    s += stack_row_neg(i, bx, ry + 5, bw, span, zx) if neg else stack_row(i, bx, ry + 5, bw, span)
                     s += "" if o.hideValues else text(
                         x0 + w, ry + 5 + sub_h / 2 + 3.8, vals[0][i],
                         'text-anchor="end" fill="' + th["fg"] + '" font-family="' + MONO
@@ -172,7 +214,16 @@ def bars(o, th) -> str:
                             '<rect x="' + R(bx) + '" y="' + R(by) + '" width="' + R(bw) + '" height="' + N(sub_h)
                             + '" rx="' + N(sub_h / 2) + '" fill="' + th["grid"] + '" fill-opacity=".6"/>'
                         )
-                    if length > 0:
+                    if neg:
+                        # On a scale through 0 every bar is drawn to its true length, so short bars don't overstate their values.
+                        length = abs(val) / span * bw
+                        if length > 0:
+                            s += (
+                                '<rect x="' + R(zx - length if val < 0 else zx) + '" y="' + R(by) + '" width="' + R(length)
+                                + '" height="' + N(sub_h) + '" rx="' + R(jmin(sub_h / 2, length / 2)) + '" fill="'
+                                + colour_of(j, i) + '" fill-opacity="' + N(opac(val)) + '"' + grow_x(val, i * 0.06 + j * 0.03) + "/>"
+                            )
+                    elif length > 0:
                         s += (
                             '<rect x="' + R(bx) + '" y="' + R(by) + '" width="' + R(jmax(sub_h, length)) + '" height="'
                             + N(sub_h) + '" rx="' + N(sub_h / 2) + '" fill="' + colour_of(j, i) + '" fill-opacity="'
@@ -184,9 +235,14 @@ def bars(o, th) -> str:
                         + N(10 if grouped else 11) + '" font-weight="600"',
                     )
                 s += hit(x0, ry, w, row_h - 6, tip_of(i), i, at(S, i))
+            if neg:
+                s += (
+                    '<line x1="' + R(zx) + '" x2="' + R(zx) + '" y1="' + R(top0) + '" y2="' + R(y0 + h) + '" stroke="'
+                    + th["muted"] + '" stroke-opacity=".7"/>'
+                )
             if goal_h:
                 # The label sits above the first row, centred on the line but kept inside the bar area.
-                gx = bx + to_number(o.goal) / span * bw
+                gx = bx + (to_number(o.goal) - lo) / span * bw if neg else bx + to_number(o.goal) / span * bw
                 glab = goal_text(o)
                 gw = tw(glab, 10, True)
                 glx = jmax(bx + gw / 2, jmin(bx + bw - gw / 2, gx))

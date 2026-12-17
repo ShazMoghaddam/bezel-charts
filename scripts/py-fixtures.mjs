@@ -244,6 +244,19 @@ export const CASES = {
     { values: '0.2,0.35,0.15', axis: '', suffix: '%', decimals: 2, notes: '1:Peak' },
     { values: long.slice(0, 30), labels: long.slice(0, 30).map((_, i) => `Category number ${i + 1}`), 'angle-labels': '', axis: '' },
     { values: '40,72,55', labels: 'a,b,c', horizontal: '', axis: '' },
+    // Negative values on horizontal bars (1.18.1): a scale through 0, with a zero line.
+    { values: '40,-15,-29', labels: 'Doha,Hong Kong,Beijing', horizontal: '', 'show-values': '' },
+    { values: '-4,-12,-7', labels: 'a,b,c', horizontal: '', 'show-values': '', theme: 'light' },
+    { values: '12,-5|-8,3', series: '2025,2026', labels: 'North,South', horizontal: '', 'show-values': '' },
+    { values: '30,-10,20', labels: 'a,b,c', horizontal: '', goal: 0, 'goal-label': 'Zero' },
+    { values: '30,-10,20', labels: 'a,b,c', horizontal: '', goal: -20 },
+    { values: '5,-3', labels: 'a,b', horizontal: '', goal: 12, animate: true },
+    { values: '4,-6,,2', labels: 'a,b,c,d', horizontal: '', 'show-values': '' },
+    { values: '0.4,-0.1', horizontal: '', decimals: 1, suffix: '%', 'hide-values': '' },
+    { values: '6,-2,3|-4,5,-1', series: 'A,B', labels: 'x,y,z', stacked: '', horizontal: '', 'show-values': '', animate: true },
+    { values: '-3,-2|-1,-4', series: 'A,B', stacked: '', horizontal: '', goal: -2, patterns: 'auto' },
+    // No negative values but a negative goal: drawn as before 1.18.1.
+    { values: '4,7', labels: 'a,b', horizontal: '', goal: -2 },
   ],
   // Radar charts (1.16.0).
   radar: [

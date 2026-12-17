@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.18.1 (2026-12-17)
+
+A fix for negative values on horizontal bars, which drew as empty tracks.
+
+**Changes chart output:** yes, for horizontal bars with a value below 0 only. Those charts drew an empty track for every negative value, so any committed copy is wrong and worth redrawing. Every other chart, horizontal bars with no negative values included, draws exactly the same SVG as in 1.18.0. Of the existing parity fixtures, only the two horizontal cases with negative values change.
+
+### Fixed
+
+- **Negative values on horizontal bars:** with `horizontal` and any value below 0, the scale runs from the lowest value (or goal) to the highest, through 0, and a solid zero line marks where 0 falls. Positive bars grow right from it and negative bars grow left, each drawn to its true length, so a short bar never overstates its value. Each row's track still spans the full width.
+- **Goals on that scale:** a goal uses the same scale, so `goal="0"` sits on the zero line and a goal below 0 is drawn too. Before, horizontal bars only drew goals above 0.
+- **Grouped and stacked:** grouped horizontal bars work the same way. In a horizontal stack, positive parts run right from the zero line and negative parts left, each with the usual hairline gap.
+- **Animation:** with `animate`, negative bars grow leftwards out of the zero line. The shared animation CSS is unchanged, so animated charts with no negative values are byte for byte the same.
+- **Python:** the same fix in `bc.bars(..., horizontal=True)`, drawing the same SVG byte for byte. See the [Python changelog](python/CHANGELOG.md).
+
+### Docs
+
+- README: how horizontal bars show negative values, with an example, in both READMEs.
+- README: version pins in the examples move to 1.18.1.
+
+### Size
+
+- The fix adds about 0.3 kB gzipped to the bars file (14.8 kB, within its 15 kB budget) and to the full bundle (39.2 kB). The size table in the README shows the new figures.
+
+### Tests
+
+- New parity cases: all negative, mixed (the Doha, Hong Kong and Beijing example), grouped mixed, goals at 0 and below 0, a missing value, `hide-values`, stacked mixed and stacked all negative with patterns, animation, and a chart with no negative values but a negative goal, which draws as in 1.18.0. Python matches the JavaScript SVG byte for byte.
+
 ## 1.18.0 (2026-12-17)
 
 Custom themes, so charts can match the page they sit on. Built for the black-and-amber "departures board" look of [Global Aviation in Charts](https://github.com/ShazMoghaddam/global-aviation-in-charts).

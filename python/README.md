@@ -213,6 +213,13 @@ bc.bars(df["language"].value_counts(), horizontal=True, heading="Languages", suf
 
 ![Horizontal bars counting the languages used in a team, with Python highest](https://raw.githubusercontent.com/ShazMoghaddam/bezel-charts/main/python/docs/bars-horizontal.svg)
 
+Horizontal bars handle negative values too. When any value is below 0, the scale runs through 0 with a solid zero line, positive bars grow right from it and negative bars grow left, and a goal uses the same scale (so `goal=0` sits on the line). With no negative values they start at the left edge as before:
+
+```python
+change = pd.Series({"Doha": 40, "Hong Kong": -15, "Beijing": -29})
+bc.bars(change, horizontal=True, show_values=True, heading="Change in temperature")
+```
+
 With one series the highest bar is highlighted. Turn that off with `highlight="none"`, or pass several colours to give each bar its own.
 
 `axis=True` gives upright bars a value axis with gridlines, and `step=` sets the gap between its numbers (turning it on by itself), such as `step=2` for a chart children read values from. Both ends of the axis move out to whole steps. With `hide_values=True` the chart keeps its axis but gives no values away, for quizzes and worksheets (see [Hiding values](#hiding-values)):
@@ -381,7 +388,7 @@ Every option from the [web components](https://github.com/ShazMoghaddam/bezel-ch
 | `straight` | `straight=True` | Straight segments instead of curves. |
 | `fill` | `fill=False` or `fill="all"` | The soft shading under the first line (the default), under every line (`"all"`), or none (`False`) (line, spark). |
 | `zero` | `zero=True` | Start the axis at zero (line). |
-| `horizontal` | `horizontal=True` | Bars run sideways, good for long labels (bars). |
+| `horizontal` | `horizontal=True` | Bars run sideways, good for long labels (bars). With a value below 0, bars grow left and right from a zero line. |
 | `stacked` | `stacked=True` or `stacked="percent"` | Pile several series up, with the total in the tooltip (bars, area). `"percent"` scales each column to 100% (area). |
 | `angle_labels` | `angle_labels=True` | Slant labels under vertical bars when they don't fit, so every one shows (bars). |
 | `bins` | `bins=12` | Roughly how many ranges (histogram). |
