@@ -1,7 +1,7 @@
 /** The custom element shared by every chart tag. */
 import { render, table, toStatic } from './render.js';
 import { MONO, SANS, esc, clamp, list } from './core/util.js';
-import { THEMES } from './core/themes.js';
+import { THEMES, isCustomTheme, resolveTheme } from './core/themes.js';
 
 export const ATTRIBUTES = [
   'type', 'values', 'labels', 'series', 'heading', 'prefix', 'suffix', 'decimals', 'compact', 'color', 'theme', 'frame',
@@ -51,10 +51,40 @@ export class BezelChart extends Base {
     return THEMES;
   }
 
-  /** Which theme the chart is drawing in right now: "dark" or "light". */
+  /** Which theme the chart is drawing in right now: "dark" or "light". A custom theme gives its base. */
   get resolvedTheme() {
+    const { theme: t, autoTheme } = this.options;
+    if (isCustomTheme(t)) {
+      try {
+        resolveTheme(t);
+        const base = (typeof t === 'string' ? JSON.parse(t) : t).base;
+        return base === 'light' ? 'light' : 'dark';
+      } catch {
+        return autoTheme;
+      }
+    }
+    return t === 'light' || t === 'dark' ? t : autoTheme;
+  }
+
+  /**
+   * The theme as JavaScript sees it: "light", "dark", "auto", a custom theme object, or null when it isn't set.
+   * Setting an object writes it to the theme attribute as JSON; setting null goes back to auto.
+   */
+  get theme() {
     const t = this.getAttribute('theme');
-    return t === 'light' || t === 'dark' ? t : this.options.autoTheme;
+    if (isCustomTheme(t)) {
+      try {
+        return JSON.parse(t);
+      } catch {
+        return t;
+      }
+    }
+    return t;
+  }
+
+  set theme(t) {
+    if (t === null || t === undefined) this.removeAttribute('theme');
+    else this.setAttribute('theme', typeof t === 'string' ? t : JSON.stringify(t));
   }
 
   /** The chart type this tag draws. Subclasses fix it; <bezel-chart> reads its type attribute. */
@@ -79,12 +109,14 @@ export class BezelChart extends Base {
         if (mark) this.#select(mark);
       });
     }
-    // A framework may set data before this element's script loads. That lands on the plain element and would
-    // hide the setter, so take the value back and set it properly.
-    if (Object.prototype.hasOwnProperty.call(this, 'data')) {
-      const d = this.data;
-      delete this.data;
-      this.data = d;
+    // A framework may set data or theme before this element's script loads. That lands on the plain element and
+    // would hide the setter, so take the value back and set it properly.
+    for (const key of ['data', 'theme']) {
+      if (Object.prototype.hasOwnProperty.call(this, key)) {
+        const v = this[key];
+        delete this[key];
+        this[key] = v;
+      }
     }
     live.add(this);
     this.#dark = darkQuery();
@@ -173,8 +205,9 @@ export class BezelChart extends Base {
   #rendered = false;
   #queued = false;
   #data = null;
+  // Only charts on auto follow the viewer's setting; light, dark and custom themes stay as set.
   #onScheme = () => {
-    const t = this.getAttribute('theme');
+    const t = this.options.theme;
     if (!t || t === 'auto') this.refresh();
   };
 
@@ -217,7 +250,12 @@ export class BezelChart extends Base {
       box.removeAttribute('tabindex');
       box.removeAttribute('aria-describedby');
     }
-    box.style.color = THEMES[o.theme === 'light' || o.theme === 'dark' ? o.theme : o.autoTheme].fg;
+    // Focus outlines take the theme's text colour. A theme that failed to draw falls back to the viewer's setting.
+    let fg = THEMES[o.autoTheme === 'light' ? 'light' : 'dark'].fg;
+    try {
+      fg = resolveTheme(o.theme, o.autoTheme).fg;
+    } catch {}
+    box.style.color = fg;
     box.style.borderRadius = `${o.frame === 'none' ? 4 : clamp(+o.corners || 22, 0, 60)}px`;
     this.#table.innerHTML = data && data.rows.length && !hide ? tableHTML(o.heading, data) : '';
     if (this.#at >= 0 && keys && this.shadowRoot.activeElement === box) this.#show(this.#at);
