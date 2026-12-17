@@ -1,5 +1,5 @@
 /** Pure rendering: options in, SVG string out. No DOM needed, so it runs in browsers, Node and build scripts. */
-import { THEMES } from './core/themes.js';
+import { resolveTheme } from './core/themes.js';
 import { bool, resetIds, stableIds } from './core/util.js';
 /** Every chart type, in the order the full bundle loads them. */
 export const NAMES = ['spark', 'line', 'area', 'bars', 'pictogram', 'combo', 'waterfall', 'histogram', 'boxplot', 'scatter', 'radar', 'ring', 'donut', 'pie', 'gauge', 'progress', 'bullet', 'heatmap', 'treemap', 'matrix'];
@@ -41,7 +41,8 @@ export function render(type, options = {}) {
   const o = prepare(type, options);
   o.animate = bool(o.animate);
   o.frame = o.frame === 'none' ? 'none' : 'bezel';
-  const mode = o.theme === 'light' || o.theme === 'dark' ? o.theme : o.autoTheme || 'dark';
+  // A custom theme is checked before anything is drawn, so a bad colour gives a clear error, not a broken chart.
+  const th = resolveTheme(o.theme, o.autoTheme);
   // hide-values draws the chart but none of its numbers: no value labels, headline or tooltips, and a neutral name.
   const hide = bool(o.hideValues);
   if (hide) {
@@ -53,7 +54,7 @@ export function render(type, options = {}) {
     delete o.hideValues;
   }
   resetIds();
-  const svg = stableIds(TYPES[type](o, THEMES[mode]), o.id);
+  const svg = stableIds(TYPES[type](o, th), o.id);
   return hide ? hideData(svg) : svg;
 }
 

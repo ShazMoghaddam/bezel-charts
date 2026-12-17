@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from ._tile import THEMES
+from ._tile import resolve_theme
 from ._util import Opts, bool_, reset_ids, stable_ids
 from .charts import TYPES
 
@@ -32,9 +32,8 @@ def render(type: str, options: dict | None = None) -> str:
         o[_camel(k)] = v
     o.animate = bool_(o.animate)
     o.frame = "none" if o.frame == "none" else "bezel"
-    mode = o.theme if o.theme in ("light", "dark") else (o.autoTheme or "dark")
-    if mode not in THEMES:
-        raise ValueError(f'bezel_charts: theme must be "light" or "dark", not "{mode}".')
+    # A custom theme is checked before anything is drawn, so a bad colour gives a clear error, not a broken chart.
+    th = resolve_theme(o.theme, o.autoTheme)
     # hide-values draws the chart but none of its numbers: no value labels, headline or tooltips, and a neutral name.
     hide = bool_(o.hideValues)
     if hide:
@@ -45,7 +44,7 @@ def render(type: str, options: dict | None = None) -> str:
     else:
         o.hideValues = None
     reset_ids()
-    svg = stable_ids(TYPES[type](o, THEMES[mode]), o.id)
+    svg = stable_ids(TYPES[type](o, th), o.id)
     return _hide_data(svg) if hide else svg
 
 

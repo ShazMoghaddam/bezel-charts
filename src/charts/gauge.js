@@ -6,7 +6,7 @@ export default function gauge(o, th) {
   var mn = num(o.min, 0), mx = num(o.max, 100), h = num(o.height, 130);
   if (mx === mn) mx = mn + 1;
   var zones = real(nums(o.zones)), pal = palette(o, th);
-  var zc = list(o.color).filter(Boolean).length > 1 ? pal : [th.up, th.palette[3], th.down];
+  var zc = list(o.color).filter(Boolean).length > 1 ? pal : [th.up, th.palette[3 % th.palette.length], th.down];
   var colour = pal[0];
   if (zones.length && isFinite(val)) {
     var z = 0; while (z < zones.length && val >= zones[z]) z++;

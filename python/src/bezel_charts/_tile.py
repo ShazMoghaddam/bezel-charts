@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import json
+import re
+from collections.abc import Mapping
+
 from ._js import js_round, truthy
 from ._util import MONO, SANS, N, clamp, esc, fmt, has, num, small, text, to_string
 
@@ -17,6 +21,67 @@ THEMES = {
         "palette": ["#6E70F0", "#E2508C", "#16A884", "#D99A0E", "#2F8FE0", "#EE6431"],
     },
 }
+
+# The keys a custom theme can set, in the order error messages list them.
+THEME_KEYS = ["base", "tile", "bezel", "fg", "muted", "grid", "up", "down", "palette"]
+
+# Only #rgb and #rrggbb: the colours go straight into SVG attributes, and the text-on-colour maths reads hex.
+_HEX = re.compile(r"#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})")
+
+
+def _say(v) -> str:
+    return f'"{v}"' if isinstance(v, str) else json.dumps(v, default=str, separators=(",", ":"))
+
+
+def is_custom_theme(t) -> bool:
+    """A custom theme as given: a dict, or the same as JSON text (how it arrives from an HTML attribute)."""
+    if isinstance(t, str):
+        return t.strip().startswith("{")
+    return isinstance(t, Mapping)
+
+
+def resolve_theme(theme, fallback=None) -> dict:
+    """The colours a chart draws with, exactly like resolveTheme() in JavaScript.
+
+    "light" and "dark" give the built-in sets; anything else that isn't a custom theme gives
+    ``fallback`` ("dark" unless it is "light"). A custom theme starts from its base ("dark" when
+    left out) and replaces only the colours it sets. Always returns a fresh copy, so the shared
+    THEMES are never changed.
+    """
+    if not is_custom_theme(theme):
+        name = theme if theme in ("light", "dark") else ("light" if fallback == "light" else "dark")
+        return THEMES[name]
+    t = theme
+    if isinstance(t, str):
+        try:
+            t = json.loads(t)
+        except ValueError as err:
+            raise ValueError(f"Bezel Charts: the theme isn't valid JSON ({err}).") from None
+        if not isinstance(t, dict):
+            raise ValueError('Bezel Charts: the theme must be "light", "dark", "auto" or an object of colours.')
+    for k in t:
+        if k not in THEME_KEYS:
+            raise ValueError(f'Bezel Charts: the theme has no "{k}" key. Choose from: {", ".join(THEME_KEYS)}.')
+    base = t.get("base", "dark")
+    if base not in ("light", "dark"):
+        raise ValueError(f'Bezel Charts: the theme\'s "base" must be "light" or "dark", not {_say(base)}.')
+    out = {**THEMES[base], "palette": list(THEMES[base]["palette"])}
+    for k in THEME_KEYS:
+        if k in ("base", "palette") or k not in t:
+            continue
+        if not isinstance(t[k], str) or not _HEX.fullmatch(t[k]):
+            raise ValueError(f'Bezel Charts: the theme\'s "{k}" must be a hex colour like #0b0b0d, not {_say(t[k])}.')
+        out[k] = t[k]
+    if "palette" in t:
+        pal = t["palette"]
+        if isinstance(pal, (str, bytes)) or not isinstance(pal, (list, tuple)) or not pal:
+            raise ValueError('Bezel Charts: the theme\'s "palette" must be a list of at least one hex colour.')
+        for i, c in enumerate(pal):
+            if not isinstance(c, str) or not _HEX.fullmatch(c):
+                raise ValueError(f'Bezel Charts: the theme\'s "palette[{i}]" must be a hex colour like #0b0b0d, not {_say(c)}.')
+        out["palette"] = list(pal)
+    return out
+
 
 CSS = (
     ".bzc-a{animation:bzc-in .6s ease both}"
@@ -88,4 +153,4 @@ def tile(o, th, h, draw, meta=None) -> str:
     )
 
 
-__all__ = ["CSS", "THEMES", "dims", "tile"]
+__all__ = ["CSS", "THEMES", "THEME_KEYS", "dims", "is_custom_theme", "resolve_theme", "tile"]
