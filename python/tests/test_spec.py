@@ -76,3 +76,10 @@ def test_spec_is_stable_json():
     spec = to_spec("line", values=[[1, 2], [3, 4]], series=["A", "B"], notes={2020: "x"})
     assert spec.endswith("}\n")
     assert json.loads(spec)["spec"] == "bezel-charts/1"
+
+
+def test_custom_theme_tuples_become_lists():
+    a = to_spec("bars", values=[1, 2], theme={"palette": ("#ffb000", "#f4efe6"), "tile": "#0b0b0d"})
+    b = to_spec("bars", values=[1, 2], theme={"tile": "#0b0b0d", "palette": ["#ffb000", "#f4efe6"]})
+    assert a == b
+    assert json.loads(a)["options"]["theme"] == {"palette": ["#ffb000", "#f4efe6"], "tile": "#0b0b0d"}

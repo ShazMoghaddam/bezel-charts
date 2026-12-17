@@ -1,4 +1,4 @@
-/*! Bezel Charts v1.17.0 | MIT | github.com/ShazMoghaddam/bezel-charts */
+/*! Bezel Charts v1.18.0 | MIT | github.com/ShazMoghaddam/bezel-charts */
 
 // src/core/util.js
 var SANS = "ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
@@ -617,10 +617,38 @@ var BezelChart = class extends Base {
   static get themes() {
     return THEMES;
   }
-  /** Which theme the chart is drawing in right now: "dark" or "light". */
+  /** Which theme the chart is drawing in right now: "dark" or "light". A custom theme gives its base. */
   get resolvedTheme() {
+    const { theme: t, autoTheme } = this.options;
+    if (isCustomTheme(t)) {
+      try {
+        resolveTheme(t);
+        const base = (typeof t === "string" ? JSON.parse(t) : t).base;
+        return base === "light" ? "light" : "dark";
+      } catch {
+        return autoTheme;
+      }
+    }
+    return t === "light" || t === "dark" ? t : autoTheme;
+  }
+  /**
+   * The theme as JavaScript sees it: "light", "dark", "auto", a custom theme object, or null when it isn't set.
+   * Setting an object writes it to the theme attribute as JSON; setting null goes back to auto.
+   */
+  get theme() {
     const t = this.getAttribute("theme");
-    return t === "light" || t === "dark" ? t : this.options.autoTheme;
+    if (isCustomTheme(t)) {
+      try {
+        return JSON.parse(t);
+      } catch {
+        return t;
+      }
+    }
+    return t;
+  }
+  set theme(t) {
+    if (t === null || t === void 0) this.removeAttribute("theme");
+    else this.setAttribute("theme", typeof t === "string" ? t : JSON.stringify(t));
   }
   /** The chart type this tag draws. Subclasses fix it; <bezel-chart> reads its type attribute. */
   get chartType() {
@@ -640,10 +668,12 @@ var BezelChart = class extends Base {
         if (mark) this.#select(mark);
       });
     }
-    if (Object.prototype.hasOwnProperty.call(this, "data")) {
-      const d = this.data;
-      delete this.data;
-      this.data = d;
+    for (const key2 of ["data", "theme"]) {
+      if (Object.prototype.hasOwnProperty.call(this, key2)) {
+        const v = this[key2];
+        delete this[key2];
+        this[key2] = v;
+      }
     }
     live.add(this);
     this.#dark = darkQuery();
@@ -723,8 +753,9 @@ var BezelChart = class extends Base {
   #rendered = false;
   #queued = false;
   #data = null;
+  // Only charts on auto follow the viewer's setting; light, dark and custom themes stay as set.
   #onScheme = () => {
-    const t = this.getAttribute("theme");
+    const t = this.options.theme;
     if (!t || t === "auto") this.refresh();
   };
   #render() {
@@ -761,7 +792,12 @@ var BezelChart = class extends Base {
       box.removeAttribute("tabindex");
       box.removeAttribute("aria-describedby");
     }
-    box.style.color = THEMES[o.theme === "light" || o.theme === "dark" ? o.theme : o.autoTheme].fg;
+    let fg = THEMES[o.autoTheme === "light" ? "light" : "dark"].fg;
+    try {
+      fg = resolveTheme(o.theme, o.autoTheme).fg;
+    } catch {
+    }
+    box.style.color = fg;
     box.style.borderRadius = `${o.frame === "none" ? 4 : clamp(+o.corners || 22, 0, 60)}px`;
     this.#table.innerHTML = data && data.rows.length && !hide ? tableHTML(o.heading, data) : "";
     if (this.#at >= 0 && keys && this.shadowRoot.activeElement === box) this.#show(this.#at);
@@ -3921,7 +3957,7 @@ function toSpec(type, options = {}) {
 }
 
 // src/index.js
-var version = "1.17.0";
+var version = "1.18.0";
 var types = NAMES.slice();
 export {
   BezelChart,

@@ -16,7 +16,7 @@ Bezel Charts is a set of free, open-source web components: 20+ customisable SVG 
 **[Open the Studio](https://shazmoghaddam.github.io/bezel-charts/site/#studio)** to build a chart and copy its code.
 
 - **One tag per chart.** `<bezel-bars values="4,9,6">` is a finished, labelled, animated chart.
-- **Yours to style.** Any colour, light and dark themes that follow the viewer's setting, rounder or squarer corners, with or without the bezel frame.
+- **Yours to style.** Any colour, light and dark themes that follow the viewer's setting, your own theme to match your page, rounder or squarer corners, with or without the bezel frame.
 - **Made for READMEs.** Every chart exports as a clean static SVG, so a GitHub README can show a real chart.
 - **Data science friendly.** Scatter plots with a least-squares trend line and Pearson's r, fan charts for forecasts and percentile ranges, histograms, box plots, waterfalls, treemaps, matrix heatmaps such as correlation matrices, bullet charts, grouped series, goal lines, notes and shaded spans, and missing values shown as gaps, never as 0.
 - **Made for teaching.** Value axes that go up in 2s, 5s or 10s, pictograms with a key, pie charts, and `hide-values`, which draws a chart without giving its numbers away, for quizzes and worksheets.
@@ -36,6 +36,7 @@ A sibling of [Bezel](https://github.com/ShazMoghaddam/bezel), the clock, calenda
 - [Options for every chart](#options-for-every-chart)
 - [Missing values](#missing-values)
 - [Colours and dark mode](#colours-and-dark-mode)
+- [Custom themes](#custom-themes)
 - [Accessibility](#accessibility)
 - [Charts in a README](#charts-in-a-readme)
 - [Keeping committed charts up to date](#keeping-committed-charts-up-to-date)
@@ -52,7 +53,7 @@ A sibling of [Bezel](https://github.com/ShazMoghaddam/bezel), the clock, calenda
 <bezel-bars heading="Commits this week" values="4,9,6,3,8,5,3" labels="M,T,W,T,F,S,S" stat="total"></bezel-bars>
 ```
 
-`@1` always loads the latest 1.x release, so you get fixes without changing anything. To pin an exact version, use `@v1.17.0` instead.
+`@1` always loads the latest 1.x release, so you get fixes without changing anything. To pin an exact version, use `@v1.18.0` instead.
 
 That's all. Charts fill the width of whatever they sit in and redraw when it changes, so they work in a sidebar, a card grid or a full-width section without extra CSS.
 
@@ -86,12 +87,12 @@ import { toSVG } from 'bezel-charts/line'; // render and toSVG work for every ch
 
 | Page | Gzipped |
 | --- | --- |
-| One sparkline, ring, donut, pie, gauge, progress bar or calendar heatmap | 8.9 to 9.8 kB |
-| One bullet, pictogram, box plot, radar, scatter, treemap, histogram, waterfall or matrix | 10.8 to 11.9 kB |
-| One bar or bars-and-line chart | 13.2 to 13.9 kB |
-| One line or area chart | 15.6 to 16.4 kB |
-| A line and a bar chart | 20.0 kB |
-| Every chart: the full bundle | 38.0 kB |
+| One sparkline, ring, donut, pie, gauge, progress bar or calendar heatmap | 9.5 to 10.5 kB |
+| One bullet, pictogram, box plot, radar, scatter, treemap, histogram, waterfall or matrix | 11.4 to 12.5 kB |
+| One bar or bars-and-line chart | 13.8 to 14.5 kB |
+| One line or area chart | 16.2 to 17.0 kB |
+| A line and a bar chart | 20.6 kB |
+| Every chart: the full bundle | 38.8 kB |
 
 Once a page needs four or five different charts, load the full bundle instead. `<bezel-chart type="…">` works with whichever charts are loaded, and tells you which file to add if its type isn't one of them. The classic `iife.js` script always has every chart, because a classic script can't load the shared file.
 
@@ -627,7 +628,7 @@ Any of the above, picked with `type`: `<bezel-chart type="donut" values="3,2,1">
 | `decimals`      | decimal places, `0` to `6`                                      | automatic     |
 | `compact`       | boolean, writes big numbers short: `12.5k`, `2.2M`, `3.4B`, `5T` | off           |
 | `lang`          | a locale for numbers and dates, e.g. `fr-FR`, `fa-IR`           | `en-GB`       |
-| `theme`         | `auto`, `dark`, `light`                                         | `auto`        |
+| `theme`         | `auto`, `dark`, `light`, or your own colours as JSON ([custom themes](#custom-themes)) | `auto` |
 | `frame`         | `bezel`, `none`                                                 | `bezel`       |
 | `corners`       | corner radius in px                                             | `22`          |
 | `color`         | one colour, or a comma list for series, slices or zones         | theme palette |
@@ -699,7 +700,57 @@ With `theme="auto"` (the default) a chart follows the viewer's light or dark set
 | Dark  | `#9FA1FF` `#F675A8` `#5EE6C8` `#FFC857` `#7CC4FF` `#FF8A5B` |
 | Light | `#6E70F0` `#E2508C` `#16A884` `#D99A0E` `#2F8FE0` `#EE6431` |
 
-Set `color` to use your own. Colours you set stay the same in both themes, so choose ones with enough contrast against both tile colours, or set `theme` to fix one.
+Set `color` to use your own. Colours you set stay the same in both themes, so choose ones with enough contrast against both tile colours, or set `theme` to fix one. To change the tile, text and grid as well, use a [custom theme](#custom-themes).
+
+## Custom themes
+
+To make charts match your own page, give `theme` an object instead of a name. It starts from `"dark"` or `"light"` and replaces only the colours you set, so a theme can be one colour or all of them.
+
+![A stacked bar chart of departures today by terminal, on time, delayed and cancelled, in amber, cream and coral on a black tile, like an airport departures board](https://raw.githubusercontent.com/ShazMoghaddam/bezel-charts/main/python/docs/custom-theme.svg)
+
+In HTML, write the theme as JSON. Wrap the attribute in single quotes so the JSON's double quotes don't clash:
+
+```html
+<bezel-bars heading="Departures today" values="82,76,88|14,19,9" labels="T1,T2,T3" series="On time,Delayed" stacked suffix="%"
+  theme='{"base": "dark", "tile": "#0b0b0d", "fg": "#f4efe6", "muted": "#9a948a", "grid": "#26231f", "palette": ["#ffb000", "#ff6b5b"]}'>
+</bezel-bars>
+```
+
+From JavaScript, set an object. One theme can dress every chart on a page:
+
+```js
+const board = { tile: '#0b0b0d', fg: '#f4efe6', muted: '#9a948a', grid: '#26231f', palette: ['#ffb000', '#f4efe6', '#ff6b5b'] };
+document.querySelectorAll('.board bezel-bars, .board bezel-line').forEach((chart) => (chart.theme = board));
+
+toSVG('line', { values: [3, 5, 4], theme: board }); // the same in render() and toSVG()
+```
+
+`chart.theme` reads the theme back (a name, the object, or `null` when it isn't set), and setting `null` goes back to `auto`. A theme in [`data`](#data-from-javascript) works too, and wins over the attribute like any other option. In Python, pass a dict: `bc.bars(df, theme=board)`.
+
+| Key | What it colours | Dark | Light |
+| --- | --- | --- | --- |
+| `base` | the theme to start from: `"dark"` or `"light"` | `"dark"` when left out | |
+| `tile` | the chart's background | `#15151d` | `#ffffff` |
+| `bezel` | the frame around the tile (not drawn with `frame="none"`) | `#000000` | `#000000` |
+| `fg` | the headline number, values and row labels written on the chart, goal lines, axis titles and the keyboard focus outline | `#f2f1f7` | `#17161f` |
+| `muted` | headings, axis numbers, legends, small print and "No data yet" | `#8c8aa0` | `#6b6980` |
+| `grid` | gridlines, radar rings and the pictogram's empty icons | `#2a2935` | `#e8e6ef` |
+| `up` | a rise: the headline change, waterfall rises and a gauge's good zone | `#5EE6C8` | `#12a383` |
+| `down` | a fall: the headline change, waterfall falls and a gauge's bad zone | `#F675A8` | `#d63f7c` |
+| `palette` | series, slices and groups, in order | the dark palette above | the light palette above |
+
+**How it works**
+
+- **Only what you set changes.** `{"tile": "#0b0b0d"}` is the dark theme on a darker tile. Leave out `base` and it starts from dark.
+- **Colours are hex:** `#rgb` or `#rrggbb`, in either case. Names like `amber` and `rgb()` aren't accepted, because theme colours go straight into the SVG and the text on treemap and matrix cells is worked out from them.
+- **`palette` replaces the whole list,** and needs at least one colour. Series take colours in order and start again from the first once they run out, so give one colour per series if you want them all to differ.
+- **`color` and `background` still win** over the theme, as they do over `dark` and `light`.
+- **A custom theme stays as set.** It doesn't follow the viewer's dark mode or `data-theme` on `<html>`; only charts on `auto` do. `chart.resolvedTheme` gives its `base`.
+- **Mistakes give a clear error naming the key,** such as `the theme has no "tiles" key` or `the theme's "fg" must be a hex colour like #0b0b0d, not "amber"`. In the browser it shows where the chart would be; `render()`, `toSVG()` and Python raise it.
+- **Data snapshots save the theme as you gave it,** so changing a theme counts as a change to the chart's data, not to how Bezel Charts draws.
+- **Not themed:** the tooltip keeps its near-black box, which reads well on any tile.
+
+Choose `fg` and `muted` with enough contrast against `tile`: at least 4.5:1 for text, the [WCAG](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) minimum. The built-in themes meet it.
 
 ## Accessibility
 
@@ -759,7 +810,7 @@ If your project commits its charts and CI checks they match the code, a new Beze
 - A **patch** release (1.12.0 to 1.12.1) never changes how a chart looks. It's checked before every patch release, against the SVGs the charts draw for a wide set of inputs.
 - A **minor** release (1.12 to 1.13) may change how some charts look. Each changelog entry says so under **Changes chart output**.
 
-**Pin the exact version**, so a new release can't fail an unrelated pull request: `bezel-charts==1.17.0` in `requirements.txt`, or an exact version in `package.json` (or a lockfile with `npm ci`). Let Dependabot bring new versions as pull requests of their own:
+**Pin the exact version**, so a new release can't fail an unrelated pull request: `bezel-charts==1.18.0` in `requirements.txt`, or an exact version in `package.json` (or a lockfile with `npm ci`). Let Dependabot bring new versions as pull requests of their own:
 
 ```yaml
 # .github/dependabot.yml
@@ -793,7 +844,7 @@ concurrency:
 
 jobs:
   redraw:
-    uses: ShazMoghaddam/bezel-charts/.github/workflows/redraw-charts.yml@v1.17.0
+    uses: ShazMoghaddam/bezel-charts/.github/workflows/redraw-charts.yml@v1.18.0
     permissions:
       contents: write # to commit the redrawn charts
       actions: write # to run your checks on that commit
@@ -828,7 +879,7 @@ The `.spec.json` file holds the chart's type and the exact options and data it w
 
 **When to expect the pull request.** Dependabot waits until a release is three days old before it opens a version update, to give time for a bad release to be caught. So a new Bezel Charts version shows up on your next scheduled check at least three days after it's published, not straight away. To check sooner once those three days have passed, open **Insights**, then **Dependency graph**, then **Dependabot**, and press **Check for updates**.
 
-It's safe to use: the job that runs your code and the new packages can only read the repository, and the job that commits runs none of them. It checks again that only the charts changed, and no data snapshot, before committing. Keep `@v1.17.0` pinned to a release, and Dependabot's `github-actions` updates will move it forward with each release.
+It's safe to use: the job that runs your code and the new packages can only read the repository, and the job that commits runs none of them. It checks again that only the charts changed, and no data snapshot, before committing. Keep `@v1.18.0` pinned to a release, and Dependabot's `github-actions` updates will move it forward with each release.
 
 ## JavaScript API
 

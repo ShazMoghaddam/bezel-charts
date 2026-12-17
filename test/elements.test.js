@@ -322,3 +322,59 @@ test('hide-values takes out the table, the tab stop and every value in the page 
   assert.ok(root.querySelector('table'), 'hide-values="false" brings it all back');
   assert.equal(box.getAttribute('tabindex'), '0');
 });
+
+test('a custom theme works as a JSON attribute, a property and through data (1.18.0)', async () => {
+  const board = { base: 'dark', tile: '#0b0b0d', fg: '#f4efe6', palette: ['#ffb000'] };
+  const el = mount(`<bezel-bars values="3,5,2" labels="a,b,c" theme='${JSON.stringify(board)}'></bezel-bars>`);
+  await flush();
+  const html = () => el.shadowRoot.querySelector('.c').innerHTML;
+  assert.ok(html().includes('#0b0b0d') && html().includes('#ffb000'), 'attribute');
+  assert.deepEqual(el.theme, board, 'the property reads the attribute back as an object');
+  assert.equal(el.resolvedTheme, 'dark');
+  assert.equal(el.shadowRoot.querySelector('.c').style.color, '#f4efe6', 'focus outlines take the theme text colour');
+
+  el.theme = { base: 'light', tile: '#fffaf0' };
+  await flush();
+  assert.equal(el.getAttribute('theme'), '{"base":"light","tile":"#fffaf0"}', 'setting an object writes JSON');
+  assert.ok(html().includes('#fffaf0'));
+  assert.equal(el.resolvedTheme, 'light');
+
+  el.theme = 'light';
+  await flush();
+  assert.equal(el.theme, 'light');
+  el.theme = null;
+  await flush();
+  assert.equal(el.hasAttribute('theme'), false, 'null goes back to auto');
+  assert.equal(el.theme, null);
+
+  el.data = { theme: { tile: '#101010' } };
+  await flush();
+  assert.ok(html().includes('#101010'), 'data wins, as it does for every option');
+  assert.equal(el.resolvedTheme, 'dark');
+});
+
+test('a custom theme matches render() exactly, and a bad one shows the error in place (1.18.0)', async () => {
+  const theme = { tile: '#0b0b0d', palette: ['#ffb000', '#f4efe6'] };
+  const el = mount(`<bezel-line values="1,3,2" theme='${JSON.stringify(theme)}' width="360"></bezel-line>`);
+  await flush();
+  assert.equal(el.toSVG(), api.toSVG('line', { values: '1,3,2', theme, width: '360', autoTheme: 'dark' }));
+
+  el.setAttribute('theme', '{"tiles":"#000"}');
+  await flush();
+  assert.match(el.shadowRoot.querySelector('.c').textContent, /the theme has no "tiles" key/);
+  assert.equal(el.resolvedTheme, 'dark', 'a broken theme still reports the viewer setting');
+  el.setAttribute('theme', '{"base":');
+  await flush();
+  assert.match(el.shadowRoot.querySelector('.c').textContent, /the theme isn't valid JSON/);
+});
+
+test('a theme set before the element is defined is kept (1.18.0)', async () => {
+  const el = document.createElement('bezel-later-theme');
+  el.theme = { tile: '#0b0b0d' };
+  document.body.append(el);
+  class Later extends customElements.get('bezel-bars') {}
+  customElements.define('bezel-later-theme', Later);
+  await flush();
+  assert.equal(el.getAttribute('theme'), '{"tile":"#0b0b0d"}');
+  assert.ok(el.shadowRoot.querySelector('.c').innerHTML.includes('#0b0b0d'));
+});
