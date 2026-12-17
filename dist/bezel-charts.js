@@ -412,6 +412,36 @@ var THEMES = {
     palette: ["#6E70F0", "#E2508C", "#16A884", "#D99A0E", "#2F8FE0", "#EE6431"]
   }
 };
+var THEME_KEYS = ["base", "tile", "bezel", "fg", "muted", "grid", "up", "down", "palette"];
+var HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
+var fail = (m) => {
+  throw new Error("Bezel Charts: the theme" + m);
+};
+var say = (v) => typeof v === "string" ? `"${v}"` : JSON.stringify(v) ?? String(v);
+var hex = (k, v) => typeof v === "string" && HEX.test(v) ? v : fail(`'s "${k}" must be a hex colour like #0b0b0d, not ${say(v)}.`);
+function isCustomTheme(t) {
+  return typeof t === "string" ? t.trim()[0] === "{" : !!t && typeof t === "object" && !Array.isArray(t);
+}
+function resolveTheme(t, fallback) {
+  if (!isCustomTheme(t)) return THEMES[t === "light" || t === "dark" ? t : fallback === "light" ? "light" : "dark"];
+  if (typeof t === "string") {
+    try {
+      t = JSON.parse(t);
+    } catch (err) {
+      fail(` isn't valid JSON (${err.message}).`);
+    }
+    if (!isCustomTheme(t)) fail(' must be "light", "dark", "auto" or an object of colours.');
+  }
+  for (const k in t) if (!THEME_KEYS.includes(k)) fail(` has no "${k}" key. Choose from: ${THEME_KEYS.join(", ")}.`);
+  const base = t.base === void 0 ? "dark" : t.base;
+  if (base !== "light" && base !== "dark") fail(`'s "base" must be "light" or "dark", not ${say(base)}.`);
+  const out = { ...THEMES[base] };
+  for (const k of THEME_KEYS.slice(1, -1)) if (t[k] !== void 0) out[k] = hex(k, t[k]);
+  const p = t.palette === void 0 ? out.palette : t.palette;
+  if (!Array.isArray(p) || !p.length) fail(`'s "palette" must be a list of at least one hex colour.`);
+  out.palette = p.map((c, i) => hex(`palette[${i}]`, c));
+  return out;
+}
 
 // src/render.js
 var NAMES = ["spark", "line", "area", "bars", "pictogram", "combo", "waterfall", "histogram", "boxplot", "scatter", "radar", "ring", "donut", "pie", "gauge", "progress", "bullet", "heatmap", "treemap", "matrix"];
@@ -454,7 +484,7 @@ function render(type, options = {}) {
   const o = prepare(type, options);
   o.animate = bool(o.animate);
   o.frame = o.frame === "none" ? "none" : "bezel";
-  const mode = o.theme === "light" || o.theme === "dark" ? o.theme : o.autoTheme || "dark";
+  const th = resolveTheme(o.theme, o.autoTheme);
   const hide = bool(o.hideValues);
   if (hide) {
     o.hideValues = true;
@@ -465,7 +495,7 @@ function render(type, options = {}) {
     delete o.hideValues;
   }
   resetIds();
-  const svg = stableIds(TYPES[type](o, THEMES[mode]), o.id);
+  const svg = stableIds(TYPES[type](o, th), o.id);
   return hide ? hideData(svg) : svg;
 }
 function hideData(svg) {
@@ -784,7 +814,7 @@ var BezelChart = class extends Base {
     this.#show(i, true);
   }
   /** Outlines value i, shows its tooltip and, when say is set, reads it out. */
-  #show(i, say) {
+  #show(i, say2) {
     const marks = this.#marks();
     if (!marks.length) return;
     i = clamp(i, 0, marks.length - 1);
@@ -793,7 +823,7 @@ var BezelChart = class extends Base {
     mark.classList.add("k");
     this.#at = i;
     this.#place(mark, r.left + r.width / 2, r.top);
-    if (say) this.#live.textContent = `${mark.getAttribute("data-tip").replace(/\n/g, ", ")}. ${i + 1} of ${marks.length}`;
+    if (say2) this.#live.textContent = `${mark.getAttribute("data-tip").replace(/\n/g, ", ")}. ${i + 1} of ${marks.length}`;
   }
   /**
    * Fires bezel-click for a clicked bar, point, slice or row. detail has the chart type, the item's index, its series
@@ -3186,7 +3216,7 @@ function gauge(o, th) {
   var mn = num(o.min, 0), mx = num(o.max, 100), h = num(o.height, 130);
   if (mx === mn) mx = mn + 1;
   var zones = real(nums(o.zones)), pal = palette(o, th);
-  var zc = list(o.color).filter(Boolean).length > 1 ? pal : [th.up, th.palette[3], th.down];
+  var zc = list(o.color).filter(Boolean).length > 1 ? pal : [th.up, th.palette[3 % th.palette.length], th.down];
   var colour = pal[0];
   if (zones.length && isFinite(val)) {
     var z = 0;

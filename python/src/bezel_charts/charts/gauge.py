@@ -21,7 +21,7 @@ def gauge(o, th) -> str:
         mx = mn + 1
     zones = real(nums(o.zones))
     pal = palette(o, th)
-    zc = pal if len([c for c in lst(o.color) if c]) > 1 else [th["up"], th["palette"][3], th["down"]]
+    zc = pal if len([c for c in lst(o.color) if c]) > 1 else [th["up"], th["palette"][3 % len(th["palette"])], th["down"]]
     colour = pal[0]
     if zones and finite(val):
         z = 0
