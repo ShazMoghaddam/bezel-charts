@@ -21,6 +21,7 @@ Custom themes, so charts can match the page they sit on. Built for the black-and
 
 - README: a "Custom themes" section listing every key, what it colours and its default in dark and light, how partial overrides work, and a departures-board example, in both READMEs.
 - README: the size table shows the new figures, and version pins in the examples move to 1.18.0.
+- Python README: the pie example image is redrawn with the 1.16.1 pie, so it no longer shows the old dashed-stroke drawing.
 
 ### Size
 

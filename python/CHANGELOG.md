@@ -7,7 +7,7 @@
 - **Custom themes:** `theme` takes a dict as well as `"light"` and `"dark"`, such as `theme={"tile": "#0b0b0d", "palette": ["#ffb000"]}`. It starts from `base` (`"dark"` when left out) and replaces only the colours you set. Colours must be `#rgb` or `#rrggbb`; an unknown key or a bad colour raises a `ValueError` naming the key.
 - **Gauge zones:** the default middle zone no longer assumes six palette colours. Built-in themes draw exactly as before.
 - **Data snapshots:** a custom theme is saved with its keys sorted, and a tuple palette becomes a list.
-- **Docs:** custom themes in the options table, with an example.
+- **Docs:** custom themes in the options table, with an example. The pie example image is redrawn with the 1.16.1 pie, so it no longer shows the old dashed-stroke drawing.
 - Tests: parity fixtures for custom themes on every chart, and theme and snapshot tests.
 
 ## 1.17.0 (2026-12-15)
